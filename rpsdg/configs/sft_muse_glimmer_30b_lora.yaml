@@ -1,0 +1,69 @@
+# Self-RPSDG Stage 1 SFT — Muse-Glimmer-30B LoRA on 1x H200 (141 GiB).
+# Loads meta-models/Muse-Glimmer-30B whole as MuseGlimmerForConditionalGeneration;
+# text rows never touch the vision tower (grad is None) and LoRA adapts the text decoder only.
+# Uses SDPA (avoids FA2 bf16 grad spikes on Muse-Glimmer) and effective batch 32 (smooths per-row grad norm).
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_muse_glimmer_30b_lora.yaml
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+attn_implementation: sdpa
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset:
+  - /mnt/halo/datasets/sft_rpsdg.jsonl
+conversation_field: messages
+test_size: 0.05
+
+# --- LoRA (text tower only; never bare names or all-linear) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+num_train_epochs: 2.0
+gradient_accumulation_steps: 16       # 2 x 16 = 32 effective batch (smooths Muse-Glimmer bf16 grad spikes)
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 16
+weight_decay: 0.01
+max_grad_norm: 1.0
+seed: 42
+data_seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: false
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/sft-muse-glimmer-30b-rpsdg
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+remove_unused_columns: false
+
+# --- Tokens & Chat Template ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+reasoning_effort_field: reasoning_effort
+train_on_completions_only: true
+assistant_message_template: "<|start|>assistant"
