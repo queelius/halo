@@ -531,13 +531,82 @@ def build_deterministic_certificate(
     eliminations: list[dict[str, Any]],
     survivors: list[str],
 ) -> tuple[str, str]:
-    """Return (reasoning_content, content) for a deterministic forward diagnostic certificate."""
+    """Return (reasoning_content, content) for a forward-causal circuit diagnosis certificate.
+
+    - ``reasoning_content`` (``to=self``): genuine forward gate-by-gate Boolean simulation of
+      ``NO_FAULT`` on each observation followed by active-cone single stuck-at fault propagation
+      across the shrinking surviving hypothesis set (zero witness/hindsight language).
+    - ``content`` (``to=user``): concise observation-grouped ``ELIMINATE`` certificate lines
+      and final ``\\boxed{...}`` verdict.
+    """
     c = circuit if isinstance(circuit, Circuit) else Circuit.from_dict(circuit)
     obs_list = [o if isinstance(o, Observation) else Observation.from_dict(o) for o in observations]
-    lines = [
-        f"Checking all {len(c.all_faults())} candidate faults against {len(obs_list)} observation(s):",
-        "",
+    sorted_survivors = sorted(survivors)
+
+    # 1. Build genuine forward gate-by-gate simulation reasoning_content
+    rc_lines: list[str] = [
+        f"We test all {len(c.all_faults())} single-fault hypotheses forward across {len(obs_list)} observation(s)."
     ]
+    alive: list[str] = list(c.all_faults())
+
+    for obs in obs_list:
+        nom_out, nom_env = simulate(c, NO_FAULT, obs.inputs, return_trace=True)
+        assert isinstance(nom_out, str) and isinstance(nom_env, dict)
+        nom_match = matches_observation(nom_out, obs.outputs)
+        gate_evals: list[str] = []
+        for g in c.gates:
+            in_vals = ",".join(str(nom_env[inp]) for inp in g.inputs)
+            gate_evals.append(f"{g.name}={g.op}({in_vals})={nom_env[g.name]}")
+        rc_lines.append("")
+        rc_lines.append(f"Obs {obs.obs_id} (in={obs.inputs}, obs={obs.outputs}; {len(alive)} alive):")
+        rc_lines.append(
+            f"  NO_FAULT: {', '.join(gate_evals)} -> out={nom_out} ({'matches' if nom_match else 'mismatch'})"
+        )
+
+        next_alive: list[str] = []
+        same_as_nom_elim: list[str] = []
+        same_as_nom_keep: list[str] = []
+        diff_elim_lines: list[str] = []
+        diff_keep_lines: list[str] = []
+
+        for h in alive:
+            if h == NO_FAULT:
+                if nom_match:
+                    next_alive.append(h)
+                continue
+            fg, fv = parse_fault(h)
+            assert fg is not None and fv is not None
+            if nom_env[fg] == fv:
+                # Fault value equals nominal gate output -> identical downstream propagation
+                if nom_match:
+                    same_as_nom_keep.append(h)
+                    next_alive.append(h)
+                else:
+                    same_as_nom_elim.append(h)
+                continue
+            pred_out, f_env = simulate(c, h, obs.inputs, return_trace=True)
+            assert isinstance(pred_out, str) and isinstance(f_env, dict)
+            changed = [f"{g.name}={f_env[g.name]}" for g in c.gates if f_env[g.name] != nom_env[g.name]]
+            prop_str = ",".join(changed)
+            if matches_observation(pred_out, obs.outputs):
+                diff_keep_lines.append(f"  {h}: flip({prop_str}) -> out={pred_out} (keep)")
+                next_alive.append(h)
+            else:
+                diff_elim_lines.append(f"  {h}: flip({prop_str}) -> out={pred_out} != {obs.outputs} (elim)")
+
+        if same_as_nom_elim:
+            rc_lines.append(
+                f"  Same-as-NO_FAULT (out={nom_out} != {obs.outputs}, elim): {', '.join(same_as_nom_elim)}"
+            )
+        if same_as_nom_keep:
+            rc_lines.append(f"  Same-as-NO_FAULT (out={nom_out}, keep): {', '.join(same_as_nom_keep)}")
+        rc_lines.extend(diff_elim_lines)
+        rc_lines.extend(diff_keep_lines)
+        alive = next_alive
+        rc_lines.append(f"  Remaining after obs {obs.obs_id}: {', '.join(sorted(alive))}")
+
+    # 2. Build concise observation-grouped ELIMINATE certificate + boxed verdict for content
+    content_lines: list[str] = []
     by_obs: dict[int, list[dict[str, Any]]] = {}
     for el in eliminations:
         by_obs.setdefault(int(el["obs_id"]), []).append(el)
@@ -546,25 +615,27 @@ def build_deterministic_certificate(
         els = by_obs.get(obs.obs_id, [])
         if not els:
             continue
-        lines.append(
+        content_lines.append(
             f"Observation {obs.obs_id} (inputs={obs.inputs}, observed={obs.outputs}) eliminates {len(els)} rival(s):"
         )
         for el in sorted(els, key=lambda x: x["fault"]):
-            lines.append(
+            content_lines.append(
                 f"ELIMINATE {el['fault']} VIA obs {el['obs_id']}: predicts {el['predicted']} != observed {el['observed']}"
             )
-        lines.append("")
+        content_lines.append("")
 
-    if len(survivors) == 1:
-        summary = f"Only `{survivors[0]}` matches all {len(obs_list)} observation(s)."
+    if len(sorted_survivors) == 1:
+        summary = f"Only `{sorted_survivors[0]}` matches all {len(obs_list)} observation(s)."
     else:
         summary = (
-            f"The {len(survivors)} faults {', '.join(sorted(survivors))} remain observationally "
+            f"The {len(sorted_survivors)} faults {', '.join(sorted_survivors)} remain observationally "
             f"indistinguishable across all {len(obs_list)} observation(s)."
         )
-    lines.append(summary)
-    reasoning_content = "\n".join(lines).strip()
-    final_content = f"{summary}\n{format_verdict_box(survivors)}"
+    content_lines.append(summary)
+    content_lines.append(format_verdict_box(sorted_survivors))
+
+    reasoning_content = "\n".join(rc_lines).strip()
+    final_content = "\n".join(content_lines).strip()
     return reasoning_content, final_content
 
 

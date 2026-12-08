@@ -12,7 +12,7 @@ use_liger_kernel: false
 
 # --- Dataset ---
 dataset:
-  - /mnt/halo/datasets/sft_rpsdg.jsonl
+  - /mnt/halo/datasets/sft_arm2_v2.jsonl
 conversation_field: messages
 test_size: 0.05
 
@@ -31,7 +31,7 @@ gradient_accumulation_steps: 16       # 2 x 16 = 32 effective batch (smooths Mus
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 1.0e-04
+learning_rate: 5.0e-05
 lr_scheduler_type: cosine
 warmup_steps: 16
 weight_decay: 0.01
@@ -44,11 +44,10 @@ max_length: 4096
 packing: false
 
 # --- Output ---
-output_dir: /mnt/halo/checkpoints/sft-muse-glimmer-30b-rpsdg
+output_dir: /mnt/halo/checkpoints/arm2-v2-sft-self-rpsdg
 eval_strategy: steps
-eval_steps: 50
-save_strategy: steps
-save_steps: 50
+eval_steps: 38
+save_strategy: epoch
 save_total_limit: 3
 save_only_model: true
 

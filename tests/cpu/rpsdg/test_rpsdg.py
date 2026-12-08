@@ -151,6 +151,82 @@ def test_hindsight_leak_detector() -> None:
     assert detect_hindsight_leak("Let u = x^2 + 1, so du = 2x dx. Integrating gives \\boxed{\\ln(x^2+1) + C}.") is None
 
 
+def test_hindsight_leak_to_self_reasoning_channel_patterns(tmp_path: Path) -> None:
+    """Regression test for Arm 2 v1 failure: catch all witness/hint patterns inside `to=self` reasoning_content."""
+    leaky_phrases = [
+        "We have private witness. Need produce ELIMINATE lines.",
+        "Check the witness carefully before writing the proof.",
+        "Emit ELIMINATE lines matching witness exactly.",
+        "The witness says verdict G_j5@1.",
+        "The witness gives us the substitution.",
+        "Copy the witness table directly.",
+        "Using the private hint to skip simulation.",
+        "Following the hint directly.",
+        "Since the hint says u = x^2 + 1.",
+        "Consult the oracle output first.",
+        "Working backward from the answer gives x^2.",
+        "Working backwards from the answer is faster.",
+        "We know the answer is sin(x) + C.",
+    ]
+    for phrase in leaky_phrases:
+        assert detect_hindsight_leak(phrase) is not None, f"Failed to detect leak in: {phrase!r}"
+
+    # Verify build_sft_dataset drops a row whose leak appears ONLY in `reasoning_content` (`to=self`)
+    # even when visible `content` (`to=user`) is 100% clean and mathematically verified!
+    calc_row = generate_calculus_split("train", {2: 1}, seed=77, exclude_ood=True)[0]
+    raw_in = tmp_path / "to_self_leak.jsonl"
+    raw_in.write_text(
+        json.dumps(
+            {
+                "prompt_id": calc_row["problem_id"],
+                "domain": "calculus",
+                "reasoning_effort": "medium",
+                "prompt": make_inference_messages(calc_row),
+                "problem_spec": calc_row,
+                "completions": [
+                    {
+                        "reasoning_content": "We have private witness. The witness says integrate directly.",
+                        "content": f"Therefore, the antiderivative is $\\boxed{{{calc_row['antiderivative_latex']} + C}}$.",
+                    }
+                ],
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    out_sft = tmp_path / "filtered_sft.jsonl"
+    summary = build_sft_dataset([raw_in], out_sft, ood_path=DEFAULT_OOD_PATH, verify=True, reject_hindsight=True)
+    assert summary["counters"]["dropped_hindsight_leak"] == 1
+    assert summary["total_written"] == 0
+
+
+def test_forward_causal_circuit_certificate_structure_and_cleanliness() -> None:
+    """Regression test: build_deterministic_certificate emits genuine forward simulation in `to=self`
+    and clean ELIMINATE + boxed verdict in `to=user`, with 0% witness language."""
+    rows = generate_circuit_split("test", count=6, seed=137)
+    for row in rows:
+        rc, ct = build_deterministic_certificate(
+            row["circuit"], row["observations"], row["eliminations"], row["survivors"]
+        )
+        # Forward gate-by-gate simulation markers in reasoning_content (to=self)
+        assert "NO_FAULT:" in rc
+        assert "Remaining after obs" in rc
+        assert "flip(" in rc or "Same-as-NO_FAULT" in rc
+        # Clean certificate lines and boxed verdict in content (to=user)
+        assert "ELIMINATE " in ct
+        assert extract_boxed(ct) is not None
+        # Zero witness/hindsight language in BOTH channels
+        assert detect_hindsight_leak(rc) is None, f"Witness leak in circuit rc: {rc[:200]}"
+        assert detect_hindsight_leak(ct) is None, f"Witness leak in circuit ct: {ct[:200]}"
+        assert "<think>" not in ct.lower() and "</think>" not in ct.lower()
+        # Strict verifier passes 100%
+        res = score_circuit_prediction(row, ct, reasoning_content=rc)
+        assert res.verdict_ok is True
+        assert res.strict_certificate_ok is True
+        assert res.all_steps_valid is True
+        assert res.elimination_coverage == pytest.approx(1.0)
+
+
 # ---------------------------------------------------------------------------
 # 2. Abductive Circuits
 # ---------------------------------------------------------------------------

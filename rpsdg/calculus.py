@@ -760,9 +760,15 @@ _HINDSIGHT_PATTERNS = [
     re.compile(r"\bdifferentiation tree\b", re.IGNORECASE),
     re.compile(r"\breverse process\b", re.IGNORECASE),
     re.compile(r"\bwe (already )?know (the )?(answer|antiderivative|result)\b", re.IGNORECASE),
-    re.compile(r"\bworking backward(s)? from the (given|target) (answer|antiderivative)\b", re.IGNORECASE),
+    re.compile(r"\bwe know the answer is\b", re.IGNORECASE),
+    re.compile(r"\bworking backward(s)? from the (?:(?:given|target)\s+)?(answer|antiderivative)\b", re.IGNORECASE),
     re.compile(r"\bfrom the (given|provided) (trace|derivative tree|antiderivative|witness|hint)\b", re.IGNORECASE),
-    re.compile(r"\bprivate (symbolic|compact|known|strategy) (witness|hint|reference)\b", re.IGNORECASE),
+    re.compile(r"\bprivate (symbolic|compact|known|strategy|diagnostic) (witness|hint|reference)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(private\s+witness|the\s+witness|matching\s+witness|witness\s+says|witness\s+gives|"
+        r"witness\s+table|private\s+hint|the\s+hint|hint\s+says|oracle)\b",
+        re.IGNORECASE,
+    ),
 ]
 
 
