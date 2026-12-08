@@ -12,7 +12,7 @@ use_liger_kernel: false
 
 # --- Dataset ---
 dataset:
-  - /mnt/halo/datasets/sft_arm2_v2.jsonl
+  - /mnt/halo/datasets/sft_arm2_v3.jsonl
 conversation_field: messages
 test_size: 0.05
 
@@ -44,9 +44,9 @@ max_length: 4096
 packing: false
 
 # --- Output ---
-output_dir: /mnt/halo/checkpoints/arm2-v2-sft-self-rpsdg
+output_dir: /mnt/halo/checkpoints/arm2-v3-sft-self-rpsdg
 eval_strategy: steps
-eval_steps: 38
+eval_steps: 36
 save_strategy: epoch
 save_total_limit: 3
 save_only_model: true
