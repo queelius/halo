@@ -38,7 +38,8 @@ from typing import Any
 
 import modal
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_HERE = Path(__file__).resolve()
+REPO_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else Path("/workspace")
 MUSE_GLIMMER_MODEL = "meta-models/Muse-Glimmer-30B"
 MUSE_GLIMMER_REVISION = "1297fd7dfeac4598948a5d15886968435c81c2b7"
 MUSE_CHAT_TEMPLATE_CONTAINER = "/jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja"
@@ -96,7 +97,10 @@ train_image = (
 vllm_image = (
     modal.Image.from_registry("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
     .entrypoint([])
-    .run_commands(f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}' sympy")
+    .run_commands(
+        f'ln -sf "$(command -v python3)" /usr/local/bin/python && '
+        f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}' sympy"
+    )
     .env(
         {
             "VLLM_SERVER_DEV_MODE": "0",
