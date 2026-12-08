@@ -529,6 +529,87 @@ def test_build_sft_dataset_end_to_end_and_narrator_hint_isolation(tmp_path: Path
                 assert "<think>" not in msg["content"].lower()
 
 
+def test_build_sft_dataset_circuit_filter_modes_and_hindsight(tmp_path: Path) -> None:
+    circ_rows = generate_circuit_split("train", count=4, seed=77)
+    k_strict, k_valid_nonstrict, k_badstep, k_leak = circ_rows
+
+    rc_s, ct_s = build_deterministic_certificate(
+        k_strict["circuit"], k_strict["observations"], k_strict["eliminations"], k_strict["survivors"]
+    )
+    # Valid (verdict_ok=True, all_steps_valid=True, strict_certificate_ok=False): verdict box with no invalid steps
+    rc_v, ct_v = "Checking the consistent fault hypotheses cleanly.", format_verdict_box(k_valid_nonstrict["survivors"])
+
+    # Invalid step (verdict_ok=True, all_steps_valid=False): fabricated elimination of a true survivor
+    obs0 = k_badstep["observations"][0]
+    rc_b = f"ELIMINATE {k_badstep['survivors'][0]} VIA obs {obs0['obs_id']}: predicts 000 != observed {obs0['outputs']}"
+    ct_b = format_verdict_box(k_badstep["survivors"])
+
+    # Hindsight leak on circuit narration -> must be dropped in all modes
+    rc_l, ct_l = build_deterministic_certificate(
+        k_leak["circuit"], k_leak["observations"], k_leak["eliminations"], k_leak["survivors"]
+    )
+    rc_l = "From the provided witness we know the surviving fault.\n" + rc_l
+
+    raw = tmp_path / "circ_raw.jsonl"
+    raw.write_text(
+        "\n".join(
+            json.dumps(r)
+            for r in [
+                {
+                    "prompt_id": k_strict["problem_id"],
+                    "domain": "circuits",
+                    "reasoning_effort": "medium",
+                    "problem_spec": k_strict,
+                    "completions": [{"reasoning_content": rc_s, "content": ct_s}],
+                },
+                {
+                    "prompt_id": k_valid_nonstrict["problem_id"],
+                    "domain": "circuits",
+                    "reasoning_effort": "medium",
+                    "problem_spec": k_valid_nonstrict,
+                    "completions": [{"reasoning_content": rc_v, "content": ct_v}],
+                },
+                {
+                    "prompt_id": k_badstep["problem_id"],
+                    "domain": "circuits",
+                    "reasoning_effort": "medium",
+                    "problem_spec": k_badstep,
+                    "completions": [{"reasoning_content": rc_b, "content": ct_b}],
+                },
+                {
+                    "prompt_id": k_leak["problem_id"],
+                    "domain": "circuits",
+                    "reasoning_effort": "medium",
+                    "problem_spec": k_leak,
+                    "completions": [{"reasoning_content": rc_l, "content": ct_l}],
+                },
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    s_valid = build_sft_dataset([raw], tmp_path / "out_valid.jsonl", ood_path=None)  # default circuit_filter="valid"
+    assert s_valid["circuit_filter"] == "valid"
+    assert s_valid["total_written"] == 2  # strict + valid_nonstrict
+    assert s_valid["counters"]["dropped_hindsight_leak"] == 1
+    assert s_valid["counters"]["dropped_circuit_invalid_step"] == 1
+
+    s_strict = build_sft_dataset([raw], tmp_path / "out_strict.jsonl", ood_path=None, circuit_filter="strict")
+    assert s_strict["total_written"] == 1
+    assert s_strict["counters"]["dropped_hindsight_leak"] == 1
+
+    s_compat = build_sft_dataset(
+        [raw], tmp_path / "out_compat.jsonl", ood_path=None, require_strict_circuit_cert=True
+    )
+    assert s_compat["circuit_filter"] == "strict"
+    assert s_compat["total_written"] == 1
+
+    s_verdict = build_sft_dataset([raw], tmp_path / "out_verdict.jsonl", ood_path=None, circuit_filter="verdict")
+    assert s_verdict["total_written"] == 3  # strict + valid_nonstrict + badstep (leak still dropped)
+    assert s_verdict["counters"]["dropped_hindsight_leak"] == 1
+
+
 def test_build_offline_grpo_dataset_end_to_end(tmp_path: Path) -> None:
     calc_row = generate_calculus_split("train", {2: 1}, seed=21, exclude_ood=True)[0]
     circ_row = generate_circuit_split("train", count=1, seed=21)[0]

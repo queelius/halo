@@ -216,16 +216,19 @@ def smoke_eval(
     adapter_path: str = "",
     max_samples: int = 0,
     output_path: str = "",
+    eval_tag: str = "",
     reasoning_effort: str = "medium",
     max_model_len: int = 8192,
 ) -> dict[str, Any]:
-    """Serve Muse-Glimmer-30B (base or LoRA) on 1x H200 and run rpsdg/eval.py."""
+    """Serve Muse-Glimmer-30B (base or LoRA) on 1x H200 and run rpsdg/eval.py on one or more splits."""
     _ensure_volume_dirs()
     volume.reload()
 
-    if not output_path:
-        tag = Path(adapter_path).name if adapter_path else "base"
-        output_path = f"{MOUNT_PATH}/evals/eval_{split}_{tag}_seed{seed}.json"
+    splits = [s.strip() for s in split.split(",") if s.strip()]
+    if not splits:
+        raise ValueError("split must contain at least one split name")
+
+    tag = eval_tag.strip() or (Path(adapter_path).name if adapter_path else "base")
 
     proc, served_model = _start_vllm_server(
         model_path=model_path,
@@ -233,41 +236,47 @@ def smoke_eval(
         max_model_len=max_model_len,
     )
     try:
-        preds_path = str(Path(output_path).with_suffix(".predictions.jsonl"))
-        eval_cmd = [
-            sys.executable,
-            "/workspace/rpsdg/eval.py",
-            "--split",
-            split,
-            "--seed",
-            str(seed),
-            "--api-base",
-            "http://127.0.0.1:8000/v1",
-            "--model",
-            served_model,
-            "--reasoning-effort",
-            reasoning_effort,
-            "--concurrency",
-            "16",
-            "--save-predictions",
-            preds_path,
-            "--output",
-            output_path,
-        ]
-        if max_samples > 0:
-            eval_cmd.extend(["--max-samples", str(max_samples)])
-
         env = os.environ.copy()
         existing_pp = env.get("PYTHONPATH", "")
         env["PYTHONPATH"] = f"/workspace:{existing_pp}" if existing_pp else "/workspace"
 
-        print(f"[run_modal] Running eval: {' '.join(shlex.quote(c) for c in eval_cmd)}", flush=True)
-        subprocess.run(eval_cmd, env=env, check=True)
-        result: dict[str, Any] = {}
-        out_file = Path(output_path)
-        if out_file.exists():
-            result = json.loads(out_file.read_text(encoding="utf-8"))
-        return result
+        results_by_split: dict[str, Any] = {}
+        for sp_name in splits:
+            if len(splits) == 1 and output_path:
+                sp_out = output_path
+            else:
+                sp_out = f"{MOUNT_PATH}/evals/eval_{sp_name}_{tag}_seed{seed}.json"
+            preds_path = str(Path(sp_out).with_suffix(".predictions.jsonl"))
+            eval_cmd = [
+                sys.executable,
+                "/workspace/rpsdg/eval.py",
+                "--split",
+                sp_name,
+                "--seed",
+                str(seed),
+                "--api-base",
+                "http://127.0.0.1:8000/v1",
+                "--model",
+                served_model,
+                "--reasoning-effort",
+                reasoning_effort,
+                "--concurrency",
+                "16",
+                "--save-predictions",
+                preds_path,
+                "--output",
+                sp_out,
+            ]
+            if max_samples > 0:
+                eval_cmd.extend(["--max-samples", str(max_samples)])
+
+            print(f"[run_modal] Running eval ({sp_name}): {' '.join(shlex.quote(c) for c in eval_cmd)}", flush=True)
+            subprocess.run(eval_cmd, env=env, check=True)
+            out_file = Path(sp_out)
+            results_by_split[sp_name] = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
+            volume.commit()
+
+        return results_by_split[splits[0]] if len(splits) == 1 else results_by_split
     finally:
         _stop_process(proc)
         volume.commit()
@@ -477,6 +486,7 @@ def main(
     max_samples: int = 0,
     prompts_path: str = "",
     output_path: str = "",
+    eval_tag: str = "",
     adapter_dir: str = "",
     output_dir: str = "",
     n: int = 1,
@@ -494,6 +504,7 @@ def main(
             adapter_path=adapter_path,
             max_samples=max_samples,
             output_path=output_path,
+            eval_tag=eval_tag,
             reasoning_effort=reasoning_effort,
         )
         print(json.dumps(res, indent=2))

@@ -120,10 +120,10 @@ def _is_verified_sft_candidate(
     *,
     verify: bool,
     reject_hindsight: bool,
-    require_strict_circuit_cert: bool,
+    circuit_filter: str,
     stats: Counter[str],
 ) -> bool:
-    if reject_hindsight and domain == "calculus":
+    if reject_hindsight and domain in ("calculus", "circuits"):
         if detect_hindsight_leak(reasoning_content) or detect_hindsight_leak(content):
             stats["dropped_hindsight_leak"] += 1
             return False
@@ -131,17 +131,56 @@ def _is_verified_sft_candidate(
     if not verify or not isinstance(problem_spec, dict) or domain not in ("calculus", "circuits"):
         return True
 
-    mode = "certificate" if require_strict_circuit_cert else "verdict"
-    reward, _ = score_completion(
+    if domain == "calculus":
+        reward, _ = score_completion(
+            domain,
+            problem_spec,
+            reasoning_content,
+            content,
+            circuit_reward_mode="verdict",
+        )
+        if reward < 1.0 - 1e-9:
+            stats["dropped_failed_verification"] += 1
+            return False
+        return True
+
+    # domain == "circuits"
+    _, details = score_completion(
         domain,
         problem_spec,
         reasoning_content,
         content,
-        circuit_reward_mode=mode,
+        circuit_reward_mode="shaped",
     )
-    if reward < 1.0 - 1e-9:
+    verdict_ok = bool(details.get("verdict_ok", False))
+    all_steps_valid = bool(details.get("all_steps_valid", False))
+    strict_ok = bool(details.get("strict_certificate_ok", False))
+
+    if circuit_filter == "strict":
+        ok = strict_ok
+    elif circuit_filter == "valid":
+        ok = verdict_ok and all_steps_valid
+    elif circuit_filter == "verdict":
+        ok = verdict_ok
+    else:
+        raise ValueError(f"Unknown circuit_filter {circuit_filter!r}; expected 'strict', 'valid', or 'verdict'")
+
+    if not ok:
         stats["dropped_failed_verification"] += 1
+        if not verdict_ok:
+            stats["dropped_circuit_verdict_fail"] += 1
+        elif not all_steps_valid:
+            stats["dropped_circuit_invalid_step"] += 1
+        elif not strict_ok:
+            stats["dropped_circuit_not_strict"] += 1
         return False
+
+    if strict_ok:
+        stats["kept_circuit_strict"] += 1
+    elif verdict_ok and all_steps_valid:
+        stats["kept_circuit_valid_non_strict"] += 1
+    else:
+        stats["kept_circuit_verdict_only"] += 1
     return True
 
 
@@ -185,7 +224,7 @@ def _row_to_sft_examples(
     *,
     verify: bool,
     reject_hindsight: bool,
-    require_strict_circuit_cert: bool,
+    circuit_filter: str,
     canon_keys: set[str],
     scalar_keys: set[str],
     text_sigs: set[str],
@@ -223,7 +262,7 @@ def _row_to_sft_examples(
                 ct,
                 verify=verify,
                 reject_hindsight=reject_hindsight,
-                require_strict_circuit_cert=require_strict_circuit_cert,
+                circuit_filter=circuit_filter,
                 stats=stats,
             ):
                 continue
@@ -271,7 +310,7 @@ def _row_to_sft_examples(
         last_asst["content"],
         verify=verify,
         reject_hindsight=reject_hindsight,
-        require_strict_circuit_cert=require_strict_circuit_cert,
+        circuit_filter=circuit_filter,
         stats=stats,
     ):
         return []
@@ -296,12 +335,18 @@ def build_sft_dataset(
     max_replay: int | None = None,
     verify: bool = True,
     reject_hindsight: bool = True,
+    circuit_filter: str = "valid",
     require_strict_circuit_cert: bool = False,
     seed: int = 42,
     smoke_output: Path | None = None,
     smoke_size: int = 640,
 ) -> dict[str, Any]:
     """Combine verified Self-RPSDG traces + optional replay slice and verify zero OOD leakage."""
+    effective_circuit_filter = "strict" if require_strict_circuit_cert else circuit_filter
+    if effective_circuit_filter not in ("strict", "valid", "verdict"):
+        raise ValueError(
+            f"Unknown circuit_filter {effective_circuit_filter!r}; expected 'strict', 'valid', or 'verdict'"
+        )
     canon_keys, scalar_keys, text_sigs = _load_ood_filters(ood_path)
     stats: Counter[str] = Counter()
     domain_counts: Counter[str] = Counter()
@@ -319,7 +364,7 @@ def build_sft_dataset(
                     row,
                     verify=verify,
                     reject_hindsight=reject_hindsight,
-                    require_strict_circuit_cert=require_strict_circuit_cert,
+                    circuit_filter=effective_circuit_filter,
                     canon_keys=canon_keys,
                     scalar_keys=scalar_keys,
                     text_sigs=text_sigs,
@@ -400,6 +445,7 @@ def build_sft_dataset(
     summary = {
         "input_files": [str(p) for p in input_paths],
         "output_path": str(output_path),
+        "circuit_filter": effective_circuit_filter,
         "ood_canonical_keys_loaded": len(canon_keys),
         "ood_scalar_keys_loaded": len(scalar_keys),
         "total_written": len(examples),
@@ -428,9 +474,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-verify", action="store_true", help="Skip re-running deterministic verifiers.")
     parser.add_argument("--allow-hindsight", action="store_true", help="Do not drop calculus narrations with hindsight leaks.")
     parser.add_argument(
+        "--circuit-filter",
+        choices=("strict", "valid", "verdict"),
+        default="valid",
+        help="Verification filter for circuit SFT rows: strict (strict_certificate_ok), valid (verdict_ok and all_steps_valid, default), or verdict (verdict_ok).",
+    )
+    parser.add_argument(
         "--require-strict-circuit-cert",
         action="store_true",
-        help="Require strict_certificate_ok (not just verdict_ok) for circuit SFT rows.",
+        help="Deprecated alias for --circuit-filter strict.",
     )
     parser.add_argument("--seed", type=int, default=42, help="Deterministic shuffle seed.")
     parser.add_argument("--smoke-output", default="", help="Optional path for a small smoke SFT JSONL.")
@@ -447,6 +499,7 @@ def main(argv: list[str] | None = None) -> int:
         max_replay=args.max_replay,
         verify=not args.no_verify,
         reject_hindsight=not args.allow_hindsight,
+        circuit_filter=args.circuit_filter,
         require_strict_circuit_cert=args.require_strict_circuit_cert,
         seed=args.seed,
         smoke_output=Path(args.smoke_output) if args.smoke_output else None,
