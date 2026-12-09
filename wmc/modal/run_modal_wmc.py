@@ -135,6 +135,10 @@ def resolve_vllm_config_format(model_path: str, explicit: str = "auto") -> str:
         raise ValueError(f"Unsupported config_format={explicit!r}; expected 'auto', 'mistral', or 'hf'")
     local = Path(model_path)
     if local.exists():
+        # Halo streaming merges copy params.json beside HF shards without consolidated.safetensors;
+        # serve those HF-sharded exports under --config-format hf --load-format hf --tokenizer-mode hf.
+        if (local / "model.safetensors.index.json").exists() and not (local / "consolidated.safetensors").exists():
+            return "hf"
         return "mistral" if (local / "params.json").exists() else "hf"
     # Hub mistralai/Ministral-3-* repos ship params.json + consolidated.safetensors.
     if "mistralai/ministral-3" in model_path.lower():
@@ -193,8 +197,8 @@ def _start_vllm_server(
         resolved_fmt,
         "--enable-prefix-caching",
     ]
-    if resolved_fmt == "hf" and (not local_dir.exists() or (local_dir / "consolidated.safetensors").exists()):
-        # Hub repos ship consolidated.safetensors alongside HF shards; explicit hf needs both flags.
+    if resolved_fmt == "hf":
+        # Always force HF weight & tokenizer loaders so leftover params.json/tekken.json never hijack vLLM.
         cmd.extend(["--load-format", "hf", "--tokenizer-mode", "hf"])
     if revision and not local_dir.exists():
         cmd.extend(["--revision", revision])
