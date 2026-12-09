@@ -258,15 +258,16 @@ def smoke_eval(
     eval_tag: str = "",
     turns: int = 2,
     data_dir: str = "",
+    sanity_path: str = "",
     max_model_len: int = MAX_MODEL_LEN_CAP,
 ) -> dict[str, Any]:
-    """Serve Ministral-3-8B on 1x H200 and run ``python -m wmc.eval`` on one or more splits."""
+    """Serve Ministral-3-8B on 1x H200 and run ``python -m wmc.eval`` on one or more splits (and optional sanity JSONL)."""
     _ensure_volume_dirs()
     volume.reload()
 
     splits = [s.strip() for s in split.split(",") if s.strip()]
-    if not splits:
-        raise ValueError("split must contain at least one split name")
+    if not splits and not sanity_path.strip():
+        raise ValueError("split must contain at least one split name (or pass sanity_path)")
 
     tag = eval_tag.strip() or (
         Path(adapter_path).name if adapter_path else (Path(model_path).name if Path(model_path).exists() else "base")
@@ -329,11 +330,64 @@ def smoke_eval(
             )
             subprocess.run(eval_cmd, env=env, cwd="/workspace", check=True)
             out_file = Path(sp_out)
-            key = f"{sp_name}:seed{sp_seed}" if len(splits) > 1 else sp_name
+            key = f"{sp_name}:seed{sp_seed}" if len(splits) > 1 or sanity_path.strip() else sp_name
             results_by_split[key] = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
             volume.commit()
 
-        return results_by_split[splits[0].split(":", 1)[0].strip()] if len(splits) == 1 else results_by_split
+        if sanity_path.strip():
+            import asyncio
+            import httpx
+
+            s_src = Path(sanity_path)
+            s_rows = [json.loads(ln) for ln in s_src.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            s_out = Path(f"{MOUNT_PATH}/evals/general_sanity_{tag}_seed{seed}.jsonl")
+
+            async def _run_sanity() -> list[dict[str, Any]]:
+                sem = asyncio.Semaphore(24)
+                timeout = httpx.Timeout(300.0, connect=30.0)
+                async with httpx.AsyncClient(base_url="http://127.0.0.1:8000/v1", timeout=timeout) as client:
+
+                    async def _one(idx: int, row: dict[str, Any]) -> dict[str, Any]:
+                        msgs = row.get("messages")
+                        if not isinstance(msgs, list) or not msgs:
+                            msgs = [
+                                {"role": "system", "content": "You are a helpful and precise assistant."},
+                                {"role": "user", "content": str(row.get("prompt") or "")},
+                            ]
+                        payload = {
+                            "model": served_model,
+                            "messages": msgs,
+                            "temperature": 0.0,
+                            "max_tokens": 1024,
+                            "seed": seed + idx,
+                        }
+                        async with sem:
+                            resp = await client.post("/chat/completions", json=payload)
+                            resp.raise_for_status()
+                            data = resp.json()
+                        choice = (data.get("choices") or [{}])[0]
+                        content = str((choice.get("message") or {}).get("content") or "")
+                        return {
+                            "prompt_id": row.get("prompt_id") or row.get("problem_id") or f"sanity_{idx}",
+                            "problem_id": row.get("problem_id") or row.get("prompt_id") or f"sanity_{idx}",
+                            "category": row.get("category"),
+                            "content": content,
+                            "finish_reason": choice.get("finish_reason"),
+                        }
+
+                    return await asyncio.gather(*(_one(i, r) for i, r in enumerate(s_rows)))
+
+            preds = asyncio.run(_run_sanity())
+            s_out.parent.mkdir(parents=True, exist_ok=True)
+            with s_out.open("w", encoding="utf-8") as fh:
+                for p_row in preds:
+                    fh.write(json.dumps(p_row, ensure_ascii=False) + "\n")
+            results_by_split["general_sanity"] = {"count": len(preds), "predictions_path": str(s_out)}
+            volume.commit()
+
+        if len(splits) == 1 and not sanity_path.strip():
+            return results_by_split[splits[0].split(":", 1)[0].strip()]
+        return results_by_split
     finally:
         _stop_process(proc)
         volume.commit()
@@ -765,6 +819,7 @@ def main(
     concurrency: int = 24,
     turns: int = 2,
     data_dir: str = "",
+    sanity_path: str = "",
     max_model_len: int = MAX_MODEL_LEN_CAP,
 ) -> None:
     if action == "smoke_eval":
@@ -780,6 +835,7 @@ def main(
             eval_tag=eval_tag,
             turns=turns,
             data_dir=data_dir,
+            sanity_path=sanity_path,
             max_model_len=max_model_len,
         )
         print(json.dumps(res, indent=2))
