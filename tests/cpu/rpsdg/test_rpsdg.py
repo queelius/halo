@@ -475,6 +475,39 @@ def test_yaml_configs_muse_glimmer_guardrails_and_schema(cfg_name: str) -> None:
         assert cfg["assistant_message_template"] == "<|start|>assistant"
 
 
+@pytest.mark.parametrize(
+    "cfg_name",
+    [
+        "sft_aws_retrain.yaml",
+        "offline_grpo_aws_retrain.yaml",
+    ],
+)
+def test_aws_retrain_configs_no_modal_paths_and_valid_schema(cfg_name: str) -> None:
+    cfg_path = CONFIG_DIR / cfg_name
+    assert cfg_path.exists()
+    raw = cfg_path.read_text(encoding="utf-8")
+    assert "/mnt/halo" not in raw, f"{cfg_name} must not hardcode Modal /mnt/halo paths!"
+    cfg = yaml.safe_load(raw)
+    allowed_keys = _collect_halo_config_fields()
+    unknown = sorted(set(cfg.keys()) - allowed_keys)
+    assert not unknown, f"{cfg_name} has unknown YAML keys: {unknown}"
+
+    assert cfg["attn_implementation"] == "sdpa"
+    assert cfg["use_liger_kernel"] is False
+    assert cfg["report_to"] == "none"
+    assert cfg["force_chat_template"] is True
+    assert cfg["reasoning_effort_field"] == "reasoning_effort"
+    assert cfg["max_grad_norm"] == 1.0
+    assert cfg["per_device_train_batch_size"] * cfg["gradient_accumulation_steps"] >= 32
+    assert cfg["output_dir"].startswith("./outputs/")
+    assert any(str(d).startswith("queelius/self-rpsdg-muse-glimmer-30b:") for d in cfg["dataset"])
+    if "offline_grpo" in cfg_name:
+        assert cfg["kl_beta"] == pytest.approx(0.04)
+        assert cfg["max_steps"] == 30
+        assert cfg["use_chunked_grpo_logprobs"] is True
+        assert cfg["generate_eval_examples"] is False
+
+
 # ---------------------------------------------------------------------------
 # 4. End-to-End Pipelines, CLIs, and run_modal.py Audit
 # ---------------------------------------------------------------------------

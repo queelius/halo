@@ -1,0 +1,84 @@
+# Self-RPSDG Stage 2 Balanced Offline GRPO (Arm 3b Champion, ckpt-30) — AWS Top-5 Scratch-Retrain Config.
+# Starts from the CPU-merged Stage 1 SFT checkpoint (./outputs/arm2-v3-merged) so Halo's adapters-off
+# live KL reference (kl_beta: 0.04) anchors directly to the Stage 1 SFT policy with zero extra model copy.
+# Loads balanced 1:1 calc:circuits & 1:1 unique:ambig groups from public HF dataset queelius/self-rpsdg-muse-glimmer-30b.
+#
+# Full 3-command scratch retrain (token-free):
+#   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml
+#   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm2-v3-sft-self-rpsdg/checkpoint-142 --output_dir ./outputs/arm2-v3-merged --base_revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --streaming
+#   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml
+
+# --- Model (override --model_name_or_path=meta-models/Muse-Glimmer-30B for Arm 1 Pure GRPO) ---
+model_name_or_path: ./outputs/arm2-v3-merged
+model_revision: main
+attn_implementation: sdpa
+use_liger_kernel: false
+
+# --- Dataset (public HF Hub, zero auth required) ---
+dataset:
+  - queelius/self-rpsdg-muse-glimmer-30b:grpo_arm3b_balanced
+test_size: 0.05
+
+# --- LoRA (text tower only; adapters-off live KL reference with zero extra model copy) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Offline GRPO Hyperparameters ---
+loss_type: dapo                       # step-wide weighted token mean (1/group_size)
+advantage_method: z_norm              # clean normalization for binary/shaped verifiable rewards
+drop_degenerate_groups: true          # drop all-0 and all-1 groups so zero-advantage rows don't dilute loss
+kl_beta: 0.04                         # stronger k3 KL anchor to SFT policy (preserves >=95% general sanity & ambig circuits)
+initial_min_log_prob: -0.5            # schedules linearly to min_log_prob
+min_log_prob: -3.0
+use_chunked_grpo_logprobs: true       # critical for Muse-Glimmer's 202,048-vocab head on 1x H200
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+max_steps: 30                         # locked Pareto champion checkpoint (step 30 of balanced 1:1 GRPO)
+gradient_accumulation_steps: 32       # 32 completion rows per optimizer step (smooths bf16 grad spikes)
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+seed: 42
+data_seed: 42
+
+# --- Sequence Lengths ---
+max_prompt_length: 1024
+max_completion_length: 3072
+
+# --- Output ---
+output_dir: ./outputs/arm3b-balanced-grpo
+eval_strategy: steps
+eval_steps: 30
+save_strategy: steps
+save_steps: 30
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation Callback ---
+generate_eval_examples: false
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- Tokens & Chat Template ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+reasoning_effort_field: reasoning_effort
