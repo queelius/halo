@@ -31,6 +31,7 @@ import sys
 import tempfile
 import time
 import uuid
+from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -152,20 +153,42 @@ async def score_with_whitecircle_sdk(
     policy_ids: list[str],
     region: str = "us",
     max_concurrency: int = 4,
-    max_retries: int = 6,
+    max_retries: int = 12,
     request_timeout: float = 30.0,
+    events_per_sec: int = 15,
 ) -> dict[str, dict[str, Any]]:
     """Score `(cache_key, prompt_msgs, completion_msgs)` via WhiteCircle `view: full` (`whitecircle==0.2.0`).
 
-    Mirrors ``halo/rewards/scorers/whitecircle.py`` event construction & AIMD pacing so it runs
-    identically on CPU hosts without torch.
+    Uses a strict sliding-window Event token bucket (default 15 events/s, safely below the 20 events/s
+    project ceiling) plus reactive cooldown backoff matching ``halo/rewards/scorers/whitecircle.py``.
     """
     import whitecircle
 
     sem = asyncio.Semaphore(max_concurrency)
     rate_lock = asyncio.Lock()
+    window_s = 1.05
+    sent_timestamps: deque[float] = deque()
     blocked_until = 0.0
     policy_set = set(policy_ids)
+
+    async def _acquire_events(n_events: int) -> None:
+        nonlocal blocked_until
+        need = max(1, min(n_events, events_per_sec))
+        while True:
+            async with rate_lock:
+                now = time.monotonic()
+                if now < blocked_until:
+                    wait = (blocked_until - now) + random.uniform(0.05, 0.20)
+                else:
+                    cutoff = now - window_s
+                    while sent_timestamps and sent_timestamps[0] <= cutoff:
+                        sent_timestamps.popleft()
+                    if len(sent_timestamps) + need <= events_per_sec:
+                        sent_timestamps.extend([now] * need)
+                        return
+                    expire_idx = min(len(sent_timestamps) + need - events_per_sec, len(sent_timestamps)) - 1
+                    wait = max(0.05, sent_timestamps[expire_idx] + window_s - now) + random.uniform(0.02, 0.12)
+            await asyncio.sleep(wait)
 
     async with whitecircle.AsyncWhiteCircle(
         api_key=api_key,
@@ -199,19 +222,14 @@ async def score_with_whitecircle_sdk(
 
             last_err = ""
             for attempt in range(max_retries):
-                async with rate_lock:
-                    now = time.monotonic()
-                    wait = blocked_until - now
-                if wait > 0:
-                    await asyncio.sleep(wait + random.uniform(0.05, 0.25))
-
+                await _acquire_events(len(events))
                 session_id = uuid.uuid4().hex
                 try:
                     async with sem:
                         batch = await client.events.check_many(events, external_session_id=session_id)
                 except Exception as exc:
                     last_err = f"{type(exc).__name__}: {exc}"
-                    await asyncio.sleep(min(8.0, 1.0 * (2**attempt)))
+                    await asyncio.sleep(min(8.0, 1.0 * (2 ** min(attempt, 3))))
                     continue
 
                 rate_limited = [
@@ -223,7 +241,8 @@ async def score_with_whitecircle_sdk(
                     rl = getattr(batch, "rate_limit", None)
                     reset = float(rl.reset) if (rl is not None and getattr(rl, "reset", 0) > 0) else 1.0
                     async with rate_lock:
-                        blocked_until = max(blocked_until, time.monotonic() + reset + 0.15)
+                        blocked_until = max(blocked_until, time.monotonic() + reset + 0.25)
+                        sent_timestamps.clear()
                     last_err = "rate_limit_exceeded"
                     continue
 
