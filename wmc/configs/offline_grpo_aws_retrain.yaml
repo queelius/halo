@@ -4,7 +4,7 @@
 #
 # Full 3-command token-free scratch retrain:
 #   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml
-#   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm1-sft-ministral3-8b/checkpoint-last --output_dir ./outputs/arm1-sft-merged --base_revision fb3313d27dd71163eb24636a1845883489b542f2 --streaming
+#   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm1-sft-ministral3-8b/checkpoint-57 --output_dir ./outputs/arm1-sft-merged --base_revision fb3313d27dd71163eb24636a1845883489b542f2 --streaming
 #   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py wmc/configs/offline_grpo_aws_retrain.yaml
 
 # --- Model ---

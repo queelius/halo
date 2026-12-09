@@ -757,6 +757,9 @@ def upload_hf(
     commit_message: str = "Upload What-Must-Cross Halo artifact",
 ) -> dict[str, Any]:
     """Upload a merged model, adapter, or dataset folder from Modal Volume to HF Hub ($0 GPU)."""
+    import shutil
+    import tempfile
+
     from huggingface_hub import HfApi
 
     _ensure_volume_dirs()
@@ -769,18 +772,56 @@ def upload_hf(
     api = HfApi()
     api.create_repo(repo_id=repo_id, repo_type=repo_type, private=private, exist_ok=True)
     ignore_patterns = ["_reference_cache/**", "*.tmp", "**/__pycache__/**"]
-    if ignore_adapter_readme and (src / "adapter_config.json").exists():
+
+    is_hf_merged = (src / "model.safetensors.index.json").exists() and not (
+        src / "consolidated.safetensors"
+    ).exists()
+    if is_hf_merged:
+        # Exclude Mistral consolidated-only metadata copied from base so standard HF vLLM serve works cleanly.
+        ignore_patterns.extend(
+            ["params.json", "tekken.json", "original/**", "SYSTEM_PROMPT.txt", ".gitattributes", "README.md"]
+        )
+
+    is_adapter = (src / "adapter_config.json").exists()
+    if ignore_adapter_readme and is_adapter:
         # PEFT auto-writes README.md with local /mnt/halo-wmc base_model paths rejected by HF YAML validator.
         ignore_patterns.append("README.md")
 
-    url = api.upload_folder(
-        folder_path=str(src),
-        repo_id=repo_id,
-        repo_type=repo_type,
-        path_in_repo=path_in_repo or None,
-        ignore_patterns=ignore_patterns,
-        commit_message=commit_message,
-    )
+    upload_src = src
+    tmp_ctx = None
+    try:
+        if is_adapter:
+            cfg_path = src / "adapter_config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            base_val = str(cfg.get("base_model_name_or_path") or "")
+            if base_val.startswith("/"):
+                tmp_ctx = tempfile.TemporaryDirectory(prefix="wmc_adapter_stage_")
+                upload_src = Path(tmp_ctx.name)
+                for item in src.iterdir():
+                    if item.name in ("README.md", "_reference_cache") or item.name.endswith(".tmp"):
+                        continue
+                    dst = upload_src / item.name
+                    if item.is_dir():
+                        shutil.copytree(item, dst)
+                    else:
+                        shutil.copy2(item, dst)
+                cfg["base_model_name_or_path"] = MINISTRAL_MODEL
+                (upload_src / "adapter_config.json").write_text(
+                    json.dumps(cfg, indent=2) + "\n", encoding="utf-8"
+                )
+
+        url = api.upload_folder(
+            folder_path=str(upload_src),
+            repo_id=repo_id,
+            repo_type=repo_type,
+            path_in_repo=path_in_repo or None,
+            ignore_patterns=ignore_patterns,
+            commit_message=commit_message,
+        )
+    finally:
+        if tmp_ctx is not None:
+            tmp_ctx.cleanup()
+
     info = {
         "repo_id": repo_id,
         "repo_type": repo_type,
