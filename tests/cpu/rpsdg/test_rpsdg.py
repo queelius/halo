@@ -950,3 +950,78 @@ def test_competition_hygiene_and_zero_core_edits() -> None:
         assert changed in ("competition/submission.yaml", "competition/SUBMISSION.md") or changed.startswith(
             ("rpsdg/", "tests/cpu/rpsdg/")
         ), f"Unexpected modification to core Halo file: {changed}"
+
+
+def test_eval_vllm_standalone_wrapper_and_shutil_which_guard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify rpsdg/scripts/eval_vllm.py launches vLLM with Halo template + reasoning parser and cleans up."""
+    from rpsdg.scripts import eval_vllm as EV
+
+    tmpl = EV.resolve_chat_template()
+    assert tmpl.endswith("jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja")
+    assert Path(tmpl).is_file()
+
+    # 1. Clean actionable error when vllm is not on PATH (never raw FileNotFoundError)
+    monkeypatch.setattr(EV.shutil, "which", lambda _name: None)
+    with pytest.raises(RuntimeError, match="vllm"):
+        EV.main(["--model", "queelius/muse-glimmer-30b-self-rpsdg-grpo", "--split", "circuits_test", "--seed", "42"])
+
+    # 2. Full mocked standalone lifecycle: vllm serve -> wait_for_vllm -> subprocess.run(rpsdg.eval) -> stop_vllm
+    monkeypatch.setattr(EV.shutil, "which", lambda name: "/usr/local/bin/vllm" if name == "vllm" else None)
+    captured: dict[str, Any] = {}
+
+    class _FakeProc:
+        def __init__(self, cmd: list[str]) -> None:
+            captured["vllm_cmd"] = cmd
+            self.terminated = False
+            self.waited = False
+
+        def poll(self) -> int | None:
+            return 0 if self.terminated else None
+
+        def terminate(self) -> None:
+            self.terminated = True
+
+        def wait(self, timeout: int = 30) -> int:
+            self.waited = True
+            return 0
+
+        def kill(self) -> None:
+            self.terminated = True
+
+    holder: list[_FakeProc] = []
+
+    def _fake_popen(cmd: list[str], *args: Any, **kwargs: Any) -> _FakeProc:
+        p = _FakeProc(cmd)
+        holder.append(p)
+        return p
+
+    def _fake_wait(base_url: str, proc: Any, timeout_s: int = 900) -> None:
+        captured["waited_url"] = base_url
+
+    def _fake_run(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
+        captured["eval_cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(EV.subprocess, "Popen", _fake_popen)
+    monkeypatch.setattr(EV, "wait_for_vllm", _fake_wait)
+    monkeypatch.setattr(EV.subprocess, "run", _fake_run)
+
+    out_file = tmp_path / "rpsdg_smoke.json"
+    EV.main([
+        "--model", "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+        "--split", "circuits_test",
+        "--seed", "42",
+        "--output", str(out_file),
+    ])
+
+    assert len(holder) == 1 and holder[0].terminated and holder[0].waited
+    vcmd = captured["vllm_cmd"]
+    assert vcmd[:3] == ["vllm", "serve", "queelius/muse-glimmer-30b-self-rpsdg-grpo"]
+    assert "--reasoning-parser" in vcmd and vcmd[vcmd.index("--reasoning-parser") + 1] == "muse_glimmer"
+    assert "--chat-template" in vcmd and vcmd[vcmd.index("--chat-template") + 1].endswith("muse-glimmer-reasoning-effort.jinja")
+    ecmd = captured["eval_cmd"]
+    assert ecmd[1:3] == ["-m", "rpsdg.eval"]
+    assert "--api-base" in ecmd and "--concurrency" in ecmd and ecmd[ecmd.index("--concurrency") + 1] == "16"
+    assert ecmd[ecmd.index("--output") + 1] == str(out_file)

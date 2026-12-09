@@ -1,0 +1,436 @@
+{
+  "three_seed": {
+    "base": {
+      "label": "Arm 0 Base",
+      "ood_integrals": {
+        "mean": 68.54,
+        "std": 0.4,
+        "per_seed": [
+          68.31,
+          68.31,
+          69.01
+        ]
+      },
+      "ood_competition": {
+        "mean": 62.16,
+        "std": 2.7,
+        "per_seed": [
+          59.46,
+          64.86,
+          62.16
+        ]
+      },
+      "ood_avg_tokens": 753.5,
+      "circuits_test_verdict": {
+        "mean": 21.33,
+        "std": 2.4,
+        "per_seed": [
+          22.0,
+          23.33,
+          18.67
+        ]
+      },
+      "circuits_test_strict": {
+        "mean": 0.89,
+        "std": 0.77,
+        "per_seed": [
+          1.33,
+          1.33,
+          0.0
+        ]
+      },
+      "circuits_test_cf_pair": {
+        "mean": 8.67,
+        "std": 5.03
+      },
+      "circuits_test_ambig": {
+        "mean": 18.0,
+        "std": 6.93
+      },
+      "circuits_test_triplet_exact": {
+        "mean": 1.33,
+        "std": 1.15
+      },
+      "circuits_test_triplet_strict": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "circuits_test_avg_tokens": 1597.8,
+      "circuits_extrap_verdict": {
+        "mean": 6.3,
+        "std": 2.31,
+        "per_seed": [
+          4.44,
+          8.89,
+          5.56
+        ]
+      },
+      "circuits_extrap_strict": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "arm1_grpo": {
+      "label": "Arm 1 Pure GRPO",
+      "ood_integrals": {
+        "mean": 70.42,
+        "std": 1.86,
+        "per_seed": [
+          71.13,
+          71.83,
+          68.31
+        ]
+      },
+      "ood_competition": {
+        "mean": 66.67,
+        "std": 4.13,
+        "per_seed": [
+          67.57,
+          70.27,
+          62.16
+        ]
+      },
+      "ood_avg_tokens": 753.9,
+      "circuits_test_verdict": {
+        "mean": 56.0,
+        "std": 5.03,
+        "per_seed": [
+          55.33,
+          61.33,
+          51.33
+        ]
+      },
+      "circuits_test_strict": {
+        "mean": 14.0,
+        "std": 2.0,
+        "per_seed": [
+          14.0,
+          16.0,
+          12.0
+        ]
+      },
+      "circuits_test_cf_pair": {
+        "mean": 42.67,
+        "std": 4.16
+      },
+      "circuits_test_ambig": {
+        "mean": 44.0,
+        "std": 5.29
+      },
+      "circuits_test_triplet_exact": {
+        "mean": 23.33,
+        "std": 7.02
+      },
+      "circuits_test_triplet_strict": {
+        "mean": 0.67,
+        "std": 1.15
+      },
+      "circuits_test_avg_tokens": 1583.6,
+      "circuits_extrap_verdict": {
+        "mean": 12.22,
+        "std": 0.0,
+        "per_seed": [
+          12.22,
+          12.22,
+          12.22
+        ]
+      },
+      "circuits_extrap_strict": {
+        "mean": 0.0,
+        "std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "arm2_v3_sft": {
+      "label": "Arm 2 v3 SFT",
+      "ood_integrals": {
+        "mean": 73.48,
+        "std": 1.07,
+        "per_seed": [
+          73.24,
+          72.54,
+          74.65
+        ]
+      },
+      "ood_competition": {
+        "mean": 66.67,
+        "std": 1.56,
+        "per_seed": [
+          67.57,
+          64.86,
+          67.57
+        ]
+      },
+      "ood_avg_tokens": 703.9,
+      "circuits_test_verdict": {
+        "mean": 66.67,
+        "std": 4.0,
+        "per_seed": [
+          66.67,
+          62.67,
+          70.67
+        ]
+      },
+      "circuits_test_strict": {
+        "mean": 41.34,
+        "std": 4.16,
+        "per_seed": [
+          42.67,
+          36.67,
+          44.67
+        ]
+      },
+      "circuits_test_cf_pair": {
+        "mean": 60.67,
+        "std": 5.77
+      },
+      "circuits_test_ambig": {
+        "mean": 49.33,
+        "std": 5.03
+      },
+      "circuits_test_triplet_exact": {
+        "mean": 42.67,
+        "std": 4.16
+      },
+      "circuits_test_triplet_strict": {
+        "mean": 25.33,
+        "std": 2.31
+      },
+      "circuits_test_avg_tokens": 983.0,
+      "circuits_extrap_verdict": {
+        "mean": 34.81,
+        "std": 2.8,
+        "per_seed": [
+          34.44,
+          32.22,
+          37.78
+        ]
+      },
+      "circuits_extrap_strict": {
+        "mean": 13.7,
+        "std": 1.7,
+        "per_seed": [
+          13.33,
+          12.22,
+          15.56
+        ]
+      }
+    },
+    "arm3b_ckpt30": {
+      "label": "Arm 3b Champion (ckpt-30)",
+      "ood_integrals": {
+        "mean": 82.16,
+        "std": 1.07,
+        "per_seed": [
+          83.1,
+          82.39,
+          80.99
+        ]
+      },
+      "ood_competition": {
+        "mean": 79.28,
+        "std": 1.56,
+        "per_seed": [
+          78.38,
+          81.08,
+          78.38
+        ]
+      },
+      "ood_avg_tokens": 745.3,
+      "circuits_test_verdict": {
+        "mean": 66.22,
+        "std": 2.53,
+        "per_seed": [
+          68.0,
+          63.33,
+          67.33
+        ]
+      },
+      "circuits_test_strict": {
+        "mean": 37.33,
+        "std": 2.0,
+        "per_seed": [
+          37.33,
+          35.33,
+          39.33
+        ]
+      },
+      "circuits_test_cf_pair": {
+        "mean": 62.0,
+        "std": 3.46
+      },
+      "circuits_test_ambig": {
+        "mean": 41.33,
+        "std": 1.15
+      },
+      "circuits_test_triplet_exact": {
+        "mean": 31.33,
+        "std": 3.06
+      },
+      "circuits_test_triplet_strict": {
+        "mean": 19.33,
+        "std": 1.15
+      },
+      "circuits_test_avg_tokens": 993.0,
+      "circuits_extrap_verdict": {
+        "mean": 38.15,
+        "std": 2.79,
+        "per_seed": [
+          37.78,
+          41.11,
+          35.56
+        ]
+      },
+      "circuits_extrap_strict": {
+        "mean": 14.82,
+        "std": 1.29,
+        "per_seed": [
+          15.56,
+          15.56,
+          13.33
+        ]
+      }
+    }
+  },
+  "fresh_999": {
+    "base": {
+      "overall": 46.67,
+      "overall_strict": 39.17,
+      "calc": 78.33,
+      "circuits_verdict": 15.0,
+      "circuits_strict": 0.0,
+      "circuits_cf_pair": 8.33,
+      "circuits_ambig": 25.0,
+      "circuits_triplet_exact": 0.0,
+      "circuits_triplet_strict": 0.0
+    },
+    "arm1_grpo": {
+      "overall": 64.17,
+      "overall_strict": 44.17,
+      "calc": 81.67,
+      "circuits_verdict": 46.67,
+      "circuits_strict": 6.67,
+      "circuits_cf_pair": 50.0,
+      "circuits_ambig": 58.33,
+      "circuits_triplet_exact": 25.0,
+      "circuits_triplet_strict": 0.0
+    },
+    "arm2_v3_sft": {
+      "overall": 65.83,
+      "overall_strict": 55.83,
+      "calc": 75.0,
+      "circuits_verdict": 56.67,
+      "circuits_strict": 36.67,
+      "circuits_cf_pair": 50.0,
+      "circuits_ambig": 50.0,
+      "circuits_triplet_exact": 33.33,
+      "circuits_triplet_strict": 25.0
+    },
+    "arm3b_ckpt30": {
+      "overall": 66.67,
+      "overall_strict": 53.33,
+      "calc": 76.67,
+      "circuits_verdict": 56.67,
+      "circuits_strict": 30.0,
+      "circuits_cf_pair": 58.33,
+      "circuits_ambig": 50.0,
+      "circuits_triplet_exact": 33.33,
+      "circuits_triplet_strict": 25.0
+    }
+  },
+  "pareto_seed42": {},
+  "arm2_v1_rescored_seed42": {
+    "note": "Re-scored eval_circuits_test_arm2_sft_seed42.predictions.jsonl with current detect_hindsight_leak in rpsdg/circuits.py",
+    "total": 150,
+    "correct": 9,
+    "accuracy": 0.06,
+    "strict_accuracy": 0.0067,
+    "parse_rate": 0.6467,
+    "hindsight_leaks": 150,
+    "avg_tokens": 1384.7,
+    "all_steps_valid_rate": 0.36,
+    "avg_elimination_coverage": 0.2752,
+    "triplet_strict_cert_acc": 0.0
+  },
+  "circuit_topology_dedup": {
+    "method": "Rename-invariant rpsdg.circuits.compute_topology_hash across all SFT+GRPO training rows vs held-out eval splits",
+    "unique_train_topologies": 1247,
+    "sft_arm2_v3_unique": 1000,
+    "grpo_arm3_unique": 247,
+    "overlap_circuits_test_seed42": 0,
+    "overlap_circuits_test_seed137": 0,
+    "overlap_circuits_test_seed2026": 0,
+    "overlap_circuits_extrap_seed42": 0,
+    "overlap_circuits_extrap_seed137": 0,
+    "overlap_circuits_extrap_seed2026": 0,
+    "overlap_fresh_circuits_seed999": 0,
+    "total_eval_items_checked": 780,
+    "total_overlap": 0
+  },
+  "max_tokens_4096_diagnostic_seed42": {
+    "split": "circuits_test",
+    "seed": 42,
+    "reasoning_effort": "medium",
+    "max_tokens": 4096,
+    "base": {
+      "model": "meta-models/Muse-Glimmer-30B",
+      "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "total": 150,
+      "correct": 144,
+      "accuracy": 0.96,
+      "strict_accuracy": 0.2267,
+      "parse_rate": 1.0,
+      "hindsight_leaks": 0,
+      "avg_tokens": 2193.1,
+      "all_steps_valid_rate": 0.56,
+      "avg_elimination_coverage": 0.6137,
+      "cf_pair_acc": 0.94,
+      "ambig_acc": 0.94,
+      "triplet_exact_acc": 0.88,
+      "triplet_strict_cert_acc": 0.02,
+      "eval_elapsed_sec": 353.12,
+      "wall_sec": 513.4
+    },
+    "arm3b": {
+      "model": "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+      "total": 150,
+      "correct": 102,
+      "accuracy": 0.68,
+      "strict_accuracy": 0.3733,
+      "parse_rate": 0.9867,
+      "hindsight_leaks": 0,
+      "avg_tokens": 977.8,
+      "all_steps_valid_rate": 0.4467,
+      "avg_elimination_coverage": 0.9366,
+      "cf_pair_acc": 0.58,
+      "ambig_acc": 0.46,
+      "triplet_exact_acc": 0.34,
+      "triplet_strict_cert_acc": 0.18,
+      "eval_elapsed_sec": 161.26,
+      "wall_sec": 246.82
+    }
+  },
+  "eval_vllm_verbatim_smoke_seed42": {
+    "command": "python rpsdg/scripts/eval_vllm.py --model queelius/muse-glimmer-30b-self-rpsdg-grpo --split circuits_test --seed 42 --output /tmp/rpsdg_smoke.json",
+    "tokenless": true,
+    "total": 150,
+    "correct": 102,
+    "accuracy": 0.68,
+    "strict_accuracy": 0.3733,
+    "parse_rate": 0.9733,
+    "hindsight_leaks": 0,
+    "avg_tokens": 982.7,
+    "triplet_strict_cert_acc": 0.18,
+    "eval_elapsed_sec": 161.27,
+    "wall_sec": 417.79
+  }
+}

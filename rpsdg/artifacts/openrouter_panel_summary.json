@@ -1,0 +1,448 @@
+{
+  "mode": "full_panel",
+  "seed": 42,
+  "max_tokens": 1600,
+  "reasoning_effort": "medium",
+  "model_specs": [
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "reasoning_effort": null
+    },
+    {
+      "model": "openai/gpt-5.4-mini",
+      "reasoning_effort": "low"
+    },
+    {
+      "model": "deepseek/deepseek-v3.2",
+      "reasoning_effort": null
+    }
+  ],
+  "n_items_per_model": 292,
+  "budget_cap_usd": 4.5,
+  "authoritative_api_spend_usd": 1.504223,
+  "sum_reported_model_cost_usd": 5.613519,
+  "elapsed_sec": 813.94,
+  "models": [
+    {
+      "model": "anthropic/claude-sonnet-4.6",
+      "slug": "anthropic__claude-sonnet-4.6",
+      "seed": 42,
+      "max_tokens": 1600,
+      "temperature": 0.0,
+      "reasoning_effort": null,
+      "pricing_per_m": {
+        "prompt": 3.0,
+        "completion": 15.0
+      },
+      "n_requested": 292,
+      "n_completed": 292,
+      "n_errors": 0,
+      "n_empty_content": 0,
+      "aborted_budget": false,
+      "total_prompt_tokens": 105276,
+      "total_completion_tokens": 262209,
+      "reported_cost_usd": 4.248963,
+      "avg_latency_s": 12.104,
+      "elapsed_sec": 348.24,
+      "overall": {
+        "total": 292,
+        "correct": 247,
+        "accuracy": 0.8459,
+        "strict_accuracy": 0.4589,
+        "parse_rate": 0.9521,
+        "hindsight_leaks": 0,
+        "avg_tokens": 898.0,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 134,
+            "accuracy": 0.9437,
+            "strict_accuracy": 0.9437,
+            "parse_rate": 0.993,
+            "avg_tokens": 433.2,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 36,
+                "accuracy": 0.973
+              },
+              "hard": {
+                "total": 67,
+                "correct": 61,
+                "accuracy": 0.9104
+              },
+              "medium": {
+                "total": 38,
+                "correct": 37,
+                "accuracy": 0.9737
+              }
+            }
+          },
+          "circuits": {
+            "total": 150,
+            "correct": 113,
+            "accuracy": 0.7533,
+            "strict_accuracy": 0.0,
+            "parse_rate": 0.9133,
+            "avg_tokens": 1338.0,
+            "all_steps_valid_rate": 0.94,
+            "avg_elimination_coverage": 0.0424,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.66,
+              "ambig_acc": 0.72,
+              "triplet_exact_acc": 0.56,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "ood_integrals": {
+        "total": 142,
+        "correct": 134,
+        "accuracy": 0.9437,
+        "strict_accuracy": 0.9437,
+        "parse_rate": 0.993,
+        "hindsight_leaks": 0,
+        "avg_tokens": 433.2,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 134,
+            "accuracy": 0.9437,
+            "strict_accuracy": 0.9437,
+            "parse_rate": 0.993,
+            "avg_tokens": 433.2,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 36,
+                "accuracy": 0.973
+              },
+              "hard": {
+                "total": 67,
+                "correct": 61,
+                "accuracy": 0.9104
+              },
+              "medium": {
+                "total": 38,
+                "correct": 37,
+                "accuracy": 0.9737
+              }
+            }
+          }
+        }
+      },
+      "circuits_test": {
+        "total": 150,
+        "correct": 113,
+        "accuracy": 0.7533,
+        "strict_accuracy": 0.0,
+        "parse_rate": 0.9133,
+        "hindsight_leaks": 0,
+        "avg_tokens": 1338.0,
+        "by_domain": {
+          "circuits": {
+            "total": 150,
+            "correct": 113,
+            "accuracy": 0.7533,
+            "strict_accuracy": 0.0,
+            "parse_rate": 0.9133,
+            "avg_tokens": 1338.0,
+            "all_steps_valid_rate": 0.94,
+            "avg_elimination_coverage": 0.0424,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.66,
+              "ambig_acc": 0.72,
+              "triplet_exact_acc": 0.56,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "predictions_file": "anthropic__claude-sonnet-4.6_predictions.jsonl"
+    },
+    {
+      "model": "openai/gpt-5.4-mini",
+      "slug": "openai__gpt-5.4-mini",
+      "seed": 42,
+      "max_tokens": 1600,
+      "temperature": null,
+      "reasoning_effort": "low",
+      "pricing_per_m": {
+        "prompt": 0.75,
+        "completion": 4.5
+      },
+      "n_requested": 292,
+      "n_completed": 292,
+      "n_errors": 0,
+      "n_empty_content": 15,
+      "aborted_budget": false,
+      "total_prompt_tokens": 89394,
+      "total_completion_tokens": 254650,
+      "reported_cost_usd": 1.212057,
+      "avg_latency_s": 6.051,
+      "elapsed_sec": 442.44,
+      "overall": {
+        "total": 292,
+        "correct": 183,
+        "accuracy": 0.6267,
+        "strict_accuracy": 0.4007,
+        "parse_rate": 0.7226,
+        "hindsight_leaks": 0,
+        "avg_tokens": 872.1,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 108,
+            "accuracy": 0.7606,
+            "strict_accuracy": 0.7606,
+            "parse_rate": 0.8028,
+            "avg_tokens": 372.7,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 27,
+                "accuracy": 0.7297
+              },
+              "hard": {
+                "total": 67,
+                "correct": 50,
+                "accuracy": 0.7463
+              },
+              "medium": {
+                "total": 38,
+                "correct": 31,
+                "accuracy": 0.8158
+              }
+            }
+          },
+          "circuits": {
+            "total": 150,
+            "correct": 75,
+            "accuracy": 0.5,
+            "strict_accuracy": 0.06,
+            "parse_rate": 0.6467,
+            "avg_tokens": 1344.8,
+            "all_steps_valid_rate": 0.2867,
+            "avg_elimination_coverage": 0.5432,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.38,
+              "ambig_acc": 0.38,
+              "triplet_exact_acc": 0.2,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "ood_integrals": {
+        "total": 142,
+        "correct": 108,
+        "accuracy": 0.7606,
+        "strict_accuracy": 0.7606,
+        "parse_rate": 0.8028,
+        "hindsight_leaks": 0,
+        "avg_tokens": 372.7,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 108,
+            "accuracy": 0.7606,
+            "strict_accuracy": 0.7606,
+            "parse_rate": 0.8028,
+            "avg_tokens": 372.7,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 27,
+                "accuracy": 0.7297
+              },
+              "hard": {
+                "total": 67,
+                "correct": 50,
+                "accuracy": 0.7463
+              },
+              "medium": {
+                "total": 38,
+                "correct": 31,
+                "accuracy": 0.8158
+              }
+            }
+          }
+        }
+      },
+      "circuits_test": {
+        "total": 150,
+        "correct": 75,
+        "accuracy": 0.5,
+        "strict_accuracy": 0.06,
+        "parse_rate": 0.6467,
+        "hindsight_leaks": 0,
+        "avg_tokens": 1344.8,
+        "by_domain": {
+          "circuits": {
+            "total": 150,
+            "correct": 75,
+            "accuracy": 0.5,
+            "strict_accuracy": 0.06,
+            "parse_rate": 0.6467,
+            "avg_tokens": 1344.8,
+            "all_steps_valid_rate": 0.2867,
+            "avg_elimination_coverage": 0.5432,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.38,
+              "ambig_acc": 0.38,
+              "triplet_exact_acc": 0.2,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "predictions_file": "openai__gpt-5.4-mini_predictions.jsonl"
+    },
+    {
+      "model": "deepseek/deepseek-v3.2",
+      "slug": "deepseek__deepseek-v3.2",
+      "seed": 42,
+      "max_tokens": 1600,
+      "temperature": 0.0,
+      "reasoning_effort": null,
+      "pricing_per_m": {
+        "prompt": 0.28,
+        "completion": 0.42
+      },
+      "n_requested": 292,
+      "n_completed": 292,
+      "n_errors": 0,
+      "n_empty_content": 0,
+      "aborted_budget": false,
+      "total_prompt_tokens": 87925,
+      "total_completion_tokens": 330996,
+      "reported_cost_usd": 0.152499,
+      "avg_latency_s": 41.307,
+      "elapsed_sec": 3.8,
+      "overall": {
+        "total": 292,
+        "correct": 146,
+        "accuracy": 0.5,
+        "strict_accuracy": 0.4178,
+        "parse_rate": 0.524,
+        "hindsight_leaks": 0,
+        "avg_tokens": 1133.5,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 122,
+            "accuracy": 0.8592,
+            "strict_accuracy": 0.8592,
+            "parse_rate": 0.8803,
+            "avg_tokens": 686.7,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 31,
+                "accuracy": 0.8378
+              },
+              "hard": {
+                "total": 67,
+                "correct": 56,
+                "accuracy": 0.8358
+              },
+              "medium": {
+                "total": 38,
+                "correct": 35,
+                "accuracy": 0.9211
+              }
+            }
+          },
+          "circuits": {
+            "total": 150,
+            "correct": 24,
+            "accuracy": 0.16,
+            "strict_accuracy": 0.0,
+            "parse_rate": 0.1867,
+            "avg_tokens": 1556.5,
+            "all_steps_valid_rate": 0.5467,
+            "avg_elimination_coverage": 0.4146,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.04,
+              "ambig_acc": 0.06,
+              "triplet_exact_acc": 0.0,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "ood_integrals": {
+        "total": 142,
+        "correct": 122,
+        "accuracy": 0.8592,
+        "strict_accuracy": 0.8592,
+        "parse_rate": 0.8803,
+        "hindsight_leaks": 0,
+        "avg_tokens": 686.7,
+        "by_domain": {
+          "calculus": {
+            "total": 142,
+            "correct": 122,
+            "accuracy": 0.8592,
+            "strict_accuracy": 0.8592,
+            "parse_rate": 0.8803,
+            "avg_tokens": 686.7,
+            "by_tier_or_difficulty": {
+              "competition": {
+                "total": 37,
+                "correct": 31,
+                "accuracy": 0.8378
+              },
+              "hard": {
+                "total": 67,
+                "correct": 56,
+                "accuracy": 0.8358
+              },
+              "medium": {
+                "total": 38,
+                "correct": 35,
+                "accuracy": 0.9211
+              }
+            }
+          }
+        }
+      },
+      "circuits_test": {
+        "total": 150,
+        "correct": 24,
+        "accuracy": 0.16,
+        "strict_accuracy": 0.0,
+        "parse_rate": 0.1867,
+        "hindsight_leaks": 0,
+        "avg_tokens": 1556.5,
+        "by_domain": {
+          "circuits": {
+            "total": 150,
+            "correct": 24,
+            "accuracy": 0.16,
+            "strict_accuracy": 0.0,
+            "parse_rate": 0.1867,
+            "avg_tokens": 1556.5,
+            "all_steps_valid_rate": 0.5467,
+            "avg_elimination_coverage": 0.4146,
+            "triplets": {
+              "n_triplets": 50,
+              "cf_pair_acc": 0.04,
+              "ambig_acc": 0.06,
+              "triplet_exact_acc": 0.0,
+              "triplet_strict_cert_acc": 0.0
+            }
+          }
+        }
+      },
+      "predictions_file": "deepseek__deepseek-v3.2_predictions.jsonl"
+    }
+  ],
+  "spend_note": "authoritative_api_spend_usd reflects only the final resumed pass delta ($1.50); sum_reported_model_cost_usd ($5.61) covers all 3 full-292 panel models across resumed runs, plus $0.56 across earlier model-selection pilots = $6.17 total OpenRouter spend."
+}

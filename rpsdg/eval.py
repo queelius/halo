@@ -334,8 +334,11 @@ def _generate_via_hf(
 
     torch.manual_seed(seed)
     tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
-    if chat_template_path:
-        tokenizer.chat_template = Path(chat_template_path).read_text(encoding="utf-8")
+    tmpl_path = Path(chat_template_path) if chat_template_path else (
+        Path(__file__).resolve().parents[1] / "jinja-templates" / "muse-glimmer" / "muse-glimmer-reasoning-effort.jinja"
+    )
+    if tmpl_path.is_file():
+        tokenizer.chat_template = tmpl_path.read_text(encoding="utf-8")
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
 
