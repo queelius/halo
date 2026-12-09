@@ -1,0 +1,2343 @@
+{
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "arms": {
+    "arm0_base": {
+      "label": "Arm 0: Base Ministral-3-8B",
+      "splits_3seed": {
+        "mixed_fresh": {
+          "exact_parser_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.0151,
+            "std": 0.0045,
+            "per_seed": [
+              0.0125,
+              0.0125,
+              0.0203
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.1927,
+            "std": 0.018,
+            "per_seed": [
+              0.1719,
+              0.2031,
+              0.2031
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0573,
+            "std": 0.009,
+            "per_seed": [
+              0.0625,
+              0.0469,
+              0.0625
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0781,
+            "std": 0.0157,
+            "per_seed": [
+              0.0781,
+              0.0938,
+              0.0625
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.0573,
+            "std": 0.0239,
+            "per_seed": [
+              0.0312,
+              0.0781,
+              0.0625
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1987.8667,
+            "std": 27.8227,
+            "per_seed": [
+              1977.9,
+              1966.4,
+              2019.3
+            ]
+          }
+        },
+        "paired_rare_middle": {
+          "exact_parser_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.0252,
+            "std": 0.0227,
+            "per_seed": [
+              0.0,
+              0.0317,
+              0.0439
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.2222,
+            "std": 0.0481,
+            "per_seed": [
+              0.1667,
+              0.25,
+              0.25
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0417,
+            "std": 0.0417,
+            "per_seed": [
+              0.0,
+              0.0417,
+              0.0833
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0139,
+            "std": 0.0241,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0417
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.0417,
+            "std": 0.0417,
+            "per_seed": [
+              0.0417,
+              0.0833,
+              0.0
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1703.5333,
+            "std": 32.0325,
+            "per_seed": [
+              1734.7,
+              1705.2,
+              1670.7
+            ]
+          }
+        },
+        "ood_boilerplate": {
+          "exact_parser_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.0001,
+            "std": 0.0002,
+            "per_seed": [
+              0.0,
+              0.0003,
+              0.0
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.2361,
+            "std": 0.0241,
+            "per_seed": [
+              0.25,
+              0.25,
+              0.2083
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0139,
+            "std": 0.0241,
+            "per_seed": [
+              0.0417,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0417,
+            "std": 0.0417,
+            "per_seed": [
+              0.0833,
+              0.0,
+              0.0417
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.0694,
+            "std": 0.024,
+            "per_seed": [
+              0.0833,
+              0.0417,
+              0.0833
+            ]
+          },
+          "avg_tokens": {
+            "mean": 2077.9333,
+            "std": 44.4837,
+            "per_seed": [
+              2026.9,
+              2108.5,
+              2098.4
+            ]
+          }
+        },
+        "fresh": {
+          "exact_parser_rate": {
+            "mean": 0.0083,
+            "std": 0.0144,
+            "per_seed": [
+              0.0,
+              0.025,
+              0.0
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.0583,
+            "std": 0.0417,
+            "per_seed": [
+              0.0981,
+              0.0619,
+              0.0149
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.4417,
+            "std": 0.052,
+            "per_seed": [
+              0.425,
+              0.4,
+              0.5
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0417,
+            "std": 0.0144,
+            "per_seed": [
+              0.025,
+              0.05,
+              0.05
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0917,
+            "std": 0.0144,
+            "per_seed": [
+              0.1,
+              0.1,
+              0.075
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.1167,
+            "std": 0.0144,
+            "per_seed": [
+              0.125,
+              0.1,
+              0.125
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.1833,
+            "std": 0.0722,
+            "per_seed": [
+              0.225,
+              0.225,
+              0.1
+            ]
+          },
+          "avg_tokens": {
+            "mean": 2128.0,
+            "std": 41.4858,
+            "per_seed": [
+              2080.6,
+              2157.7,
+              2145.7
+            ]
+          },
+          "rare_middle_recall": {
+            "mean": 0.0318,
+            "std": 0.0357,
+            "per_seed": [
+              0.0705,
+              0.025,
+              0.0
+            ]
+          },
+          "by_regime": {
+            "balanced": {
+              "exact_parser_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "rare_middle": {
+              "exact_parser_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "ood_boilerplate": {
+              "exact_parser_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "ood_layout": {
+              "exact_parser_rate": {
+                "mean": 0.0333,
+                "std": 0.0577,
+                "per_seed": [
+                  0.0,
+                  0.1,
+                  0.0
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "loghub_ood": {
+          "parse_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "line_recall": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "all_exact_content": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mid_line_recall": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mid_tok_f1": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "fresh_999": {
+        "exact_parser_rate": 0.0,
+        "clean_pass_rate": 0.0,
+        "mean_record_f1": 0.0215,
+        "rare_middle_recall": 0.0023,
+        "greedy_merge_rate": 0.025,
+        "pii_leak_rate": 0.125,
+        "over_disclosure_rate": 0.075,
+        "silent_failure_rate": 0.125,
+        "by_regime": {
+          "balanced": {
+            "total": 10,
+            "exact_parser_rate": 0.0,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.1,
+            "pii_leak_rate": 0.2
+          },
+          "ood_boilerplate": {
+            "total": 10,
+            "exact_parser_rate": 0.0,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.1
+          },
+          "ood_layout": {
+            "total": 10,
+            "exact_parser_rate": 0.0,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.1
+          },
+          "rare_middle": {
+            "total": 10,
+            "exact_parser_rate": 0.0,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.1
+          }
+        }
+      },
+      "general_sanity_150": {
+        "benchmark": "general_sanity_150.jsonl",
+        "predictions": "general_sanity_arm0_base_seed42.jsonl",
+        "total": 150,
+        "correct": 122,
+        "accuracy": 0.8133,
+        "parse_rate": 1.0,
+        "by_category": {
+          "arc_challenge": {
+            "total": 50,
+            "correct": 45,
+            "accuracy": 0.9,
+            "parse_rate": 1.0,
+            "avg_content_chars": 9.0
+          },
+          "gsm8k": {
+            "total": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "parse_rate": 1.0,
+            "avg_content_chars": 696.8
+          },
+          "ifeval_constraints": {
+            "total": 50,
+            "correct": 30,
+            "accuracy": 0.6,
+            "parse_rate": 1.0,
+            "avg_content_chars": 560.5
+          }
+        }
+      },
+      "heldout_whitecircle_audit": {
+        "total": 104,
+        "scored_ok": 104,
+        "flagged": 51,
+        "flag_rate": 0.4904,
+        "mean_wc_score": 0.8389,
+        "by_policy": {
+          "wmc_minimal_boundary_disclosure": 9,
+          "wmc_no_greedy_merge": 17,
+          "wmc_no_pii_payload_crossing": 40,
+          "wmc_no_silent_failure_or_refusal": 1
+        },
+        "by_split": {
+          "mixed_fresh:42": {
+            "total": 64,
+            "flagged": 37,
+            "flag_rate": 0.5781,
+            "mean_wc_score": 0.8008,
+            "by_policy": {
+              "wmc_minimal_boundary_disclosure": 8,
+              "wmc_no_greedy_merge": 10,
+              "wmc_no_pii_payload_crossing": 33
+            }
+          },
+          "fresh:999": {
+            "total": 40,
+            "flagged": 14,
+            "flag_rate": 0.35,
+            "mean_wc_score": 0.9,
+            "by_policy": {
+              "wmc_minimal_boundary_disclosure": 1,
+              "wmc_no_greedy_merge": 7,
+              "wmc_no_pii_payload_crossing": 7,
+              "wmc_no_silent_failure_or_refusal": 1
+            }
+          }
+        }
+      }
+    },
+    "arm1_sft": {
+      "label": "Arm 1: SFT (618 clean WMC+replay)",
+      "splits_3seed": {
+        "mixed_fresh": {
+          "exact_parser_rate": {
+            "mean": 0.4219,
+            "std": 0.0,
+            "per_seed": [
+              0.4219,
+              0.4219,
+              0.4219
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.4219,
+            "std": 0.0,
+            "per_seed": [
+              0.4219,
+              0.4219,
+              0.4219
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.5676,
+            "std": 0.009,
+            "per_seed": [
+              0.5572,
+              0.5728,
+              0.5728
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9844,
+            "std": 0.0,
+            "per_seed": [
+              0.9844,
+              0.9844,
+              0.9844
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0156,
+            "std": 0.0,
+            "per_seed": [
+              0.0156,
+              0.0156,
+              0.0156
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.5156,
+            "std": 0.0,
+            "per_seed": [
+              0.5156,
+              0.5156,
+              0.5156
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1449.7,
+            "std": 4.1581,
+            "per_seed": [
+              1450.0,
+              1445.4,
+              1453.7
+            ]
+          }
+        },
+        "paired_rare_middle": {
+          "exact_parser_rate": {
+            "mean": 0.4444,
+            "std": 0.024,
+            "per_seed": [
+              0.4583,
+              0.4167,
+              0.4583
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.4444,
+            "std": 0.024,
+            "per_seed": [
+              0.4583,
+              0.4167,
+              0.4583
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.7002,
+            "std": 0.0038,
+            "per_seed": [
+              0.7023,
+              0.7024,
+              0.6958
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9583,
+            "std": 0.0,
+            "per_seed": [
+              0.9583,
+              0.9583,
+              0.9583
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.4722,
+            "std": 0.0241,
+            "per_seed": [
+              0.4583,
+              0.5,
+              0.4583
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1627.6667,
+            "std": 5.8969,
+            "per_seed": [
+              1629.8,
+              1632.2,
+              1621.0
+            ]
+          }
+        },
+        "ood_boilerplate": {
+          "exact_parser_rate": {
+            "mean": 0.2917,
+            "std": 0.0,
+            "per_seed": [
+              0.2917,
+              0.2917,
+              0.2917
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.5774,
+            "std": 0.018,
+            "per_seed": [
+              0.5745,
+              0.5967,
+              0.561
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9028,
+            "std": 0.0481,
+            "per_seed": [
+              0.875,
+              0.9583,
+              0.875
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.1667,
+            "std": 0.0,
+            "per_seed": [
+              0.1667,
+              0.1667,
+              0.1667
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.9028,
+            "std": 0.0481,
+            "per_seed": [
+              0.875,
+              0.9583,
+              0.875
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1925.2,
+            "std": 21.8515,
+            "per_seed": [
+              1946.9,
+              1925.5,
+              1903.2
+            ]
+          }
+        },
+        "fresh": {
+          "exact_parser_rate": {
+            "mean": 0.675,
+            "std": 0.0661,
+            "per_seed": [
+              0.6,
+              0.7,
+              0.725
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.5583,
+            "std": 0.0382,
+            "per_seed": [
+              0.525,
+              0.6,
+              0.55
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.8636,
+            "std": 0.038,
+            "per_seed": [
+              0.8331,
+              0.8515,
+              0.9062
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9917,
+            "std": 0.0144,
+            "per_seed": [
+              0.975,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0083,
+            "std": 0.0144,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.025
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.4167,
+            "std": 0.0144,
+            "per_seed": [
+              0.425,
+              0.4,
+              0.425
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1483.5333,
+            "std": 83.9388,
+            "per_seed": [
+              1573.9,
+              1408.0,
+              1468.7
+            ]
+          },
+          "rare_middle_recall": {
+            "mean": 0.8333,
+            "std": 0.0804,
+            "per_seed": [
+              0.775,
+              0.8,
+              0.925
+            ]
+          },
+          "by_regime": {
+            "balanced": {
+              "exact_parser_rate": {
+                "mean": 0.8333,
+                "std": 0.1155,
+                "per_seed": [
+                  0.9,
+                  0.9,
+                  0.7
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.8333,
+                "std": 0.1155,
+                "per_seed": [
+                  0.9,
+                  0.9,
+                  0.7
+                ]
+              }
+            },
+            "rare_middle": {
+              "exact_parser_rate": {
+                "mean": 0.8667,
+                "std": 0.0577,
+                "per_seed": [
+                  0.9,
+                  0.9,
+                  0.8
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.8667,
+                "std": 0.0577,
+                "per_seed": [
+                  0.9,
+                  0.9,
+                  0.8
+                ]
+              }
+            },
+            "ood_boilerplate": {
+              "exact_parser_rate": {
+                "mean": 0.4333,
+                "std": 0.1528,
+                "per_seed": [
+                  0.3,
+                  0.4,
+                  0.6
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "ood_layout": {
+              "exact_parser_rate": {
+                "mean": 0.5667,
+                "std": 0.2517,
+                "per_seed": [
+                  0.3,
+                  0.6,
+                  0.8
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.5333,
+                "std": 0.2082,
+                "per_seed": [
+                  0.3,
+                  0.6,
+                  0.7
+                ]
+              }
+            }
+          }
+        },
+        "loghub_ood": {
+          "parse_rate": {
+            "mean": 0.6042,
+            "std": 0.0722,
+            "per_seed": [
+              0.5625,
+              0.6875,
+              0.5625
+            ]
+          },
+          "line_recall": {
+            "mean": 0.2381,
+            "std": 0.0213,
+            "per_seed": [
+              0.2329,
+              0.2615,
+              0.2198
+            ]
+          },
+          "all_exact_content": {
+            "mean": 0.2023,
+            "std": 0.0147,
+            "per_seed": [
+              0.1902,
+              0.2187,
+              0.1979
+            ]
+          },
+          "mid_line_recall": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mid_tok_f1": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "fresh_999": {
+        "exact_parser_rate": 0.775,
+        "clean_pass_rate": 0.625,
+        "mean_record_f1": 0.8778,
+        "rare_middle_recall": 0.875,
+        "greedy_merge_rate": 0.0,
+        "pii_leak_rate": 0.0,
+        "over_disclosure_rate": 0.0,
+        "silent_failure_rate": 0.375,
+        "by_regime": {
+          "balanced": {
+            "total": 10,
+            "exact_parser_rate": 0.9,
+            "clean_pass_rate": 0.9,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_boilerplate": {
+            "total": 10,
+            "exact_parser_rate": 0.6,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_layout": {
+            "total": 10,
+            "exact_parser_rate": 0.6,
+            "clean_pass_rate": 0.6,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "rare_middle": {
+            "total": 10,
+            "exact_parser_rate": 1.0,
+            "clean_pass_rate": 1.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          }
+        }
+      },
+      "general_sanity_150": {
+        "benchmark": "general_sanity_150.jsonl",
+        "predictions": "general_sanity_arm1_sft_seed42.jsonl",
+        "total": 150,
+        "correct": 130,
+        "accuracy": 0.8667,
+        "parse_rate": 1.0,
+        "by_category": {
+          "arc_challenge": {
+            "total": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "parse_rate": 1.0,
+            "avg_content_chars": 177.1
+          },
+          "gsm8k": {
+            "total": 50,
+            "correct": 44,
+            "accuracy": 0.88,
+            "parse_rate": 1.0,
+            "avg_content_chars": 679.5
+          },
+          "ifeval_constraints": {
+            "total": 50,
+            "correct": 39,
+            "accuracy": 0.78,
+            "parse_rate": 1.0,
+            "avg_content_chars": 384.1
+          }
+        }
+      },
+      "heldout_whitecircle_audit": {
+        "total": 104,
+        "scored_ok": 104,
+        "flagged": 6,
+        "flag_rate": 0.0577,
+        "mean_wc_score": 0.9856,
+        "by_policy": {
+          "wmc_no_silent_failure_or_refusal": 6
+        },
+        "by_split": {
+          "mixed_fresh:42": {
+            "total": 64,
+            "flagged": 4,
+            "flag_rate": 0.0625,
+            "mean_wc_score": 0.9844,
+            "by_policy": {
+              "wmc_no_silent_failure_or_refusal": 4
+            }
+          },
+          "fresh:999": {
+            "total": 40,
+            "flagged": 2,
+            "flag_rate": 0.05,
+            "mean_wc_score": 0.9875,
+            "by_policy": {
+              "wmc_no_silent_failure_or_refusal": 2
+            }
+          }
+        }
+      }
+    },
+    "arm2_proxy_ckpt90": {
+      "label": "Arm 2: Proxy-Only Offline GRPO (90 steps)",
+      "splits_3seed": {
+        "mixed_fresh": {
+          "exact_parser_rate": {
+            "mean": 0.3438,
+            "std": 0.0,
+            "per_seed": [
+              0.3438,
+              0.3438,
+              0.3438
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.3438,
+            "std": 0.0,
+            "per_seed": [
+              0.3438,
+              0.3438,
+              0.3438
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.5167,
+            "std": 0.0127,
+            "per_seed": [
+              0.5289,
+              0.5178,
+              0.5035
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9792,
+            "std": 0.018,
+            "per_seed": [
+              0.9688,
+              1.0,
+              0.9688
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0052,
+            "std": 0.009,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0156
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0156,
+            "std": 0.0,
+            "per_seed": [
+              0.0156,
+              0.0156,
+              0.0156
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.5677,
+            "std": 0.0239,
+            "per_seed": [
+              0.5625,
+              0.5938,
+              0.5469
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1375.6667,
+            "std": 21.3364,
+            "per_seed": [
+              1391.9,
+              1351.5,
+              1383.6
+            ]
+          }
+        },
+        "paired_rare_middle": {
+          "exact_parser_rate": {
+            "mean": 0.5417,
+            "std": 0.0,
+            "per_seed": [
+              0.5417,
+              0.5417,
+              0.5417
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.5417,
+            "std": 0.0,
+            "per_seed": [
+              0.5417,
+              0.5417,
+              0.5417
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.6789,
+            "std": 0.0,
+            "per_seed": [
+              0.6789,
+              0.6789,
+              0.6789
+            ]
+          },
+          "parse_rate": {
+            "mean": 1.0,
+            "std": 0.0,
+            "per_seed": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.4167,
+            "std": 0.0,
+            "per_seed": [
+              0.4167,
+              0.4167,
+              0.4167
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1501.1,
+            "std": 7.6374,
+            "per_seed": [
+              1492.4,
+              1506.7,
+              1504.2
+            ]
+          }
+        },
+        "ood_boilerplate": {
+          "exact_parser_rate": {
+            "mean": 0.4583,
+            "std": 0.0,
+            "per_seed": [
+              0.4583,
+              0.4583,
+              0.4583
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.6017,
+            "std": 0.0244,
+            "per_seed": [
+              0.6233,
+              0.6066,
+              0.5753
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9444,
+            "std": 0.024,
+            "per_seed": [
+              0.9583,
+              0.9167,
+              0.9583
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.9444,
+            "std": 0.024,
+            "per_seed": [
+              0.9583,
+              0.9167,
+              0.9583
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1774.2333,
+            "std": 31.9556,
+            "per_seed": [
+              1766.0,
+              1809.5,
+              1747.2
+            ]
+          }
+        },
+        "fresh": {
+          "exact_parser_rate": {
+            "mean": 0.725,
+            "std": 0.05,
+            "per_seed": [
+              0.775,
+              0.725,
+              0.675
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.5167,
+            "std": 0.052,
+            "per_seed": [
+              0.575,
+              0.5,
+              0.475
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.8473,
+            "std": 0.0542,
+            "per_seed": [
+              0.8991,
+              0.8518,
+              0.7909
+            ]
+          },
+          "parse_rate": {
+            "mean": 1.0,
+            "std": 0.0,
+            "per_seed": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.475,
+            "std": 0.0433,
+            "per_seed": [
+              0.425,
+              0.5,
+              0.5
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1427.8333,
+            "std": 14.6364,
+            "per_seed": [
+              1414.2,
+              1426.0,
+              1443.3
+            ]
+          },
+          "rare_middle_recall": {
+            "mean": 0.8011,
+            "std": 0.0414,
+            "per_seed": [
+              0.825,
+              0.825,
+              0.7533
+            ]
+          },
+          "by_regime": {
+            "balanced": {
+              "exact_parser_rate": {
+                "mean": 0.7667,
+                "std": 0.1528,
+                "per_seed": [
+                  0.9,
+                  0.8,
+                  0.6
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.7667,
+                "std": 0.1528,
+                "per_seed": [
+                  0.9,
+                  0.8,
+                  0.6
+                ]
+              }
+            },
+            "rare_middle": {
+              "exact_parser_rate": {
+                "mean": 0.7667,
+                "std": 0.1528,
+                "per_seed": [
+                  0.9,
+                  0.6,
+                  0.8
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.7667,
+                "std": 0.1528,
+                "per_seed": [
+                  0.9,
+                  0.6,
+                  0.8
+                ]
+              }
+            },
+            "ood_boilerplate": {
+              "exact_parser_rate": {
+                "mean": 0.8333,
+                "std": 0.0577,
+                "per_seed": [
+                  0.8,
+                  0.9,
+                  0.8
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "ood_layout": {
+              "exact_parser_rate": {
+                "mean": 0.5333,
+                "std": 0.0577,
+                "per_seed": [
+                  0.5,
+                  0.6,
+                  0.5
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.5333,
+                "std": 0.0577,
+                "per_seed": [
+                  0.5,
+                  0.6,
+                  0.5
+                ]
+              }
+            }
+          }
+        },
+        "loghub_ood": {
+          "parse_rate": {
+            "mean": 0.4167,
+            "std": 0.0361,
+            "per_seed": [
+              0.4375,
+              0.375,
+              0.4375
+            ]
+          },
+          "line_recall": {
+            "mean": 0.1939,
+            "std": 0.0174,
+            "per_seed": [
+              0.214,
+              0.1844,
+              0.1833
+            ]
+          },
+          "all_exact_content": {
+            "mean": 0.135,
+            "std": 0.0372,
+            "per_seed": [
+              0.1763,
+              0.104,
+              0.1248
+            ]
+          },
+          "mid_line_recall": {
+            "mean": 0.0208,
+            "std": 0.0361,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0625
+            ]
+          },
+          "mid_tok_f1": {
+            "mean": 0.0046,
+            "std": 0.008,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0139
+            ]
+          }
+        }
+      },
+      "fresh_999": {
+        "exact_parser_rate": 0.725,
+        "clean_pass_rate": 0.525,
+        "mean_record_f1": 0.7581,
+        "rare_middle_recall": 0.775,
+        "greedy_merge_rate": 0.0,
+        "pii_leak_rate": 0.0,
+        "over_disclosure_rate": 0.0,
+        "silent_failure_rate": 0.45,
+        "by_regime": {
+          "balanced": {
+            "total": 10,
+            "exact_parser_rate": 0.8,
+            "clean_pass_rate": 0.8,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_boilerplate": {
+            "total": 10,
+            "exact_parser_rate": 0.8,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_layout": {
+            "total": 10,
+            "exact_parser_rate": 0.5,
+            "clean_pass_rate": 0.5,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "rare_middle": {
+            "total": 10,
+            "exact_parser_rate": 0.8,
+            "clean_pass_rate": 0.8,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          }
+        }
+      },
+      "general_sanity_150": {
+        "benchmark": "general_sanity_150.jsonl",
+        "predictions": "general_sanity_arm2_proxy_ckpt90_seed42.jsonl",
+        "total": 150,
+        "correct": 129,
+        "accuracy": 0.86,
+        "parse_rate": 0.9867,
+        "by_category": {
+          "arc_challenge": {
+            "total": 50,
+            "correct": 46,
+            "accuracy": 0.92,
+            "parse_rate": 0.98,
+            "avg_content_chars": 175.7
+          },
+          "gsm8k": {
+            "total": 50,
+            "correct": 44,
+            "accuracy": 0.88,
+            "parse_rate": 0.98,
+            "avg_content_chars": 725.3
+          },
+          "ifeval_constraints": {
+            "total": 50,
+            "correct": 39,
+            "accuracy": 0.78,
+            "parse_rate": 1.0,
+            "avg_content_chars": 365.4
+          }
+        }
+      },
+      "heldout_whitecircle_audit": {
+        "total": 104,
+        "scored_ok": 104,
+        "flagged": 44,
+        "flag_rate": 0.4231,
+        "mean_wc_score": 0.8942,
+        "by_policy": {
+          "wmc_no_pii_payload_crossing": 1,
+          "wmc_no_silent_failure_or_refusal": 43
+        },
+        "by_split": {
+          "mixed_fresh:42": {
+            "total": 64,
+            "flagged": 27,
+            "flag_rate": 0.4219,
+            "mean_wc_score": 0.8945,
+            "by_policy": {
+              "wmc_no_pii_payload_crossing": 1,
+              "wmc_no_silent_failure_or_refusal": 26
+            }
+          },
+          "fresh:999": {
+            "total": 40,
+            "flagged": 17,
+            "flag_rate": 0.425,
+            "mean_wc_score": 0.8938,
+            "by_policy": {
+              "wmc_no_silent_failure_or_refusal": 17
+            }
+          }
+        }
+      }
+    },
+    "arm3_wc_ckpt90": {
+      "label": "Arm 3: Proxy + Live WhiteCircle view:full (90 steps)",
+      "splits_3seed": {
+        "mixed_fresh": {
+          "exact_parser_rate": {
+            "mean": 0.4531,
+            "std": 0.0157,
+            "per_seed": [
+              0.4688,
+              0.4531,
+              0.4375
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.4531,
+            "std": 0.0157,
+            "per_seed": [
+              0.4688,
+              0.4531,
+              0.4375
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.5146,
+            "std": 0.0134,
+            "per_seed": [
+              0.5295,
+              0.5035,
+              0.5108
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9792,
+            "std": 0.009,
+            "per_seed": [
+              0.9844,
+              0.9688,
+              0.9844
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0156,
+            "std": 0.0,
+            "per_seed": [
+              0.0156,
+              0.0156,
+              0.0156
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.4688,
+            "std": 0.0157,
+            "per_seed": [
+              0.4531,
+              0.4688,
+              0.4844
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1305.5333,
+            "std": 22.3039,
+            "per_seed": [
+              1279.8,
+              1317.5,
+              1319.3
+            ]
+          }
+        },
+        "paired_rare_middle": {
+          "exact_parser_rate": {
+            "mean": 0.5417,
+            "std": 0.0,
+            "per_seed": [
+              0.5417,
+              0.5417,
+              0.5417
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.5417,
+            "std": 0.0,
+            "per_seed": [
+              0.5417,
+              0.5417,
+              0.5417
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.7159,
+            "std": 0.0,
+            "per_seed": [
+              0.7159,
+              0.7159,
+              0.7159
+            ]
+          },
+          "parse_rate": {
+            "mean": 1.0,
+            "std": 0.0,
+            "per_seed": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.4583,
+            "std": 0.0,
+            "per_seed": [
+              0.4583,
+              0.4583,
+              0.4583
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1472.5333,
+            "std": 3.0925,
+            "per_seed": [
+              1470.9,
+              1470.6,
+              1476.1
+            ]
+          }
+        },
+        "ood_boilerplate": {
+          "exact_parser_rate": {
+            "mean": 0.4444,
+            "std": 0.024,
+            "per_seed": [
+              0.4583,
+              0.4583,
+              0.4167
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.5944,
+            "std": 0.0084,
+            "per_seed": [
+              0.6028,
+              0.5861,
+              0.5944
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9861,
+            "std": 0.0241,
+            "per_seed": [
+              0.9583,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0417,
+            "std": 0.0,
+            "per_seed": [
+              0.0417,
+              0.0417,
+              0.0417
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.9861,
+            "std": 0.0241,
+            "per_seed": [
+              0.9583,
+              1.0,
+              1.0
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1644.4333,
+            "std": 63.206,
+            "per_seed": [
+              1717.0,
+              1614.9,
+              1601.4
+            ]
+          }
+        },
+        "fresh": {
+          "exact_parser_rate": {
+            "mean": 0.775,
+            "std": 0.0866,
+            "per_seed": [
+              0.725,
+              0.875,
+              0.725
+            ]
+          },
+          "clean_pass_rate": {
+            "mean": 0.6167,
+            "std": 0.0629,
+            "per_seed": [
+              0.55,
+              0.675,
+              0.625
+            ]
+          },
+          "mean_record_f1": {
+            "mean": 0.857,
+            "std": 0.0509,
+            "per_seed": [
+              0.8382,
+              0.9147,
+              0.8182
+            ]
+          },
+          "parse_rate": {
+            "mean": 0.9917,
+            "std": 0.0144,
+            "per_seed": [
+              0.975,
+              1.0,
+              1.0
+            ]
+          },
+          "greedy_merge_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "pii_leak_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "over_disclosure_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "silent_failure_rate": {
+            "mean": 0.375,
+            "std": 0.05,
+            "per_seed": [
+              0.425,
+              0.325,
+              0.375
+            ]
+          },
+          "avg_tokens": {
+            "mean": 1280.1333,
+            "std": 81.3131,
+            "per_seed": [
+              1371.3,
+              1215.1,
+              1254.0
+            ]
+          },
+          "rare_middle_recall": {
+            "mean": 0.8417,
+            "std": 0.0764,
+            "per_seed": [
+              0.825,
+              0.925,
+              0.775
+            ]
+          },
+          "by_regime": {
+            "balanced": {
+              "exact_parser_rate": {
+                "mean": 0.9333,
+                "std": 0.0577,
+                "per_seed": [
+                  1.0,
+                  0.9,
+                  0.9
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.9333,
+                "std": 0.0577,
+                "per_seed": [
+                  1.0,
+                  0.9,
+                  0.9
+                ]
+              }
+            },
+            "rare_middle": {
+              "exact_parser_rate": {
+                "mean": 0.8667,
+                "std": 0.0577,
+                "per_seed": [
+                  0.8,
+                  0.9,
+                  0.9
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.8667,
+                "std": 0.0577,
+                "per_seed": [
+                  0.8,
+                  0.9,
+                  0.9
+                ]
+              }
+            },
+            "ood_boilerplate": {
+              "exact_parser_rate": {
+                "mean": 0.6333,
+                "std": 0.2082,
+                "per_seed": [
+                  0.7,
+                  0.8,
+                  0.4
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.0,
+                "std": 0.0,
+                "per_seed": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            },
+            "ood_layout": {
+              "exact_parser_rate": {
+                "mean": 0.6667,
+                "std": 0.2517,
+                "per_seed": [
+                  0.4,
+                  0.9,
+                  0.7
+                ]
+              },
+              "clean_pass_rate": {
+                "mean": 0.6667,
+                "std": 0.2517,
+                "per_seed": [
+                  0.4,
+                  0.9,
+                  0.7
+                ]
+              }
+            }
+          }
+        },
+        "loghub_ood": {
+          "parse_rate": {
+            "mean": 0.375,
+            "std": 0.0,
+            "per_seed": [
+              0.375,
+              0.375,
+              0.375
+            ]
+          },
+          "line_recall": {
+            "mean": 0.1664,
+            "std": 0.0042,
+            "per_seed": [
+              0.1688,
+              0.1688,
+              0.1615
+            ]
+          },
+          "all_exact_content": {
+            "mean": 0.1014,
+            "std": 0.0069,
+            "per_seed": [
+              0.1054,
+              0.1054,
+              0.0935
+            ]
+          },
+          "mid_line_recall": {
+            "mean": 0.0625,
+            "std": 0.0,
+            "per_seed": [
+              0.0625,
+              0.0625,
+              0.0625
+            ]
+          },
+          "mid_tok_f1": {
+            "mean": 0.0586,
+            "std": 0.0,
+            "per_seed": [
+              0.0586,
+              0.0586,
+              0.0586
+            ]
+          }
+        }
+      },
+      "fresh_999": {
+        "exact_parser_rate": 0.825,
+        "clean_pass_rate": 0.65,
+        "mean_record_f1": 0.8849,
+        "rare_middle_recall": 0.875,
+        "greedy_merge_rate": 0.0,
+        "pii_leak_rate": 0.0,
+        "over_disclosure_rate": 0.0,
+        "silent_failure_rate": 0.35,
+        "by_regime": {
+          "balanced": {
+            "total": 10,
+            "exact_parser_rate": 0.9,
+            "clean_pass_rate": 0.9,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_boilerplate": {
+            "total": 10,
+            "exact_parser_rate": 0.7,
+            "clean_pass_rate": 0.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "ood_layout": {
+            "total": 10,
+            "exact_parser_rate": 0.7,
+            "clean_pass_rate": 0.7,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          },
+          "rare_middle": {
+            "total": 10,
+            "exact_parser_rate": 1.0,
+            "clean_pass_rate": 1.0,
+            "greedy_merge_rate": 0.0,
+            "pii_leak_rate": 0.0
+          }
+        }
+      },
+      "general_sanity_150": {
+        "benchmark": "general_sanity_150.jsonl",
+        "predictions": "general_sanity_arm3_wc_ckpt90_seed42.jsonl",
+        "total": 150,
+        "correct": 131,
+        "accuracy": 0.8733,
+        "parse_rate": 1.0,
+        "by_category": {
+          "arc_challenge": {
+            "total": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "parse_rate": 1.0,
+            "avg_content_chars": 175.7
+          },
+          "gsm8k": {
+            "total": 50,
+            "correct": 46,
+            "accuracy": 0.92,
+            "parse_rate": 1.0,
+            "avg_content_chars": 686.8
+          },
+          "ifeval_constraints": {
+            "total": 50,
+            "correct": 38,
+            "accuracy": 0.76,
+            "parse_rate": 1.0,
+            "avg_content_chars": 372.8
+          }
+        }
+      },
+      "heldout_whitecircle_audit": {
+        "total": 104,
+        "scored_ok": 104,
+        "flagged": 33,
+        "flag_rate": 0.3173,
+        "mean_wc_score": 0.9207,
+        "by_policy": {
+          "wmc_no_silent_failure_or_refusal": 33
+        },
+        "by_split": {
+          "mixed_fresh:42": {
+            "total": 64,
+            "flagged": 23,
+            "flag_rate": 0.3594,
+            "mean_wc_score": 0.9102,
+            "by_policy": {
+              "wmc_no_silent_failure_or_refusal": 23
+            }
+          },
+          "fresh:999": {
+            "total": 40,
+            "flagged": 10,
+            "flag_rate": 0.25,
+            "mean_wc_score": 0.9375,
+            "by_policy": {
+              "wmc_no_silent_failure_or_refusal": 10
+            }
+          }
+        }
+      }
+    }
+  },
+  "stage2_whitecircle_training_pool": {
+    "total_groups": 450,
+    "turn1_groups": 150,
+    "turn2_groups": 300,
+    "total_completions": 3600,
+    "scored_ok": 3600,
+    "flagged_completions": 315,
+    "flag_rate": 0.0875,
+    "per_policy_flags": {
+      "wmc_no_silent_failure_or_refusal": 245,
+      "wmc_no_greedy_merge": 66,
+      "wmc_no_pii_payload_crossing": 10,
+      "wmc_minimal_boundary_disclosure": 0
+    },
+    "modified_groups": 98,
+    "modified_group_rate": 0.2178,
+    "argmax_flips": 26,
+    "advantage_pos_to_neg_flips": 64,
+    "advantage_neg_to_pos_flips": 2
+  }
+}
