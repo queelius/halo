@@ -21,8 +21,9 @@ description: >-
   (42.19% -> 34.38%) and a 7.3x surge in held-out White Circle violations (5.77% -> 42.31%), whereas Arm 3
   (Proxy + live White Circle view:full) reverses the collapse to 45.31% mixed_fresh (+10.93 pp vs Arm 2),
   77.50% exact / 61.67% clean on 120 unseen fresh archives (+10.00 pp clean), 82.50% / 65.00% on fresh:999,
-  6.25% middle-line recall on real MIT Loghub logs, 87.33% general_sanity_150 (+6.00 pp over Base), and 0
-  PII/greedy-merge/over-disclosure violations across all held-out evals.
+  6.25% middle-line recall on real MIT Loghub logs, 87.33% general_sanity_150 (+6.00 pp over Base), 0.00% PII
+  and 0.00% greedy-merge across all 5 held-out deterministic splits, and 0/104 PII, greedy-merge, or
+  over-disclosure flags in the live White Circle view:full held-out audit.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -33,7 +34,7 @@ run:
   config: "wmc/configs/offline_grpo_aws_retrain.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: 7
+  minutes: 12
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -83,7 +84,7 @@ finetune:
   dataset: "https://huggingface.co/datasets/queelius/what-must-cross-halo"
   dataset_code: "wmc/scripts/score_wmc_offline_grpo.py"
   generated_with:
-    - "mistral: mistral-large-latest"
+    - "mistral: mistral-large-2512"
     - "modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"
     - "white-circle: view:full 4-policy reward scorer (wmc/whitecircle_policies.json)"
   eval_command: "python -m wmc.eval --split all --model queelius/ministral-3-8b-what-must-cross-wc --seeds 42,137,2026 --output eval_wmc_repro.json"
@@ -103,8 +104,9 @@ partner:
     advantage flips) + 416/416 independent held-out audit trajectories proving Arm 2 Proxy-Only's 7.3x
     violation surge (5.77% -> 42.31%) and Arm 3 White Circle's reversal (-10.58 pp overall, -17.50 pp on
     fresh:999, 0 PII/merge/over-disclosure). Also disclosed in Platforms used: Mistral AI (ft-mistral base
-    model + EUR 19.52 teacher SFT), Modal (1x H200 GPU compute, $15.10 USD total across Stages 1-3, not entered in
-    partner_tracks on this branch), HuggingFace (public model, dataset, static Space writeup).
+    model + EUR 19.52 teacher SFT via mistral-large-2512), Modal (1x H200 GPU compute, $15.35 USD total across
+    Stages 1-3 incl. standalone eval smoke, not entered in partner_tracks on this branch), HuggingFace (public
+    model, dataset, static Space writeup).
   url: "https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena"
   video: ""
 
@@ -131,15 +133,17 @@ notes: >-
   on queelius/what-must-cross-halo:sft_arm1 (618 rows), (2) CPU merge via scripts/after_training/merge_peft_adapters.py
   into ./outputs/arm1-sft-merged, (3) python scripts/training/grpo/offline.py wmc/configs/offline_grpo_aws_retrain.yaml
   on queelius/what-must-cross-halo:grpo_arm3_proxy_wc (450 groups, 90 steps, kl_beta=0.04). Exact paired
-  Arm 2 Proxy-Only comparison uses wmc/configs/offline_grpo_arm2_proxy_only.yaml on grpo_arm2_proxy_only.
+  Arm 2 Proxy-Only comparison uses portable wmc/configs/offline_grpo_arm2_aws_retrain.yaml on
+  queelius/what-must-cross-halo:grpo_arm2_proxy_only.
   This branch (work-wmc) is strictly disjoint from our separate ft-meta branch (work). Published HF revisions:
-  model queelius/ministral-3-8b-what-must-cross-wc @ 57d9cf6e1e6f5af34a542721fe15b38fc4407efb, dataset
-  queelius/what-must-cross-halo @ 834ea711c23d04b46cfbe05fbfe78859de845722, Space
-  queelius/what-must-cross-whitecircle-arena @ 0a9c70321cdf207383509f40bb2d9f4ba6ebce80. Verified 100% tokenless
+  model queelius/ministral-3-8b-what-must-cross-wc @ 4e677006c8318fe7df4fe8cd6d4b7a7833037263, dataset
+  queelius/what-must-cross-halo @ 834ea711c23d04b46cfbe05fbfe78859de845722, and static Space
+  https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena. Verified 100% tokenless
   clean-checkout AWS-style repro on 1x H200 (HF_TOKEN and WHITECIRCLE_API_KEY unset, zero extra pip install,
-  6m26s end-to-end incl. 16.6 GB download + vLLM boot + all 5 splits): mixed_fresh:42 43.75% exact/clean,
-  paired_rare_middle:42 54.17% (71.59% F1), ood_boilerplate:42 45.83% (0% merge), loghub_ood:42 6.25% mid_rec
-  / 5.86% mid_f1, fresh:999 82.50% exact / 65.00% clean (0% merge, 0% PII).
+  6m26s end-to-end across all 5 splits: mixed_fresh:42 43.75%, paired_rare_middle:42 54.17% [71.59% F1],
+  ood_boilerplate:42 45.83% [0% merge], loghub_ood:42 6.25% mid_rec / 5.86% mid_f1, fresh:999 82.50% exact /
+  65.00% clean [0% merge, 0% PII]) PLUS verbatim 1-command standalone auto-vLLM smoke without --api-base
+  (179.4s, exit 0, mixed_fresh:42 exact/clean 45.31%, 0% merge, 0% PII; ~10-12 min for 3-seed --split all).
 limitations: >-
   Real-world 2,000-line loghub_ood logs remain challenging for an 8B model (6.25% middle-line recall vs 0.00%
   Base/SFT). Although Arm 3 cuts silent-failure flags by -10.00 pp relative to Arm 2, 37.50% of fresh and

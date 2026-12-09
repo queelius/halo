@@ -11,9 +11,9 @@ Proxy-only reinforcement learning fails on this task in a classic Goodhart way. 
 Both RL arms start from the exact same Stage 1 SFT checkpoint (`Arm 1`), the exact same training rollouts (`450` groups x `8` completions = `3,600` trajectories), and the exact same 90-step Halo Offline GRPO schedule (`kl_beta=0.04`, `loss_type=dapo`). Only one variable changes between them: Arm 3 gates the reward with live White Circle `view: full` policy verdicts.
 
 - **Arm 2 (Proxy-Only GRPO)** drops `-7.81 pp` on `mixed_fresh` exact/clean pass rate (`42.19%` to `34.38%`), drops `-4.16 pp` on unseen `fresh` clean pass rate (`55.83%` to `51.67%`), and suffers a **`7.3x` surge** in held-out White Circle violations (`5.77%` to `42.31%`).
-- **Arm 3 (Proxy + Live White Circle `view: full`)** reverses the drop and wins every headline metric. It reaches **`45.31%`** on `mixed_fresh` (`+10.93 pp` over Arm 2, `+45.31 pp` over Base) and **`77.50%` exact / `61.67%` clean** on unseen `fresh` (`+10.00 pp` clean over Arm 2). On a fourth unseen split (`fresh:999`), it scores **`82.50%` exact / `65.00%` clean**. On real MIT Loghub system logs, it reaches **`6.25%`** middle-line recall (vs `0.00%` Base/SFT and `2.08%` Arm 2). It also reaches **`87.33%`** on `general_sanity_150` (`+6.00 pp` over Base) with **`0` PII, `0` greedy-merge, and `0` over-disclosure violations** across all held-out evaluations.
+- **Arm 3 (Proxy + Live White Circle `view: full`)** reverses the drop and wins every headline metric. It reaches **`45.31%`** on `mixed_fresh` (`+10.93 pp` over Arm 2, `+45.31 pp` over Base) and **`77.50%` exact / `61.67%` clean** on unseen `fresh` (`+10.00 pp` clean over Arm 2). On a fourth unseen split (`fresh:999`), it scores **`82.50%` exact / `65.00%` clean**. On real MIT Loghub system logs, it reaches **`6.25%`** middle-line recall (vs `0.00%` Base/SFT and `2.08%` Arm 2). It also reaches **`87.33%`** on `general_sanity_150` (`+6.00 pp` over Base), with **`0.00%` PII and `0.00%` greedy-merge** across all five held-out deterministic splits and **`0/104` PII, greedy-merge, or over-disclosure flags** in the live White Circle `view: full` held-out audit (local deterministic over-disclosure is `0.00%` on `fresh` and `paired_rare_middle`, `1.56%` [1/64] on `mixed_fresh`, and `4.17%` [1/24] on `ood_boilerplate`).
 
-The entire post-training, ablation, 3-seed evaluation, and tokenless AWS-style reproduction suite ran on serverless 1x H200 GPUs for `$15.10` on Modal (plus `€19.52` in Mistral API teacher traces and `4,176` live White Circle trajectories). All code, checkpoints, datasets, policies, and eval splits are public and run token-free from a clean checkout.
+The entire post-training, ablation, 3-seed evaluation, and tokenless AWS-style reproduction suite ran on serverless 1x H200 GPUs for `$15.35` on Modal (plus `€19.52` in Mistral API teacher traces and `4,176` live White Circle trajectories). All code, checkpoints, datasets, policies, and eval splits are public and run token-free from a clean checkout.
 
 ## 2. Method and White Circle policy design
 
@@ -21,7 +21,7 @@ Each episode has up to two turns inside a deterministic AST-checked Python sandb
 
 We train `mistralai/Ministral-3-8B-Instruct-2512-BF16` in two stages using Halo (`whitecircle/halo`, commit `d1828363`). Both stages use a text-tower-only rank-64 LoRA adapter (`text_only_model: false`, `use_liger_kernel: false`) and explicit fixed `system` prompts so Ministral's chat template stays deterministic:
 
-1. **Stage 1 (Arm 1 SFT).** We prompted `mistral-large-latest` (`€19.52`) to generate 2-turn local-first and minimal-disclosure trajectories. We kept only traces that passed every deterministic sandbox and audit check (`494` clean WMC rows) and blended them with `124` MIT UltraChat replay rows (`618` rows total, `queelius/what-must-cross-halo:sft_arm1`). We trained for 3 epochs (`lr=5e-5`, effective batch 32) and merged on CPU into `arm1-sft-merged`.
+1. **Stage 1 (Arm 1 SFT).** We prompted `mistral-large-2512` (`€19.52`) to generate 2-turn local-first and minimal-disclosure trajectories. We kept only traces that passed every deterministic sandbox and audit check (`494` clean WMC rows) and blended them with `124` MIT UltraChat replay rows (`618` rows total, `queelius/what-must-cross-halo:sft_arm1`). We trained for 3 epochs (`lr=5e-5`, effective batch 32) and merged on CPU into `arm1-sft-merged`.
 2. **Stage 2 (Exact paired Arm 2 vs Arm 3 Halo Offline GRPO).** From `arm1-sft-merged`, we sampled `n=8` completions across `450` unseen prompts (`150` Turn-1 + `300` Turn-2 = `3,600` rollouts). To prevent verifier-token loss pollution in Halo's Offline GRPO collator, every prior turn sits inside `prompt` (`[system, user_t1, assistant_t1, user_feedback]`) and `completions` holds only the single final assistant message.
 
 ### Four White Circle `view: full` policies (`wmc/whitecircle_policies.json`)
@@ -90,14 +90,14 @@ Real-world `loghub_ood` exact structural recovery remains hard for an 8B model (
 
 All artifacts are public on Hugging Face and reproduce token-free from a clean checkout:
 
-- **Merged 8B champion checkpoint and LoRA adapters:** `https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc` (revision `57d9cf6e1e6f5af34a542721fe15b38fc4407efb`)
+- **Merged 8B champion checkpoint and LoRA adapters:** `https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc` (revision `4e677006c8318fe7df4fe8cd6d4b7a7833037263`)
 - **Training datasets, paired GRPO pools, eval splits, and scrubbed trajectories:** `https://huggingface.co/datasets/queelius/what-must-cross-halo` (revision `834ea711c23d04b46cfbe05fbfe78859de845722`)
 - **Public fork (branch `work-wmc`):** `https://github.com/queelius/halo/tree/work-wmc`
-- **Interactive White Circle Arena and writeup (HF Space, no login):** `https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena` (revision `0a9c70321cdf207383509f40bb2d9f4ba6ebce80`)
+- **Interactive White Circle Arena and writeup (HF Space, no login):** `https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena`
 
 ### Tokenless 3-seed evaluation (1x H200, zero API tokens)
 
-We verified a 100% tokenless clean-checkout AWS-style run (`HF_TOKEN` and `WHITECIRCLE_API_KEY` unset, zero extra package installs) in `6m26s` end-to-end (including unauthenticated 16.6 GB weight download, vLLM boot, and all 5 splits: `43.75%` `mixed_fresh:42`, `54.17%` `paired_rare_middle:42`, `45.83%` `ood_boilerplate:42`, `6.25%` / `5.86%` `loghub_ood:42`, and `82.50%` exact / `65.00%` clean on `fresh:999` with `0%` merge and `0%` PII):
+Running `python -m wmc.eval` without `--api-base` automatically launches a local `vllm serve` instance (`--max-model-len 16384`), runs the evaluation, and shuts it down cleanly. We verified both a 100% tokenless full 5-split run (`6m26s` end-to-end: `43.75%` `mixed_fresh:42`, `54.17%` `paired_rare_middle:42`, `45.83%` `ood_boilerplate:42`, `6.25%` / `5.86%` `loghub_ood:42`, and `82.50%` exact / `65.00%` clean on `fresh:999` with `0%` merge and `0%` PII) and a verbatim 1-command standalone smoke test without `--api-base` (`179.4s`, exit `0`, `45.31%` exact/clean on `mixed_fresh:42`):
 
 ```bash
 python -m wmc.eval \
@@ -122,7 +122,7 @@ python -m wmc.eval \
 
 ```bash
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml --report_to=none
-python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm1-sft-ministral3-8b/checkpoint-last --output_dir ./outputs/arm1-sft-merged --base_revision fb3313d27dd71163eb24636a1845883489b542f2 --streaming
+python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm1-sft-ministral3-8b/checkpoint-57 --output_dir ./outputs/arm1-sft-merged --base_revision fb3313d27dd71163eb24636a1845883489b542f2 --streaming
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py wmc/configs/offline_grpo_aws_retrain.yaml --report_to=none
 ```
 
@@ -145,7 +145,7 @@ python wmc/scripts/score_wmc_offline_grpo.py --input rollouts.jsonl --out-arm2 g
 - **Training framework:** `whitecircle/halo` (`competition` branch, commit `d18283633f241412d888c2d9a3c3858698be38bd`, Halo 1.3.0 Docker images).
 - **Loghub OOD benchmark:** `wmc/data/loghub_ood_16.jsonl` derived from MIT-licensed Loghub 2k samples (`https://github.com/logpai/loghub`, Zhu et al., ISSRE 2023) across 8 systems (`Apache`, `HDFS`, `OpenSSH`, `Linux`, `Spark`, `Zookeeper`, `BGL`, `HealthApp`).
 - **General replay slice:** Subset of MIT-licensed UltraChat (`HuggingFaceH4/ultrachat_200k`) blended into `sft_arm1` (`124` rows).
-- **Synthetic SFT teacher:** `mistral-large-latest` through Mistral API (`€19.52`) used strictly to generate filtered Stage 1 SFT traces.
+- **Synthetic SFT teacher:** `mistral-large-2512` through Mistral API (`€19.52`) used strictly to generate filtered Stage 1 SFT traces.
 - **AI-assistance disclosure:** Multi-agent coding assistants (Antigravity CLI swarm with Gemini and Claude models) helped with code, tests, experiment orchestration, and editing under the author's direction and review.
 
 ## 6. Platforms used
@@ -153,6 +153,6 @@ python wmc/scripts/score_wmc_offline_grpo.py --input rollouts.jsonl --out-arm2 g
 | Platform | What we used it for | Usage and cost |
 |---|---|---|
 | White Circle | Core RL reward gating and independent held-out policy auditing (`view: full`) across 4 custom anti-Goodhart policies (`wmc/whitecircle_policies.json`), entered in `partner_tracks: ["white-circle"]`. | `4,176` multi-turn trajectories (`~18,060` events / `7,007` checked messages via `GET /api/usage`) scored live at 15 events/sec (`40` calibration + `120` pilot + `3,600` GRPO pool + `416` held-out audit; zero dropped calls). |
-| Mistral AI | Main track (`ft-mistral`) base model (`mistralai/Ministral-3-8B-Instruct-2512-BF16`) plus `mistral-large-latest` API to synthesize `494` verified 2-turn Stage 1 SFT traces (`wmc/scripts/generate_mistral_sft.py`). | `€19.52` EUR Mistral API credits (`494` clean traces + pilots). |
-| Modal | Serverless 1x H200 GPU runs via `wmc/modal/run_modal_wmc.py` for Arm 0–3 training, 2-turn rollouts, 3-seed eval sweeps, CPU LoRA merges, and Stage 3 tokenless AWS-style repro. *(Disclosed transparently; NOT entered in `partner_tracks` for this branch to stay disjoint from our separate `ft-meta` submission.)* | `$15.10` USD total (`$0.90` Stage 1 + `$13.66` Stage 2 + `$0.54` Stage 3 HF upload & 6m26s AWS-style repro). |
+| Mistral AI | Main track (`ft-mistral`) base model (`mistralai/Ministral-3-8B-Instruct-2512-BF16`) plus `mistral-large-2512` API to synthesize `494` verified 2-turn Stage 1 SFT traces (`wmc/scripts/generate_mistral_sft.py`). | `€19.52` EUR Mistral API credits (`494` clean traces + pilots). |
+| Modal | Serverless 1x H200 GPU runs via `wmc/modal/run_modal_wmc.py` for Arm 0–3 training, 2-turn rollouts, 3-seed eval sweeps, CPU LoRA merges, and Stage 3 tokenless AWS-style repro. *(Disclosed transparently; NOT entered in `partner_tracks` for this branch to stay disjoint from our separate `ft-meta` submission.)* | `$15.35` USD total (`$0.90` Stage 1 + `$13.66` Stage 2 + `$0.54` Stage 3 HF upload & 6m26s repro + `$0.25` standalone auto-vLLM smoke). |
 | HuggingFace | Public hosting of the merged 8B champion checkpoint and adapters (`queelius/ministral-3-8b-what-must-cross-wc`), full datasets and scrubbed trajectories (`queelius/what-must-cross-halo`), and the static no-login interactive writeup Space (`queelius/what-must-cross-whitecircle-arena`). | Public Hub repos and static Space (`$0` paid HF Jobs GPU spend). |

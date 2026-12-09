@@ -30,7 +30,7 @@ We post-train `mistralai/Ministral-3-8B-Instruct-2512-BF16` (rev `fb3313d2`) in 
 python -m wmc.eval --split all --model queelius/ministral-3-8b-what-must-cross-wc --seeds 42,137,2026 --output eval_wmc_repro.json
 ```
 
-Requires 1x H200 (~6m26s single-seed tokenless clean-checkout AWS-style repro verified with `HF_TOKEN` and `WHITECIRCLE_API_KEY` unset at `43.75%` `mixed_fresh:42`, `54.17%` `paired_rare_middle:42`, `45.83%` `ood_boilerplate:42`, `6.25%/5.86%` `loghub_ood:42`, and `82.50%/65.00%` `fresh:999` with `0%` merge/PII; ~12 minutes for all 3 seeds). Full token-free 3-command AWS scratch retrain: `wmc/configs/sft_aws_retrain.yaml` -> CPU merge -> `wmc/configs/offline_grpo_aws_retrain.yaml` on `https://huggingface.co/datasets/queelius/what-must-cross-halo`.
+Requires 1x H200 (~12 minutes for all 3 seeds via standalone auto-vLLM; verified 100% tokenless with `HF_TOKEN` and `WHITECIRCLE_API_KEY` unset — verbatim standalone `mixed_fresh:42` smoke exited `0` in `179.4s` at `45.31%` exact/clean, and full 5-split `6m26s` tokenless repro matched locked numbers at `43.75%` `mixed_fresh:42`, `54.17%` `paired_rare_middle:42`, `45.83%` `ood_boilerplate:42`, `6.25%/5.86%` `loghub_ood:42`, and `82.50%/65.00%` `fresh:999` with `0%` merge/PII). Full token-free 3-command AWS scratch retrain: `wmc/configs/sft_aws_retrain.yaml` -> CPU merge (`checkpoint-57`) -> `wmc/configs/offline_grpo_aws_retrain.yaml` (or `wmc/configs/offline_grpo_arm2_aws_retrain.yaml` for Arm 2) on `https://huggingface.co/datasets/queelius/what-must-cross-halo`.
 
 ## What it builds on
 
