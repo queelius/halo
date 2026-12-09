@@ -920,3 +920,104 @@ def test_competition_hygiene_and_worktree_isolation() -> None:
     if sub1.is_dir():
         st = subprocess.check_output(["git", "-C", str(sub1), "status", "--porcelain"], text=True).strip()
         assert st == "", f"Submission #1 worktree halo-private must stay untouched, found:\n{st}"
+
+
+def test_eval_standalone_autovllm_mode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """When --api-base is omitted, wmc.eval auto-launches local vLLM and terminates it in finally."""
+    from wmc import eval as E
+
+    assert E.resolve_vllm_config_format("mistralai/Ministral-3-8B-Instruct-2512-BF16") == "mistral"
+    assert E.resolve_vllm_config_format("queelius/ministral-3-8b-what-must-cross-wc") == "hf"
+    hf_dir = tmp_path / "merged_hf"
+    hf_dir.mkdir()
+    (hf_dir / "params.json").write_text("{}", encoding="utf-8")
+    (hf_dir / "model.safetensors.index.json").write_text("{}", encoding="utf-8")
+    assert E.resolve_vllm_config_format(str(hf_dir)) == "hf"
+
+    launched: dict[str, Any] = {}
+
+    class _FakeProc:
+        def __init__(self, cmd: list[str]) -> None:
+            launched["cmd"] = cmd
+            self.terminated = False
+            self.waited = False
+
+        def poll(self) -> int | None:
+            return 0 if self.terminated else None
+
+        def terminate(self) -> None:
+            self.terminated = True
+
+        def wait(self, timeout: int = 30) -> int:
+            self.waited = True
+            return 0
+
+        def kill(self) -> None:
+            self.terminated = True
+
+    fake_proc_holder: list[_FakeProc] = []
+    orig_popen = E.subprocess.Popen
+
+    def _fake_popen(cmd: list[str], *args: Any, **kwargs: Any) -> Any:
+        if isinstance(cmd, list) and cmd and cmd[0] == "vllm":
+            proc = _FakeProc(cmd)
+            fake_proc_holder.append(proc)
+            return proc
+        return orig_popen(cmd, *args, **kwargs)
+
+    def _fake_wait(base_url: str, proc: Any, timeout_s: int = 900) -> None:
+        launched["waited_url"] = base_url
+
+    def _fake_query(**kwargs: Any) -> tuple[str, int]:
+        launched["queried_api_base"] = kwargs["api_base"]
+        launched["queried_model"] = kwargs["model"]
+        return json.dumps({
+            "extractor": "def extract(text):\n    return []\n",
+            "card": "1. stub",
+            "boundary_action": "KEEP_LOCAL",
+            "disclosed_excerpt": "",
+            "rationale": "mock",
+        }), 32
+
+    monkeypatch.setattr(E.subprocess, "Popen", _fake_popen)
+    monkeypatch.setattr(E, "_wait_for_vllm", _fake_wait)
+    monkeypatch.setattr(E, "_query_openai_compatible", _fake_query)
+
+    out_path = tmp_path / "standalone_eval.json"
+    E.main([
+        "--split", "fresh",
+        "--max-samples", "2",
+        "--model", "queelius/ministral-3-8b-what-must-cross-wc",
+        "--seeds", "42",
+        "--output", str(out_path),
+    ])
+
+    assert len(fake_proc_holder) == 1
+    assert fake_proc_holder[0].terminated and fake_proc_holder[0].waited
+    cmd = launched["cmd"]
+    assert cmd[:3] == ["vllm", "serve", "queelius/ministral-3-8b-what-must-cross-wc"]
+    assert "--config-format" in cmd and cmd[cmd.index("--config-format") + 1] == "hf"
+    assert "--load-format" in cmd and "--tokenizer-mode" in cmd
+    assert "--max-model-len" in cmd and cmd[cmd.index("--max-model-len") + 1] == "16384"
+    assert launched["queried_api_base"].startswith("http://127.0.0.1:")
+    assert launched["queried_model"] == "queelius/ministral-3-8b-what-must-cross-wc"
+    summary = json.loads(out_path.read_text(encoding="utf-8"))
+    assert summary["total"] == 2
+    assert summary["model"] == "queelius/ministral-3-8b-what-must-cross-wc"
+
+
+def test_offline_grpo_arm2_aws_retrain_config_parity() -> None:
+    arm3_path = REPO_ROOT / "wmc" / "configs" / "offline_grpo_aws_retrain.yaml"
+    arm2_path = REPO_ROOT / "wmc" / "configs" / "offline_grpo_arm2_aws_retrain.yaml"
+    assert arm2_path.is_file()
+    raw2 = arm2_path.read_text(encoding="utf-8")
+    assert "/mnt/halo-wmc" not in raw2
+    assert ("/home/" + "spinoza") not in raw2
+    cfg3 = yaml.safe_load(arm3_path.read_text(encoding="utf-8"))
+    cfg2 = yaml.safe_load(raw2)
+    assert cfg2["dataset"] == ["queelius/what-must-cross-halo:grpo_arm2_proxy_only"]
+    assert cfg3["dataset"] == ["queelius/what-must-cross-halo:grpo_arm3_proxy_wc"]
+    for k, v in cfg3.items():
+        if k in ("dataset", "output_dir"):
+            continue
+        assert cfg2.get(k) == v, f"Arm 2 AWS config differs from Arm 3 on {k}: {cfg2.get(k)} != {v}"

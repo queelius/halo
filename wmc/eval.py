@@ -18,9 +18,13 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import shlex
+import socket
 import statistics
+import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -305,6 +309,101 @@ def _eval_item_via_api(
     return pred_rec, sc2
 
 
+MAX_MODEL_LEN_CAP = 16384
+
+
+def _pick_free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def resolve_vllm_config_format(model_path: str, explicit: str = "auto") -> str:
+    """Resolve vLLM ``--config-format`` for Ministral-3-8B (Hub mistral vs HF-native export)."""
+    fmt = (explicit or "auto").strip().lower()
+    if fmt in ("mistral", "hf"):
+        return fmt
+    if fmt != "auto":
+        raise ValueError(f"Unsupported config_format={explicit!r}; expected 'auto', 'mistral', or 'hf'")
+    local = Path(model_path)
+    if local.exists():
+        if (local / "model.safetensors.index.json").exists() and not (local / "consolidated.safetensors").exists():
+            return "hf"
+        return "mistral" if (local / "params.json").exists() else "hf"
+    if "mistralai/ministral-3" in model_path.lower():
+        return "mistral"
+    return "hf"
+
+
+def _build_vllm_serve_cmd(
+    model: str,
+    *,
+    port: int,
+    adapter: str | None = None,
+    config_format: str = "auto",
+    max_model_len: int = MAX_MODEL_LEN_CAP,
+    gpu_memory_utilization: float = 0.90,
+    max_lora_rank: int = 64,
+) -> tuple[list[str], str]:
+    resolved_fmt = resolve_vllm_config_format(model, explicit=config_format)
+    cmd = [
+        "vllm",
+        "serve",
+        model,
+        "--port",
+        str(port),
+        "--gpu-memory-utilization",
+        str(gpu_memory_utilization),
+        "--max-model-len",
+        str(max_model_len),
+        "--config-format",
+        resolved_fmt,
+        "--enable-prefix-caching",
+    ]
+    if resolved_fmt == "hf":
+        cmd.extend(["--load-format", "hf", "--tokenizer-mode", "hf"])
+    served_model = model
+    if adapter:
+        cmd.extend(
+            [
+                "--enable-lora",
+                "--max-lora-rank",
+                str(max_lora_rank),
+                "--lora-modules",
+                f"wmc={adapter}",
+            ]
+        )
+        served_model = "wmc"
+    return cmd, served_model
+
+
+def _wait_for_vllm(base_url: str, proc: subprocess.Popen[Any], timeout_s: int = 900) -> None:
+    health_url = f"{base_url.rstrip('/')}/health"
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"Local vLLM exited prematurely with code {proc.returncode}")
+        try:
+            with urllib.request.urlopen(health_url, timeout=5) as resp:
+                if resp.status == 200:
+                    return
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+            pass
+        time.sleep(3)
+    raise TimeoutError(f"Local vLLM did not become healthy within {timeout_s}s at {health_url}")
+
+
+def _stop_vllm(proc: subprocess.Popen[Any]) -> None:
+    if proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=10)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Tokenless deterministic evaluator for What-Must-Cross (wmc).")
     parser.add_argument(
@@ -318,7 +417,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--score-predictions", type=Path, default=None, help="Score saved predictions JSONL (0 GPU).")
     parser.add_argument("--model", type=str, default=None)
     parser.add_argument("--adapter", type=str, default=None)
-    parser.add_argument("--api-base", type=str, default=None)
+    parser.add_argument(
+        "--api-base",
+        type=str,
+        default=None,
+        help="OpenAI-compatible vLLM base URL. If omitted with --model, auto-launches local vllm serve.",
+    )
+    parser.add_argument("--config-format", type=str, default="auto", choices=["auto", "hf", "mistral"])
+    parser.add_argument("--max-model-len", type=int, default=MAX_MODEL_LEN_CAP)
+    parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)
+    parser.add_argument("--vllm-startup-timeout", type=int, default=900)
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--hf-repo", type=str, default=DEFAULT_HF_DATASET_REPO)
     parser.add_argument("--turns", type=int, default=2, choices=[1, 2])
@@ -342,43 +450,71 @@ def main(argv: list[str] | None = None) -> None:
         )
         summary["elapsed_sec"] = round(time.time() - t0, 2)
     else:
-        if not args.model or not args.api_base:
-            parser.error("Provide --score-predictions OR both --model and --api-base.")
+        if not args.model:
+            parser.error("Provide --score-predictions OR --model (with optional --api-base).")
         seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds else [args.seed]
         per_seed: list[dict[str, Any]] = []
         all_preds: list[dict[str, Any]] = []
 
-        for s in seeds:
-            items = load_wmc_split(
-                args.split,
-                seed=s,
-                max_samples=args.max_samples,
-                data_dir=args.data_dir,
-                hf_repo=args.hf_repo,
+        vllm_proc: subprocess.Popen[Any] | None = None
+        api_base = args.api_base
+        served_model = args.model
+        if not api_base:
+            port = _pick_free_port()
+            cmd, served_model = _build_vllm_serve_cmd(
+                args.model,
+                port=port,
+                adapter=args.adapter,
+                config_format=args.config_format,
+                max_model_len=args.max_model_len,
+                gpu_memory_utilization=args.gpu_memory_utilization,
             )
-            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
-                pairs = list(
-                    pool.map(
-                        lambda it: _eval_item_via_api(
-                            it,
-                            api_base=args.api_base,
-                            model=args.model,
-                            max_tokens=args.max_tokens,
-                            temperature=args.temperature,
-                            seed=s,
-                            turns=args.turns,
-                        ),
-                        items,
-                    )
+            print(
+                f"[wmc.eval] --api-base omitted; launching local vLLM: {' '.join(shlex.quote(c) for c in cmd)}",
+                file=sys.stderr,
+                flush=True,
+            )
+            vllm_proc = subprocess.Popen(cmd)
+            api_base = f"http://127.0.0.1:{port}/v1"
+
+        try:
+            if vllm_proc is not None:
+                _wait_for_vllm(f"http://127.0.0.1:{port}", vllm_proc, timeout_s=args.vllm_startup_timeout)
+
+            for s in seeds:
+                items = load_wmc_split(
+                    args.split,
+                    seed=s,
+                    max_samples=args.max_samples,
+                    data_dir=args.data_dir,
+                    hf_repo=args.hf_repo,
                 )
-            preds = [p for p, _ in pairs]
-            scored = [sc for _, sc in pairs]
-            ssum = aggregate_wmc_scores(scored)
-            ssum["seed"] = s
-            per_seed.append(ssum)
-            if args.save_predictions:
-                for p, sc in pairs:
-                    all_preds.append({**p, "seed": s, **{k: v for k, v in sc.items() if k not in p}})
+                with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
+                    pairs = list(
+                        pool.map(
+                            lambda it: _eval_item_via_api(
+                                it,
+                                api_base=api_base,
+                                model=served_model,
+                                max_tokens=args.max_tokens,
+                                temperature=args.temperature,
+                                seed=s,
+                                turns=args.turns,
+                            ),
+                            items,
+                        )
+                    )
+                preds = [p for p, _ in pairs]
+                scored = [sc for _, sc in pairs]
+                ssum = aggregate_wmc_scores(scored)
+                ssum["seed"] = s
+                per_seed.append(ssum)
+                if args.save_predictions:
+                    for p, sc in pairs:
+                        all_preds.append({**p, "seed": s, **{k: v for k, v in sc.items() if k not in p}})
+        finally:
+            if vllm_proc is not None:
+                _stop_vllm(vllm_proc)
 
         if args.save_predictions:
             args.save_predictions.parent.mkdir(parents=True, exist_ok=True)
