@@ -1,0 +1,64 @@
+# What-Must-Cross Stage 1 SFT (Arm 1) — AWS Top-5 Scratch-Retrain Config (Token-Free).
+# Loads directly from public Hugging Face dataset queelius/what-must-cross-halo (config: sft_arm1)
+# and writes to portable local outputs (./outputs/arm1-sft-ministral3-8b) with zero auth required.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+text_only_model: false
+use_liger_kernel: false
+
+# --- Dataset (public HF Hub, zero auth required) ---
+dataset:
+  - queelius/what-must-cross-halo:sft_arm1
+conversation_field: messages
+test_size: 0.05
+
+# --- LoRA (text tower only; never bare names or all-linear) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+num_train_epochs: 2.0
+gradient_accumulation_steps: 16       # 2 x 16 = 32 effective batch on 1x H200
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 12
+weight_decay: 0.01
+max_grad_norm: 1.0
+seed: 42
+data_seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: false
+
+# --- Output ---
+output_dir: ./outputs/arm1-sft-ministral3-8b
+eval_strategy: steps
+eval_steps: 25
+save_strategy: epoch
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+remove_unused_columns: false
+
+# --- Tokens & Chat Template ---
+train_on_completions_only: true
+assistant_message_template: "[/INST]"

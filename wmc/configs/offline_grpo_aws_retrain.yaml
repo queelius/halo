@@ -1,0 +1,78 @@
+# What-Must-Cross Stage 2 Offline GRPO (Arm 3: Proxy + WhiteCircle view:full) — AWS Top-5 Scratch-Retrain Config.
+# Starts from the CPU-merged Stage 1 SFT checkpoint (./outputs/arm1-sft-merged) and loads the pre-scored public
+# Hugging Face dataset queelius/what-must-cross-halo:grpo_arm3_proxy_wc with zero API tokens required.
+#
+# Full 3-command token-free scratch retrain:
+#   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml
+#   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm1-sft-ministral3-8b/checkpoint-last --output_dir ./outputs/arm1-sft-merged --base_revision fb3313d27dd71163eb24636a1845883489b542f2 --streaming
+#   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py wmc/configs/offline_grpo_aws_retrain.yaml
+
+# --- Model ---
+model_name_or_path: ./outputs/arm1-sft-merged
+model_revision: main
+text_only_model: false
+use_liger_kernel: false
+
+# --- Dataset (public HF Hub, zero auth required) ---
+dataset:
+  - queelius/what-must-cross-halo:grpo_arm3_proxy_wc
+test_size: 0.05
+
+# --- LoRA (text tower only; adapters-off live KL reference) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Offline GRPO Hyperparameters ---
+loss_type: dapo                       # step-wide weighted token mean (1/group_size)
+advantage_method: z_norm
+drop_degenerate_groups: true
+kl_beta: 0.04                         # k3 KL anchor to Arm 1 SFT policy
+initial_min_log_prob: -0.5            # schedules linearly to min_log_prob
+min_log_prob: -3.0
+use_chunked_grpo_logprobs: true       # required by ministral3 row-position query scaling + 131k vocab
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+max_steps: 90
+gradient_accumulation_steps: 32       # 32 completion rows per optimizer step
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_grad_norm: 1.0
+seed: 42
+data_seed: 42
+
+# --- Sequence Lengths (total 4608 << 16384 llama_4_scaling threshold) ---
+max_prompt_length: 3072
+max_completion_length: 1536
+
+# --- Output ---
+output_dir: ./outputs/arm3-whitecircle-grpo-ministral3-8b
+eval_strategy: steps
+eval_steps: 30
+save_strategy: steps
+save_steps: 30
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation Callback ---
+generate_eval_examples: false
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true

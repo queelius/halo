@@ -1,0 +1,63 @@
+# What-Must-Cross Stage 1A 20-Step SFT Stability Smoke — Ministral-3-8B LoRA on 1x H200.
+# Verifies zero grad-norm spikes, finite loss, exact text-tower-only LoRA targeting, and [/INST] completion masking
+# before launching the full Stage 1 SFT and Stage 2 Offline GRPO pipeline.
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_smoke_20steps.yaml
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+text_only_model: false
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset:
+  - /mnt/halo-wmc/datasets/sft_arm1.jsonl
+conversation_field: messages
+test_size: 0.05
+
+# --- LoRA (text tower only; never bare names or all-linear) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+max_steps: 20
+gradient_accumulation_steps: 16       # 2 x 16 = 32 effective batch on 1x H200
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 4
+weight_decay: 0.01
+max_grad_norm: 1.0
+seed: 42
+data_seed: 42
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: false
+
+# --- Output ---
+output_dir: /mnt/halo-wmc/checkpoints/sft-smoke-20steps
+eval_strategy: steps
+eval_steps: 20
+save_strategy: "no"
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+remove_unused_columns: false
+
+# --- Tokens & Chat Template ---
+train_on_completions_only: true
+assistant_message_template: "[/INST]"
