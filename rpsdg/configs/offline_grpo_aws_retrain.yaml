@@ -6,7 +6,7 @@
 # Full 3-command scratch retrain (token-free):
 #   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml
 #   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir ./outputs/arm2-v3-sft-self-rpsdg/checkpoint-142 --output_dir ./outputs/arm2-v3-merged --base_revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --streaming
-#   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml
+#   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml  # saves checkpoint-30 & checkpoint-60 on 60-step cosine horizon; released champion is checkpoint-30
 
 # --- Model (override --model_name_or_path=meta-models/Muse-Glimmer-30B for Arm 1 Pure GRPO) ---
 model_name_or_path: ./outputs/arm2-v3-merged
@@ -39,7 +39,7 @@ use_chunked_grpo_logprobs: true       # critical for Muse-Glimmer's 202,048-voca
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 num_train_epochs: 1.0
-max_steps: 30                         # locked Pareto champion checkpoint (step 30 of balanced 1:1 GRPO)
+max_steps: 60                         # 60-step cosine horizon matching original Arm 3b run; released Pareto champion is checkpoint-30
 gradient_accumulation_steps: 32       # 32 completion rows per optimizer step (smooths bf16 grad spikes)
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:

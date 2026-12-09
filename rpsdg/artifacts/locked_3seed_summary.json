@@ -153,7 +153,7 @@
     "arm2_v3_sft": {
       "label": "Arm 2 v3 SFT",
       "ood_integrals": {
-        "mean": 73.48,
+        "mean": 73.47,
         "std": 1.07,
         "per_seed": [
           73.24,
@@ -181,7 +181,7 @@
         ]
       },
       "circuits_test_strict": {
-        "mean": 41.34,
+        "mean": 41.33,
         "std": 4.16,
         "per_seed": [
           42.67,
@@ -291,7 +291,7 @@
         ]
       },
       "circuits_extrap_strict": {
-        "mean": 14.82,
+        "mean": 14.81,
         "std": 1.29,
         "per_seed": [
           15.56,
@@ -349,7 +349,7 @@
   },
   "pareto_seed42": {},
   "arm2_v1_rescored_seed42": {
-    "note": "Re-scored eval_circuits_test_arm2_sft_seed42.predictions.jsonl with current detect_hindsight_leak in rpsdg/circuits.py",
+    "note": "Re-scored eval_circuits_test_arm2_sft_seed42.predictions.jsonl with current detect_hindsight_leak in rpsdg/calculus.py:775",
     "total": 150,
     "correct": 9,
     "accuracy": 0.06,

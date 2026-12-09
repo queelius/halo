@@ -503,7 +503,7 @@ def test_aws_retrain_configs_no_modal_paths_and_valid_schema(cfg_name: str) -> N
     assert any(str(d).startswith("queelius/self-rpsdg-muse-glimmer-30b:") for d in cfg["dataset"])
     if "offline_grpo" in cfg_name:
         assert cfg["kl_beta"] == pytest.approx(0.04)
-        assert cfg["max_steps"] == 30
+        assert cfg["max_steps"] == 60
         assert cfg["use_chunked_grpo_logprobs"] is True
         assert cfg["generate_eval_examples"] is False
 

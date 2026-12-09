@@ -2,7 +2,7 @@
   "mode": "full_panel",
   "seed": 42,
   "max_tokens": 1600,
-  "reasoning_effort": "medium",
+  "reasoning_effort": "per-model (off/low; see per-model entries)",
   "model_specs": [
     {
       "model": "anthropic/claude-sonnet-4.6",
