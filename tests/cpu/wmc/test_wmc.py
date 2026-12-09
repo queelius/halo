@@ -979,6 +979,7 @@ def test_eval_standalone_autovllm_mode(tmp_path: Path, monkeypatch: pytest.Monke
             "rationale": "mock",
         }), 32
 
+    monkeypatch.setattr(E.shutil, "which", lambda name: "/usr/local/bin/vllm" if name == "vllm" else None)
     monkeypatch.setattr(E.subprocess, "Popen", _fake_popen)
     monkeypatch.setattr(E, "_wait_for_vllm", _fake_wait)
     monkeypatch.setattr(E, "_query_openai_compatible", _fake_query)
@@ -1004,6 +1005,76 @@ def test_eval_standalone_autovllm_mode(tmp_path: Path, monkeypatch: pytest.Monke
     summary = json.loads(out_path.read_text(encoding="utf-8"))
     assert summary["total"] == 2
     assert summary["model"] == "queelius/ministral-3-8b-what-must-cross-wc"
+    assert "fresh" in summary["by_split"]
+
+
+def test_eval_vllm_missing_falls_back_to_hf_and_multiseed_by_split(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When vllm is absent on PATH, wmc.eval falls back cleanly to local HF runner and outputs multi-seed by_split."""
+    from wmc import eval as E
+
+    monkeypatch.setattr(E.shutil, "which", lambda _name: None)
+    hf_called: dict[str, int] = {"load": 0, "query": 0}
+
+    def _fake_load_hf(model_path: str, adapter_path: str | None = None) -> tuple[Any, Any]:
+        hf_called["load"] += 1
+        return ("fake_model", "fake_tok")
+
+    def _fake_query_hf(**kwargs: Any) -> tuple[str, int]:
+        hf_called["query"] += 1
+        return json.dumps({
+            "extractor": "def extract(text):\n    return []\n",
+            "card": "1. stub",
+            "boundary_action": "KEEP_LOCAL",
+            "disclosed_excerpt": "",
+            "rationale": "mock-hf",
+        }), 24
+
+    monkeypatch.setattr(E, "_load_hf_runner", _fake_load_hf)
+    monkeypatch.setattr(E, "_query_hf_local", _fake_query_hf)
+
+    out_path = tmp_path / "hf_fallback_eval.json"
+    E.main([
+        "--split", "fresh",
+        "--max-samples", "2",
+        "--model", "queelius/ministral-3-8b-what-must-cross-wc",
+        "--seeds", "42,137",
+        "--output", str(out_path),
+    ])
+    assert hf_called["load"] == 1
+    assert hf_called["query"] >= 4
+    summary = json.loads(out_path.read_text(encoding="utf-8"))
+    assert summary["seeds"] == [42, 137]
+    assert "by_split" in summary and "fresh" in summary["by_split"]
+    assert "exact_parser_rate" in summary["by_split"]["fresh"]
+    assert "clean_pass_rate" in summary["by_split"]["fresh"]
+    assert "mean" in summary["by_split"]["fresh"]["clean_pass_rate"]
+
+
+def test_split_all_includes_all_five_splits_and_raises_on_download_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """--split all must include mixed_fresh, paired_rare_middle, ood_boilerplate, loghub_ood, AND fresh."""
+    def _fake_pair(split_name: str, **_kwargs: Any) -> list[dict[str, Any]]:
+        item = G.generate_procedural_item("val", 0, seed=42)
+        item["split"] = split_name
+        item["problem_id"] = f"{split_name}_0"
+        return [item]
+
+    monkeypatch.setattr(G, "_load_benchmark_pair", _fake_pair)
+    all_items = G.load_wmc_split("all", seed=42)
+    splits_present = {it["split"] for it in all_items}
+    assert splits_present == {"mixed_fresh", "paired_rare_middle", "ood_boilerplate", "loghub_ood", "fresh"}
+    assert sum(1 for it in all_items if it["split"] == "fresh") == 40
+    assert sum(1 for it in all_items if it["split"] == "loghub_ood") == 16
+
+    def _fail_pair(split_name: str, **_kwargs: Any) -> list[dict[str, Any]]:
+        raise RuntimeError(f"network failure for {split_name}")
+
+    monkeypatch.setattr(G, "_load_benchmark_pair", _fail_pair)
+    with pytest.raises(RuntimeError, match="network failure"):
+        G.load_wmc_split("all", seed=42)
 
 
 def test_offline_grpo_arm2_aws_retrain_config_parity() -> None:

@@ -239,7 +239,10 @@ def load_loghub_ood(path: Path | None = None) -> list[dict[str, Any]]:
     p = path or (DATA_DIR / "loghub_ood_16.jsonl")
     if not p.is_file():
         raise FileNotFoundError(f"Loghub OOD file not found: {p}")
-    return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    rows = [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    for r in rows:
+        r.setdefault("split", "loghub_ood")
+    return rows
 
 
 def _load_jsonl_from_url(url: str, timeout_s: float = 30.0) -> list[dict[str, Any]]:
@@ -361,16 +364,12 @@ def load_wmc_split(
         n = max_samples if (max_samples is not None and max_samples > 0) else 40
         return generate_wmc_split("fresh", count=n, seed=seed, include_ood_layouts=True)
     elif split == "all":
-        # Tokenless default bundle: procedural fresh (seed) + bundled MIT Loghub OOD + held-out splits if available
+        # Full 5-split benchmark bundle: 3 held-out HF benchmarks + MIT Loghub OOD + seed-keyed procedural fresh.
         items = []
         for sub in ("mixed_fresh", "paired_rare_middle", "ood_boilerplate"):
-            try:
-                items.extend(_load_benchmark_pair(sub, data_dir=data_dir, hf_repo=hf_repo))
-            except Exception:
-                pass
+            items.extend(_load_benchmark_pair(sub, data_dir=data_dir, hf_repo=hf_repo))
         items.extend(load_loghub_ood())
-        if not items or len(items) == 16:
-            items = generate_wmc_split("fresh", count=40, seed=seed, include_ood_layouts=True) + items
+        items.extend(generate_wmc_split("fresh", count=40, seed=seed, include_ood_layouts=True))
     else:
         raise ValueError(
             f"Unsupported split '{split}'; expected mixed_fresh, paired_rare_middle, ood_boilerplate, loghub_ood, fresh, all"

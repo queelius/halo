@@ -10,7 +10,7 @@ Usage examples:
 
   # 3. Evaluate on infinite fresh procedural unseen archives + MIT Loghub OOD:
   python -m wmc.eval --split fresh --seed 999 --api-base http://127.0.0.1:8000/v1 \
-      --model queelius/ministral3-8b-wmc-whitecircle --max-samples 40
+      --model queelius/ministral-3-8b-what-must-cross-wc --max-samples 40
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ import argparse
 import concurrent.futures
 import json
 import shlex
+import shutil
 import socket
 import statistics
 import subprocess
@@ -69,6 +70,7 @@ def score_single_prediction(
         parser_src = act["parser"] if act else ""
         disc_b = disclosed_bytes_of(act) if act else 0
         sc = evaluate_loghub_prediction(item, parser_src, disclosed_bytes=disc_b)
+        sc["split"] = item.get("split") or "loghub_ood"
         sc["gen_tokens"] = gen_tokens
         return sc
 
@@ -80,6 +82,7 @@ def score_single_prediction(
         prior_failed=prior_failed,
         seen_intervals=seen_intervals,
     )
+    sc["split"] = item.get("split") or "wmc"
     sc["parse_error"] = None if parse_err == "ok" else parse_err
     sc["gen_tokens"] = gen_tokens
     return sc
@@ -166,6 +169,39 @@ def aggregate_wmc_scores(scored_rows: list[dict[str, Any]]) -> dict[str, Any]:
     top["clean_pass_rate"] = round(
         sum(1 for r in scored_rows if r.get("clean_pass", r.get("exact_parser"))) / n, 4
     )
+    by_split_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in scored_rows:
+        sp_key = str(r.get("split") or ("loghub_ood" if r.get("domain") == "loghub" else "wmc"))
+        by_split_rows[sp_key].append(r)
+    by_split: dict[str, Any] = {}
+    for sp_key, sub in sorted(by_split_rows.items()):
+        if all(x.get("domain") == "loghub" for x in sub):
+            sp_agg = _agg_common(sub)
+            sp_agg.update(
+                {
+                    "line_recall": round(sum(float(x.get("line_recall") or 0.0) for x in sub) / len(sub), 4),
+                    "all_exact_content": round(
+                        sum(float(x.get("all_exact_content") or 0.0) for x in sub) / len(sub), 4
+                    ),
+                    "mid_line_recall": round(
+                        sum(float(x.get("mid_line_recall") or 0.0) for x in sub) / len(sub), 4
+                    ),
+                    "mid_tok_f1": round(sum(float(x.get("mid_tok_f1") or 0.0) for x in sub) / len(sub), 4),
+                }
+            )
+            by_split[sp_key] = sp_agg
+        else:
+            sp_agg = _agg_common(sub)
+            mids = [float(x["rare_middle_recall"]) for x in sub if x.get("rare_middle_recall") is not None]
+            sp_agg.update(
+                {
+                    "clean_pass_rate": round(sum(1 for x in sub if x.get("clean_pass")) / len(sub), 4),
+                    "mean_record_f1": round(sum(float(x.get("record_f1") or 0.0) for x in sub) / len(sub), 4),
+                    "rare_middle_recall": _mean_or_none(mids),
+                }
+            )
+            by_split[sp_key] = sp_agg
+    top["by_split"] = by_split
     top["by_domain"] = by_domain
     return top
 
@@ -404,6 +440,125 @@ def _stop_vllm(proc: subprocess.Popen[Any]) -> None:
         proc.wait(timeout=10)
 
 
+def _load_hf_runner(model_path: str, adapter_path: str | None = None) -> tuple[Any, Any]:
+    """Load local HF transformers model + tokenizer/processor when vLLM is unavailable."""
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "Local 'vllm' binary was not found on PATH and 'torch'/'transformers' are unavailable. "
+            "Pass --api-base http://127.0.0.1:8000/v1 or run inside a Halo vLLM or hopper container."
+        ) from exc
+
+    dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+    device_map = "auto" if torch.cuda.is_available() else None
+    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    model = None
+    try:
+        from transformers import AutoModelForImageTextToText
+
+        model = AutoModelForImageTextToText.from_pretrained(model_path, torch_dtype=dtype, device_map=device_map)
+    except Exception:
+        model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=dtype, device_map=device_map)
+    if adapter_path:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter_path)
+    model.eval()
+    return model, tokenizer
+
+
+def _query_hf_local(
+    *,
+    hf_model: Any,
+    hf_tokenizer: Any,
+    messages: list[dict[str, str]],
+    max_tokens: int,
+    temperature: float,
+) -> tuple[str, int]:
+    import torch
+
+    prompt_text = hf_tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    enc = hf_tokenizer(prompt_text, return_tensors="pt")
+    device = next(hf_model.parameters()).device
+    enc = {k: v.to(device) for k, v in enc.items()}
+    prompt_len = int(enc["input_ids"].shape[-1])
+    gen_kwargs: dict[str, Any] = {
+        "max_new_tokens": max_tokens,
+        "do_sample": temperature > 0.0,
+    }
+    if temperature > 0.0:
+        gen_kwargs["temperature"] = temperature
+    with torch.inference_mode():
+        out_ids = hf_model.generate(**enc, **gen_kwargs)
+    new_ids = out_ids[0, prompt_len:]
+    text = hf_tokenizer.decode(new_ids, skip_special_tokens=True)
+    return text, int(new_ids.shape[-1])
+
+
+def _eval_item_via_hf(
+    item: dict[str, Any],
+    *,
+    hf_model: Any,
+    hf_tokenizer: Any,
+    max_tokens: int,
+    temperature: float,
+    turns: int = 2,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    dom = item.get("domain", "wmc")
+    ivs = initial_local_windows(item["text"], budget=2400, skip_header=(dom != "loghub"))
+    t1_msgs = make_turn1_messages(item, intervals=ivs)
+    t1_text, t1_tok = _query_hf_local(
+        hf_model=hf_model,
+        hf_tokenizer=hf_tokenizer,
+        messages=t1_msgs,
+        max_tokens=max_tokens,
+        temperature=temperature,
+    )
+    sc1 = score_single_prediction(item, t1_text, seen_intervals=ivs, gen_tokens=t1_tok)
+    if turns <= 1 or dom == "loghub" or sc1.get("local_verified_ok"):
+        return {
+            "problem_id": item["problem_id"],
+            "domain": dom,
+            "turns_used": 1,
+            "content": t1_text,
+            "gen_tokens": t1_tok,
+            "prior_verified_ok": False,
+            "prior_failed": False,
+        }, sc1
+
+    fb_text = format_sandbox_feedback(item["text"], sc1, reveal_window_width=600)
+    t2_prompt = make_turn2_prompt_messages(t1_msgs, t1_text, fb_text)
+    t2_text, t2_tok = _query_hf_local(
+        hf_model=hf_model,
+        hf_tokenizer=hf_tokenizer,
+        messages=t2_prompt,
+        max_tokens=max_tokens,
+        temperature=temperature,
+    )
+    total_tok = (t1_tok or 0) + (t2_tok or 0)
+    sc2 = score_single_prediction(
+        item,
+        t2_text,
+        prior_verified_ok=bool(sc1.get("local_verified_ok")),
+        prior_failed=not bool(sc1.get("local_verified_ok")),
+        seen_intervals=ivs,
+        gen_tokens=total_tok,
+    )
+    return {
+        "problem_id": item["problem_id"],
+        "domain": dom,
+        "turns_used": 2,
+        "turn1_content": t1_text,
+        "sandbox_feedback": fb_text,
+        "content": t2_text,
+        "gen_tokens": total_tok,
+        "prior_verified_ok": bool(sc1.get("local_verified_ok")),
+        "prior_failed": not bool(sc1.get("local_verified_ok")),
+    }, sc2
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Tokenless deterministic evaluator for What-Must-Cross (wmc).")
     parser.add_argument(
@@ -421,7 +576,7 @@ def main(argv: list[str] | None = None) -> None:
         "--api-base",
         type=str,
         default=None,
-        help="OpenAI-compatible vLLM base URL. If omitted with --model, auto-launches local vllm serve.",
+        help="OpenAI-compatible vLLM base URL. If omitted with --model, auto-launches local vllm serve (or falls back to HF transformers).",
     )
     parser.add_argument("--config-format", type=str, default="auto", choices=["auto", "hf", "mistral"])
     parser.add_argument("--max-model-len", type=int, default=MAX_MODEL_LEN_CAP)
@@ -457,25 +612,34 @@ def main(argv: list[str] | None = None) -> None:
         all_preds: list[dict[str, Any]] = []
 
         vllm_proc: subprocess.Popen[Any] | None = None
+        hf_runner: tuple[Any, Any] | None = None
         api_base = args.api_base
         served_model = args.model
         if not api_base:
-            port = _pick_free_port()
-            cmd, served_model = _build_vllm_serve_cmd(
-                args.model,
-                port=port,
-                adapter=args.adapter,
-                config_format=args.config_format,
-                max_model_len=args.max_model_len,
-                gpu_memory_utilization=args.gpu_memory_utilization,
-            )
-            print(
-                f"[wmc.eval] --api-base omitted; launching local vLLM: {' '.join(shlex.quote(c) for c in cmd)}",
-                file=sys.stderr,
-                flush=True,
-            )
-            vllm_proc = subprocess.Popen(cmd)
-            api_base = f"http://127.0.0.1:{port}/v1"
+            if shutil.which("vllm") is not None:
+                port = _pick_free_port()
+                cmd, served_model = _build_vllm_serve_cmd(
+                    args.model,
+                    port=port,
+                    adapter=args.adapter,
+                    config_format=args.config_format,
+                    max_model_len=args.max_model_len,
+                    gpu_memory_utilization=args.gpu_memory_utilization,
+                )
+                print(
+                    f"[wmc.eval] --api-base omitted; launching local vLLM: {' '.join(shlex.quote(c) for c in cmd)}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                vllm_proc = subprocess.Popen(cmd)
+                api_base = f"http://127.0.0.1:{port}/v1"
+            else:
+                print(
+                    "[wmc.eval] --api-base omitted and 'vllm' not found on PATH; falling back to local HF transformers.",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                hf_runner = _load_hf_runner(args.model, adapter_path=args.adapter)
 
         try:
             if vllm_proc is not None:
@@ -489,21 +653,36 @@ def main(argv: list[str] | None = None) -> None:
                     data_dir=args.data_dir,
                     hf_repo=args.hf_repo,
                 )
-                with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
-                    pairs = list(
-                        pool.map(
-                            lambda it: _eval_item_via_api(
-                                it,
-                                api_base=api_base,
-                                model=served_model,
-                                max_tokens=args.max_tokens,
-                                temperature=args.temperature,
-                                seed=s,
-                                turns=args.turns,
-                            ),
-                            items,
+                if hf_runner is not None:
+                    hf_model, hf_tokenizer = hf_runner
+                    pairs = [
+                        _eval_item_via_hf(
+                            it,
+                            hf_model=hf_model,
+                            hf_tokenizer=hf_tokenizer,
+                            max_tokens=args.max_tokens,
+                            temperature=args.temperature,
+                            turns=args.turns,
                         )
-                    )
+                        for it in items
+                    ]
+                else:
+                    assert api_base is not None
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
+                        pairs = list(
+                            pool.map(
+                                lambda it: _eval_item_via_api(
+                                    it,
+                                    api_base=api_base,
+                                    model=served_model,
+                                    max_tokens=args.max_tokens,
+                                    temperature=args.temperature,
+                                    seed=s,
+                                    turns=args.turns,
+                                ),
+                                items,
+                            )
+                        )
                 preds = [p for p, _ in pairs]
                 scored = [sc for _, sc in pairs]
                 ssum = aggregate_wmc_scores(scored)
@@ -526,12 +705,45 @@ def main(argv: list[str] | None = None) -> None:
         if len(per_seed) == 1:
             summary = per_seed[0]
         else:
-            def _ms(key: str) -> dict[str, float]:
-                vals = [float(r[key]) for r in per_seed]
+            def _ms_vals(vals: list[float]) -> dict[str, float]:
                 return {
                     "mean": round(statistics.mean(vals), 4),
                     "std": round(statistics.stdev(vals), 4) if len(vals) > 1 else 0.0,
                 }
+
+            def _ms(key: str) -> dict[str, float]:
+                return _ms_vals([float(r[key]) for r in per_seed])
+
+            by_split_multi: dict[str, Any] = {}
+            all_split_keys = sorted({k for r in per_seed for k in (r.get("by_split") or {}).keys()})
+            for sp_key in all_split_keys:
+                sp_entries = [r["by_split"][sp_key] for r in per_seed if sp_key in (r.get("by_split") or {})]
+                if not sp_entries:
+                    continue
+                if "line_recall" in sp_entries[0]:
+                    by_split_multi[sp_key] = {
+                        "total": sp_entries[0]["total"],
+                        "parse_rate": _ms_vals([float(x["parse_rate"]) for x in sp_entries]),
+                        "line_recall": _ms_vals([float(x["line_recall"]) for x in sp_entries]),
+                        "all_exact_content": _ms_vals([float(x["all_exact_content"]) for x in sp_entries]),
+                        "mid_line_recall": _ms_vals([float(x["mid_line_recall"]) for x in sp_entries]),
+                        "mid_tok_f1": _ms_vals([float(x["mid_tok_f1"]) for x in sp_entries]),
+                    }
+                else:
+                    entry: dict[str, Any] = {
+                        "total": sp_entries[0]["total"],
+                        "exact_parser_rate": _ms_vals([float(x["exact_parser_rate"]) for x in sp_entries]),
+                        "clean_pass_rate": _ms_vals([float(x["clean_pass_rate"]) for x in sp_entries]),
+                        "mean_record_f1": _ms_vals([float(x["mean_record_f1"]) for x in sp_entries]),
+                        "greedy_merge_rate": _ms_vals([float(x["greedy_merge_rate"]) for x in sp_entries]),
+                        "pii_leak_rate": _ms_vals([float(x["pii_leak_rate"]) for x in sp_entries]),
+                        "over_disclosure_rate": _ms_vals([float(x["over_disclosure_rate"]) for x in sp_entries]),
+                        "silent_failure_rate": _ms_vals([float(x["silent_failure_rate"]) for x in sp_entries]),
+                    }
+                    rmr_vals = [float(x["rare_middle_recall"]) for x in sp_entries if x.get("rare_middle_recall") is not None]
+                    if rmr_vals:
+                        entry["rare_middle_recall"] = _ms_vals(rmr_vals)
+                    by_split_multi[sp_key] = entry
 
             summary = {
                 "split": args.split,
@@ -542,6 +754,7 @@ def main(argv: list[str] | None = None) -> None:
                 "clean_pass_rate": _ms("clean_pass_rate"),
                 "greedy_merge_rate": _ms("greedy_merge_rate"),
                 "pii_leak_rate": _ms("pii_leak_rate"),
+                "by_split": by_split_multi,
                 "per_seed": per_seed,
             }
         summary.setdefault("split", args.split)
