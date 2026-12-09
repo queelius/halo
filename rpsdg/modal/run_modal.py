@@ -241,11 +241,18 @@ def smoke_eval(
         env["PYTHONPATH"] = f"/workspace:{existing_pp}" if existing_pp else "/workspace"
 
         results_by_split: dict[str, Any] = {}
-        for sp_name in splits:
+        for sp_spec in splits:
+            if ":" in sp_spec:
+                sp_name, sp_seed_str = sp_spec.split(":", 1)
+                sp_name = sp_name.strip()
+                sp_seed = int(sp_seed_str.strip())
+            else:
+                sp_name = sp_spec
+                sp_seed = seed
             if len(splits) == 1 and output_path:
                 sp_out = output_path
             else:
-                sp_out = f"{MOUNT_PATH}/evals/eval_{sp_name}_{tag}_seed{seed}.json"
+                sp_out = f"{MOUNT_PATH}/evals/eval_{sp_name}_{tag}_seed{sp_seed}.json"
             preds_path = str(Path(sp_out).with_suffix(".predictions.jsonl"))
             eval_cmd = [
                 sys.executable,
@@ -253,7 +260,7 @@ def smoke_eval(
                 "--split",
                 sp_name,
                 "--seed",
-                str(seed),
+                str(sp_seed),
                 "--api-base",
                 "http://127.0.0.1:8000/v1",
                 "--model",
@@ -270,13 +277,14 @@ def smoke_eval(
             if max_samples > 0:
                 eval_cmd.extend(["--max-samples", str(max_samples)])
 
-            print(f"[run_modal] Running eval ({sp_name}): {' '.join(shlex.quote(c) for c in eval_cmd)}", flush=True)
+            print(f"[run_modal] Running eval ({sp_name}, seed={sp_seed}): {' '.join(shlex.quote(c) for c in eval_cmd)}", flush=True)
             subprocess.run(eval_cmd, env=env, check=True)
             out_file = Path(sp_out)
-            results_by_split[sp_name] = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
+            key = f"{sp_name}:seed{sp_seed}" if len(splits) > 1 else sp_name
+            results_by_split[key] = json.loads(out_file.read_text(encoding="utf-8")) if out_file.exists() else {}
             volume.commit()
 
-        return results_by_split[splits[0]] if len(splits) == 1 else results_by_split
+        return results_by_split[splits[0].split(":", 1)[0].strip()] if len(splits) == 1 else results_by_split
     finally:
         _stop_process(proc)
         volume.commit()
