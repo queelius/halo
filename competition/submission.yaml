@@ -134,12 +134,14 @@ writeup: "https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-are
 artifacts:
   - "wmc/artifacts/wmc_stage2_summary.json"
   - "wmc/artifacts/wc_heldout_eval_audit.json"
+  - "wmc/artifacts/turn2_copy_audit.json"
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
 notes: >-
   Note: wmc/ does not exist at base_commit (custom ft-mistral task added on work-wmc). For full 5-split eval
   (mixed_fresh, paired_rare_middle, ood_boilerplate, loghub_ood, fresh) pass --split all --seeds 42,137,2026
-  (~12 min on 1x H200 in halo:vllm-0.32.0-1.3.0; automatic local HF transformers fallback when vllm is absent).
+  (~12 min on 1x H200 in halo:vllm-0.32.0-1.3.0; automatic local HF transformers fallback when vllm is absent on
+  hopper is much slower than vLLM). For unseen procedural archives, run --split fresh --seed 999 --max-samples 40.
   Exact paired Arm 2 Proxy-Only comparison uses portable wmc/configs/offline_grpo_arm2_aws_retrain.yaml on
   queelius/what-must-cross-halo:grpo_arm2_proxy_only. Note that test_size: 0.05 holds out ~23 of 450 groups
   and 90 steps x 32 rows = 2,880 rows per arm; drop_degenerate_groups can drop slightly different zero-variance
