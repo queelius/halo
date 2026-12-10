@@ -36,21 +36,21 @@ merge_expert_lora_on_save: true
 
 # --- Sequence & Batching ---
 packing: false
-max_length: 4096
+max_length: 6144
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-gradient_accumulation_steps: 16
-num_train_epochs: 2.0
-max_steps: 120
+gradient_accumulation_steps: 32
+num_train_epochs: 3.0
+max_steps: 75
 
 # --- Optimization ---
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: true
-learning_rate: 1.0e-04
+learning_rate: 5.0e-05
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_steps: 10
+warmup_steps: 8
 max_grad_norm: 1.0
 seed: 42
 data_seed: 42
@@ -58,9 +58,9 @@ data_seed: 42
 # --- Output ---
 output_dir: ./outputs/nemotron-groundcheck-sft
 eval_strategy: steps
-eval_steps: 60
+eval_steps: 25
 save_strategy: steps
-save_steps: 60
+save_steps: 50
 save_total_limit: 2
 save_only_model: true
 
@@ -72,4 +72,4 @@ report_to: none
 remove_unused_columns: false
 dataloader_num_workers: 2
 pad_token: "<unk>"
-assistant_message_template: "<|im_start|>assistant\n"
+assistant_message_template: "<|im_start|>assistant\n<think></think>"

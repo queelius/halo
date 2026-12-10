@@ -1,10 +1,10 @@
 # GroundCheck Stage 2 Deterministic Offline GRPO on 1x H200 — AWS Top-5 Scratch-Retrain Config.
-# Starts from the Stage 1 auto-folded BF16 SFT checkpoint (./outputs/nemotron-groundcheck-sft/checkpoint-60)
+# Starts from the Stage 1 auto-folded BF16 SFT checkpoint (./outputs/nemotron-groundcheck-sft/checkpoint-75)
 # so Halo's adapters-off live KL reference (kl_beta: 0.04) anchors cleanly to the SFT policy with zero extra
 # model copy, and `merge_expert_lora_on_save: true` writes a standalone vLLM-ready BF16 checkpoint on save.
 
 # --- Model (folded Stage 1 SFT checkpoint) ---
-model_name_or_path: ./outputs/nemotron-groundcheck-sft/checkpoint-60
+model_name_or_path: ./outputs/nemotron-groundcheck-sft/checkpoint-75
 moe_balancing: none
 use_grouped_gemm: true
 
@@ -42,15 +42,15 @@ use_chunked_grpo_logprobs: true
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 32
-num_train_epochs: 1.0
-max_steps: 60
+num_train_epochs: 3.0
+max_steps: 90
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: true
 learning_rate: 1.0e-05
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_steps: 8
+warmup_steps: 9
 max_grad_norm: 1.0
 seed: 42
 data_seed: 42
@@ -65,7 +65,7 @@ eval_strategy: steps
 eval_steps: 30
 save_strategy: steps
 save_steps: 30
-save_total_limit: 2
+save_total_limit: 3
 save_only_model: true
 
 # --- Logging & Data ---
@@ -78,3 +78,5 @@ dataloader_num_workers: 2
 remove_unused_columns: false
 dataloader_drop_last: true
 pad_token: "<unk>"
+chat_template: groundcheck/nemotron_nothink.jinja
+force_chat_template: true

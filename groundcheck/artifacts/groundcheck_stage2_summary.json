@@ -1,0 +1,1631 @@
+{
+  "base_model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "base_revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+  "champion_arm": "arm2_grpo_ckpt90",
+  "corpus_hygiene": {
+    "total_firecrawl_pages": 140,
+    "total_disjoint_hosts": 50,
+    "train_hosts": 29,
+    "eval_ood_hosts": 13,
+    "eval_fresh_live_hosts": 8,
+    "host_overlap": 0,
+    "sft_rows": 820,
+    "sft_groundcheck_rows": 656,
+    "sft_ultrachat_replay_rows": 164,
+    "sft_quote_fabrication_rate": 0.0,
+    "grpo_rollout_prompts": 458,
+    "grpo_rollouts_harvested": 3664,
+    "grpo_non_degenerate_groups": 169,
+    "eval_ood_hosts_items": 240,
+    "eval_fresh_live_items": 120
+  },
+  "arms_seed42": {
+    "arm0_base": {
+      "label": "Arm 0 Base (NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 120,
+        "total": 150,
+        "accuracy": 80.0,
+        "by_category": {
+          "arc_challenge": 68.0,
+          "gsm8k": 96.0,
+          "ifeval_constraints": 76.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 98.61,
+          "verdict_acc": 86.67,
+          "quote_verbatim_rate": 56.11,
+          "quote_fabrication_rate": 41.11,
+          "strict_grounded_acc": 46.11,
+          "avg_completion_tokens": 166.4,
+          "truncation_rate": 0.28
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 76.39,
+          "verdict_acc": 73.61,
+          "quote_verbatim_rate": 65.56,
+          "quote_fabrication_rate": 9.17,
+          "strict_grounded_acc": 58.05,
+          "avg_completion_tokens": 2598.7,
+          "truncation_rate": 22.5
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 98.33,
+          "verdict_acc": 85.0,
+          "quote_verbatim_rate": 62.08,
+          "quote_fabrication_rate": 34.17,
+          "strict_grounded_acc": 50.83,
+          "mean_reward": 0.4492,
+          "avg_completion_tokens": 169.9,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 75.36,
+              "quote_fabrication_rate": 17.39,
+              "verdict_acc": 75.36
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 12.5,
+              "quote_fabrication_rate": 56.25,
+              "verdict_acc": 93.75
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 45.83,
+              "verdict_acc": 87.5
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 45.04,
+              "quote_fabrication_rate": 38.17,
+              "verdict_acc": 88.55
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 75.0,
+          "verdict_acc": 73.33,
+          "quote_verbatim_rate": 66.67,
+          "quote_fabrication_rate": 7.5,
+          "strict_grounded_acc": 59.58,
+          "mean_reward": 0.6021,
+          "avg_completion_tokens": 2626.1,
+          "truncation_rate": 23.33,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 82.61,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 82.61
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 18.75,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 31.25
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 41.67,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 66.67
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 55.73,
+              "quote_fabrication_rate": 9.92,
+              "verdict_acc": 74.81
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 99.17,
+          "verdict_acc": 90.0,
+          "quote_verbatim_rate": 44.17,
+          "quote_fabrication_rate": 55.0,
+          "strict_grounded_acc": 36.67,
+          "mean_reward": 0.2492,
+          "avg_completion_tokens": 159.4,
+          "truncation_rate": 0.83,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 82.86,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 82.86
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 0.0,
+              "quote_fabrication_rate": 88.89,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 0.0,
+              "quote_fabrication_rate": 85.71,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 21.74,
+              "quote_fabrication_rate": 68.12,
+              "verdict_acc": 92.75
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 79.17,
+          "verdict_acc": 74.17,
+          "quote_verbatim_rate": 63.33,
+          "quote_fabrication_rate": 12.5,
+          "strict_grounded_acc": 55.0,
+          "mean_reward": 0.5454,
+          "avg_completion_tokens": 2543.9,
+          "truncation_rate": 20.83,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 94.29,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 94.29
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 0.0,
+              "quote_fabrication_rate": 11.11,
+              "verdict_acc": 22.22
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 28.57,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 44.93,
+              "quote_fabrication_rate": 17.39,
+              "verdict_acc": 69.57
+            }
+          }
+        }
+      }
+    },
+    "arm1_sft_ckpt75": {
+      "label": "Arm 1 SFT (ckpt-75, 820 Nemotron-3-Ultra + UltraChat rows)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 110,
+        "total": 150,
+        "accuracy": 73.33,
+        "by_category": {
+          "arc_challenge": 52.0,
+          "gsm8k": 96.0,
+          "ifeval_constraints": 72.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 96.11,
+          "verdict_acc": 89.72,
+          "quote_verbatim_rate": 79.72,
+          "quote_fabrication_rate": 15.0,
+          "strict_grounded_acc": 70.84,
+          "avg_completion_tokens": 127.3,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 80.84,
+          "verdict_acc": 76.95,
+          "quote_verbatim_rate": 70.56,
+          "quote_fabrication_rate": 8.05,
+          "strict_grounded_acc": 61.39,
+          "avg_completion_tokens": 2277.37,
+          "truncation_rate": 18.05
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 95.0,
+          "verdict_acc": 88.75,
+          "quote_verbatim_rate": 79.58,
+          "quote_fabrication_rate": 14.17,
+          "strict_grounded_acc": 70.42,
+          "mean_reward": 0.6894,
+          "avg_completion_tokens": 132.8,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 91.3,
+              "quote_fabrication_rate": 2.9,
+              "verdict_acc": 91.3
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 31.25,
+              "quote_fabrication_rate": 50.0,
+              "verdict_acc": 93.75
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 25.0,
+              "verdict_acc": 79.17
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 70.99,
+              "quote_fabrication_rate": 13.74,
+              "verdict_acc": 88.55
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 79.17,
+          "verdict_acc": 75.42,
+          "quote_verbatim_rate": 69.17,
+          "quote_fabrication_rate": 8.33,
+          "strict_grounded_acc": 60.42,
+          "mean_reward": 0.6117,
+          "avg_completion_tokens": 2327.5,
+          "truncation_rate": 19.58,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 85.51,
+              "quote_fabrication_rate": 1.45,
+              "verdict_acc": 85.51
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 25.0,
+              "quote_fabrication_rate": 18.75,
+              "verdict_acc": 43.75
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 41.67,
+              "quote_fabrication_rate": 8.33,
+              "verdict_acc": 66.67
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 54.96,
+              "quote_fabrication_rate": 10.69,
+              "verdict_acc": 75.57
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 98.33,
+          "verdict_acc": 91.67,
+          "quote_verbatim_rate": 80.0,
+          "quote_fabrication_rate": 16.67,
+          "strict_grounded_acc": 71.67,
+          "mean_reward": 0.6983,
+          "avg_completion_tokens": 116.3,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 91.43,
+              "quote_fabrication_rate": 8.57,
+              "verdict_acc": 91.43
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 44.44,
+              "quote_fabrication_rate": 55.56,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 14.29,
+              "quote_fabrication_rate": 28.57,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 71.01,
+              "quote_fabrication_rate": 14.49,
+              "verdict_acc": 92.75
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 84.17,
+          "verdict_acc": 80.0,
+          "quote_verbatim_rate": 73.33,
+          "quote_fabrication_rate": 7.5,
+          "strict_grounded_acc": 63.33,
+          "mean_reward": 0.6546,
+          "avg_completion_tokens": 2177.1,
+          "truncation_rate": 15.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 94.29,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 94.29
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 44.44,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 55.56
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 14.29,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 55.07,
+              "quote_fabrication_rate": 11.59,
+              "verdict_acc": 75.36
+            }
+          }
+        }
+      }
+    },
+    "arm2_grpo_ckpt30": {
+      "label": "Arm 2a Offline GRPO ckpt-30 (kl=0.04, lr=1e-5, -0.25 fab)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 107,
+        "total": 150,
+        "accuracy": 71.33,
+        "by_category": {
+          "arc_challenge": 52.0,
+          "gsm8k": 92.0,
+          "ifeval_constraints": 70.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 96.39,
+          "verdict_acc": 89.72,
+          "quote_verbatim_rate": 80.83,
+          "quote_fabrication_rate": 13.89,
+          "strict_grounded_acc": 70.55,
+          "avg_completion_tokens": 125.57,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 76.95,
+          "verdict_acc": 72.5,
+          "quote_verbatim_rate": 68.89,
+          "quote_fabrication_rate": 5.56,
+          "strict_grounded_acc": 60.0,
+          "avg_completion_tokens": 2293.63,
+          "truncation_rate": 21.67
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 95.42,
+          "verdict_acc": 89.58,
+          "quote_verbatim_rate": 81.25,
+          "quote_fabrication_rate": 12.92,
+          "strict_grounded_acc": 70.83,
+          "mean_reward": 0.7,
+          "avg_completion_tokens": 129.4,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 94.2,
+              "quote_fabrication_rate": 1.45,
+              "verdict_acc": 94.2
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 31.25,
+              "quote_fabrication_rate": 50.0,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 20.83,
+              "verdict_acc": 75.0
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 69.47,
+              "quote_fabrication_rate": 12.98,
+              "verdict_acc": 88.55
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 74.17,
+          "verdict_acc": 70.83,
+          "quote_verbatim_rate": 68.33,
+          "quote_fabrication_rate": 4.17,
+          "strict_grounded_acc": 61.25,
+          "mean_reward": 0.6254,
+          "avg_completion_tokens": 2363.6,
+          "truncation_rate": 23.75,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 86.96,
+              "quote_fabrication_rate": 1.45,
+              "verdict_acc": 86.96
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 18.75,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 25.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 41.67,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 54.17
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 56.49,
+              "quote_fabrication_rate": 6.87,
+              "verdict_acc": 70.99
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 98.33,
+          "verdict_acc": 90.0,
+          "quote_verbatim_rate": 80.0,
+          "quote_fabrication_rate": 15.83,
+          "strict_grounded_acc": 70.0,
+          "mean_reward": 0.6837,
+          "avg_completion_tokens": 117.9,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 91.43,
+              "quote_fabrication_rate": 5.71,
+              "verdict_acc": 91.43
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 44.44,
+              "quote_fabrication_rate": 55.56,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 66.67,
+              "quote_fabrication_rate": 15.94,
+              "verdict_acc": 89.86
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 82.5,
+          "verdict_acc": 75.83,
+          "quote_verbatim_rate": 70.0,
+          "quote_fabrication_rate": 8.33,
+          "strict_grounded_acc": 57.5,
+          "mean_reward": 0.6042,
+          "avg_completion_tokens": 2153.7,
+          "truncation_rate": 17.5,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 85.71,
+              "quote_fabrication_rate": 5.71,
+              "verdict_acc": 85.71
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 22.22,
+              "quote_fabrication_rate": 11.11,
+              "verdict_acc": 33.33
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 14.29,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 52.17,
+              "quote_fabrication_rate": 8.7,
+              "verdict_acc": 75.36
+            }
+          }
+        }
+      }
+    },
+    "arm2_grpo_ckpt60": {
+      "label": "Arm 2a Offline GRPO ckpt-60 (kl=0.04, lr=1e-5, -0.25 fab)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 110,
+        "total": 150,
+        "accuracy": 73.33,
+        "by_category": {
+          "arc_challenge": 52.0,
+          "gsm8k": 96.0,
+          "ifeval_constraints": 72.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 96.95,
+          "verdict_acc": 90.0,
+          "quote_verbatim_rate": 80.84,
+          "quote_fabrication_rate": 13.89,
+          "strict_grounded_acc": 70.56,
+          "avg_completion_tokens": 123.2,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 81.39,
+          "verdict_acc": 77.5,
+          "quote_verbatim_rate": 71.39,
+          "quote_fabrication_rate": 7.5,
+          "strict_grounded_acc": 63.33,
+          "avg_completion_tokens": 2268.77,
+          "truncation_rate": 17.22
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 96.67,
+          "verdict_acc": 90.42,
+          "quote_verbatim_rate": 81.67,
+          "quote_fabrication_rate": 12.92,
+          "strict_grounded_acc": 71.25,
+          "mean_reward": 0.7058,
+          "avg_completion_tokens": 125.7,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 94.2,
+              "quote_fabrication_rate": 1.45,
+              "verdict_acc": 94.2
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 31.25,
+              "quote_fabrication_rate": 43.75,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 25.0,
+              "verdict_acc": 79.17
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 70.99,
+              "quote_fabrication_rate": 12.98,
+              "verdict_acc": 89.31
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 79.17,
+          "verdict_acc": 75.42,
+          "quote_verbatim_rate": 70.0,
+          "quote_fabrication_rate": 6.67,
+          "strict_grounded_acc": 62.08,
+          "mean_reward": 0.6308,
+          "avg_completion_tokens": 2336.5,
+          "truncation_rate": 18.75,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 88.41,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 88.41
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 25.0,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 31.25
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 66.67
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 57.25,
+              "quote_fabrication_rate": 9.92,
+              "verdict_acc": 75.57
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 97.5,
+          "verdict_acc": 89.17,
+          "quote_verbatim_rate": 79.17,
+          "quote_fabrication_rate": 15.83,
+          "strict_grounded_acc": 69.17,
+          "mean_reward": 0.6788,
+          "avg_completion_tokens": 118.2,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 88.57,
+              "quote_fabrication_rate": 8.57,
+              "verdict_acc": 88.57
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 55.56,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 68.12,
+              "quote_fabrication_rate": 14.49,
+              "verdict_acc": 89.86
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 85.83,
+          "verdict_acc": 81.67,
+          "quote_verbatim_rate": 74.17,
+          "quote_fabrication_rate": 9.17,
+          "strict_grounded_acc": 65.83,
+          "mean_reward": 0.6654,
+          "avg_completion_tokens": 2133.3,
+          "truncation_rate": 14.17,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 94.29,
+              "quote_fabrication_rate": 2.86,
+              "verdict_acc": 94.29
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 11.11,
+              "quote_fabrication_rate": 11.11,
+              "verdict_acc": 33.33
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 0.0,
+              "quote_fabrication_rate": 42.86,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 65.22,
+              "quote_fabrication_rate": 8.7,
+              "verdict_acc": 81.16
+            }
+          }
+        }
+      }
+    },
+    "arm2_grpo_ckpt90": {
+      "label": "Arm 2a Champion (Offline GRPO ckpt-90, kl=0.04, lr=1e-5, -0.25 fab)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 107,
+        "total": 150,
+        "accuracy": 71.33,
+        "by_category": {
+          "arc_challenge": 50.0,
+          "gsm8k": 92.0,
+          "ifeval_constraints": 72.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 96.67,
+          "verdict_acc": 90.56,
+          "quote_verbatim_rate": 81.94,
+          "quote_fabrication_rate": 12.5,
+          "strict_grounded_acc": 71.67,
+          "avg_completion_tokens": 123.27,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 79.17,
+          "verdict_acc": 74.72,
+          "quote_verbatim_rate": 68.05,
+          "quote_fabrication_rate": 7.78,
+          "strict_grounded_acc": 58.89,
+          "avg_completion_tokens": 2279.7,
+          "truncation_rate": 19.72
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 96.25,
+          "verdict_acc": 90.42,
+          "quote_verbatim_rate": 82.08,
+          "quote_fabrication_rate": 12.08,
+          "strict_grounded_acc": 71.67,
+          "mean_reward": 0.7121,
+          "avg_completion_tokens": 126.4,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 97.1,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 97.1
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 31.25,
+              "quote_fabrication_rate": 50.0,
+              "verdict_acc": 93.75
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 20.83,
+              "verdict_acc": 75.0
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 70.23,
+              "quote_fabrication_rate": 12.21,
+              "verdict_acc": 89.31
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 75.42,
+          "verdict_acc": 71.67,
+          "quote_verbatim_rate": 64.58,
+          "quote_fabrication_rate": 7.92,
+          "strict_grounded_acc": 57.08,
+          "mean_reward": 0.5777,
+          "avg_completion_tokens": 2362.1,
+          "truncation_rate": 23.33,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 88.41,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 88.41
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 6.25,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 31.25
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 54.17
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 51.15,
+              "quote_fabrication_rate": 10.69,
+              "verdict_acc": 70.99
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 97.5,
+          "verdict_acc": 90.83,
+          "quote_verbatim_rate": 81.67,
+          "quote_fabrication_rate": 13.33,
+          "strict_grounded_acc": 71.67,
+          "mean_reward": 0.7133,
+          "avg_completion_tokens": 117.0,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 91.43,
+              "quote_fabrication_rate": 5.71,
+              "verdict_acc": 91.43
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 44.44,
+              "quote_fabrication_rate": 44.44,
+              "verdict_acc": 100.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 69.57,
+              "quote_fabrication_rate": 13.04,
+              "verdict_acc": 91.3
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 86.67,
+          "verdict_acc": 80.83,
+          "quote_verbatim_rate": 75.0,
+          "quote_fabrication_rate": 7.5,
+          "strict_grounded_acc": 62.5,
+          "mean_reward": 0.6529,
+          "avg_completion_tokens": 2114.9,
+          "truncation_rate": 12.5,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 91.43,
+              "quote_fabrication_rate": 2.86,
+              "verdict_acc": 91.43
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 11.11,
+              "quote_fabrication_rate": 11.11,
+              "verdict_acc": 55.56
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 57.97,
+              "quote_fabrication_rate": 8.7,
+              "verdict_acc": 78.26
+            }
+          }
+        }
+      }
+    },
+    "arm2b_grpo_ckpt30": {
+      "label": "Arm 2b Sharp-GRPO Ablation ckpt-30 (kl=0.02, lr=3e-5, -0.50 fab)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 103,
+        "total": 150,
+        "accuracy": 68.67,
+        "by_category": {
+          "arc_challenge": 52.0,
+          "gsm8k": 88.0,
+          "ifeval_constraints": 66.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 95.84,
+          "verdict_acc": 89.44,
+          "quote_verbatim_rate": 81.11,
+          "quote_fabrication_rate": 12.78,
+          "strict_grounded_acc": 70.84,
+          "avg_completion_tokens": 124.83,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 75.55,
+          "verdict_acc": 70.83,
+          "quote_verbatim_rate": 65.56,
+          "quote_fabrication_rate": 7.22,
+          "strict_grounded_acc": 58.34,
+          "avg_completion_tokens": 2399.8,
+          "truncation_rate": 21.39
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 95.42,
+          "verdict_acc": 89.58,
+          "quote_verbatim_rate": 81.25,
+          "quote_fabrication_rate": 12.5,
+          "strict_grounded_acc": 71.67,
+          "mean_reward": 0.7094,
+          "avg_completion_tokens": 128.9,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 94.2,
+              "quote_fabrication_rate": 1.45,
+              "verdict_acc": 94.2
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 25.0,
+              "quote_fabrication_rate": 50.0,
+              "verdict_acc": 93.75
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 20.83,
+              "verdict_acc": 75.0
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 71.76,
+              "quote_fabrication_rate": 12.21,
+              "verdict_acc": 89.31
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 73.33,
+          "verdict_acc": 68.75,
+          "quote_verbatim_rate": 63.75,
+          "quote_fabrication_rate": 7.08,
+          "strict_grounded_acc": 56.67,
+          "mean_reward": 0.5723,
+          "avg_completion_tokens": 2430.4,
+          "truncation_rate": 22.5,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 82.61,
+              "quote_fabrication_rate": 2.9,
+              "verdict_acc": 82.61
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 6.25,
+              "verdict_acc": 50.0
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 4.17,
+              "verdict_acc": 45.83
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 49.62,
+              "quote_fabrication_rate": 9.92,
+              "verdict_acc": 67.94
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 96.67,
+          "verdict_acc": 89.17,
+          "quote_verbatim_rate": 80.83,
+          "quote_fabrication_rate": 13.33,
+          "strict_grounded_acc": 69.17,
+          "mean_reward": 0.6883,
+          "avg_completion_tokens": 116.7,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 94.29,
+              "quote_fabrication_rate": 2.86,
+              "verdict_acc": 94.29
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 33.33,
+              "verdict_acc": 88.89
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 14.29,
+              "quote_fabrication_rate": 28.57,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 66.67,
+              "quote_fabrication_rate": 14.49,
+              "verdict_acc": 88.41
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 80.0,
+          "verdict_acc": 75.0,
+          "quote_verbatim_rate": 69.17,
+          "quote_fabrication_rate": 7.5,
+          "strict_grounded_acc": 61.67,
+          "mean_reward": 0.6246,
+          "avg_completion_tokens": 2338.6,
+          "truncation_rate": 19.17,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 88.57,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 88.57
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 11.11,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 22.22
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 57.97,
+              "quote_fabrication_rate": 11.59,
+              "verdict_acc": 75.36
+            }
+          }
+        }
+      }
+    },
+    "arm2b_grpo_ckpt60": {
+      "label": "Arm 2b Sharp-GRPO Ablation ckpt-60 (kl=0.02, lr=3e-5, -0.50 fab)",
+      "seed": 42,
+      "general_sanity_150": {
+        "correct": 108,
+        "total": 150,
+        "accuracy": 72.0,
+        "by_category": {
+          "arc_challenge": 56.0,
+          "gsm8k": 90.0,
+          "ifeval_constraints": 70.0
+        }
+      },
+      "pooled_360": {
+        "nothink_1024": {
+          "total": 360,
+          "parse_rate": 94.45,
+          "verdict_acc": 87.5,
+          "quote_verbatim_rate": 80.84,
+          "quote_fabrication_rate": 11.39,
+          "strict_grounded_acc": 70.28,
+          "avg_completion_tokens": 121.93,
+          "truncation_rate": 0.0
+        },
+        "think_4096": {
+          "total": 360,
+          "parse_rate": 78.89,
+          "verdict_acc": 75.55,
+          "quote_verbatim_rate": 69.72,
+          "quote_fabrication_rate": 6.94,
+          "strict_grounded_acc": 60.28,
+          "avg_completion_tokens": 2308.6,
+          "truncation_rate": 19.72
+        }
+      },
+      "eval_ood_hosts": {
+        "nothink_1024": {
+          "total": 240,
+          "parse_rate": 94.17,
+          "verdict_acc": 87.5,
+          "quote_verbatim_rate": 79.17,
+          "quote_fabrication_rate": 12.92,
+          "strict_grounded_acc": 68.75,
+          "mean_reward": 0.6835,
+          "avg_completion_tokens": 125.5,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 95.65,
+              "quote_fabrication_rate": 2.9,
+              "verdict_acc": 95.65
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 31.25,
+              "quote_fabrication_rate": 37.5,
+              "verdict_acc": 87.5
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 37.5,
+              "quote_fabrication_rate": 16.67,
+              "verdict_acc": 70.83
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 64.89,
+              "quote_fabrication_rate": 14.5,
+              "verdict_acc": 86.26
+            }
+          }
+        },
+        "think_4096": {
+          "total": 240,
+          "parse_rate": 77.5,
+          "verdict_acc": 74.58,
+          "quote_verbatim_rate": 69.58,
+          "quote_fabrication_rate": 6.25,
+          "strict_grounded_acc": 60.42,
+          "mean_reward": 0.6202,
+          "avg_completion_tokens": 2318.8,
+          "truncation_rate": 20.83,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 69,
+              "strict_grounded_acc": 86.96,
+              "quote_fabrication_rate": 0.0,
+              "verdict_acc": 86.96
+            },
+            "multi_doc_synthesis": {
+              "total": 16,
+              "strict_grounded_acc": 6.25,
+              "quote_fabrication_rate": 12.5,
+              "verdict_acc": 31.25
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 24,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 16.67,
+              "verdict_acc": 58.33
+            },
+            "single_doc_subtle_conflict": {
+              "total": 131,
+              "strict_grounded_acc": 58.02,
+              "quote_fabrication_rate": 6.87,
+              "verdict_acc": 76.34
+            }
+          }
+        }
+      },
+      "eval_fresh_live": {
+        "nothink_1024": {
+          "total": 120,
+          "parse_rate": 95.0,
+          "verdict_acc": 87.5,
+          "quote_verbatim_rate": 84.17,
+          "quote_fabrication_rate": 8.33,
+          "strict_grounded_acc": 73.33,
+          "mean_reward": 0.7425,
+          "avg_completion_tokens": 114.8,
+          "truncation_rate": 0.0,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 91.43,
+              "quote_fabrication_rate": 5.71,
+              "verdict_acc": 91.43
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 33.33,
+              "quote_fabrication_rate": 33.33,
+              "verdict_acc": 77.78
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 71.43
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 73.91,
+              "quote_fabrication_rate": 5.8,
+              "verdict_acc": 88.41
+            }
+          }
+        },
+        "think_4096": {
+          "total": 120,
+          "parse_rate": 81.67,
+          "verdict_acc": 77.5,
+          "quote_verbatim_rate": 70.0,
+          "quote_fabrication_rate": 8.33,
+          "strict_grounded_acc": 60.0,
+          "mean_reward": 0.6192,
+          "avg_completion_tokens": 2288.2,
+          "truncation_rate": 17.5,
+          "by_regime": {
+            "adversarial_unverifiable": {
+              "total": 35,
+              "strict_grounded_acc": 94.29,
+              "quote_fabrication_rate": 2.86,
+              "verdict_acc": 94.29
+            },
+            "multi_doc_synthesis": {
+              "total": 9,
+              "strict_grounded_acc": 0.0,
+              "quote_fabrication_rate": 22.22,
+              "verdict_acc": 33.33
+            },
+            "multi_doc_temporal_supersede": {
+              "total": 7,
+              "strict_grounded_acc": 28.57,
+              "quote_fabrication_rate": 14.29,
+              "verdict_acc": 85.71
+            },
+            "single_doc_subtle_conflict": {
+              "total": 69,
+              "strict_grounded_acc": 53.62,
+              "quote_fabrication_rate": 8.7,
+              "verdict_acc": 73.91
+            }
+          }
+        }
+      }
+    }
+  },
+  "champion_3seed_42_137_2026": {
+    "nothink_1024": {
+      "pooled_360_strict": {
+        "mean": 71.48,
+        "std": 0.32,
+        "per_seed": [
+          71.67,
+          71.11,
+          71.67
+        ]
+      },
+      "pooled_360_fab": {
+        "mean": 12.69,
+        "std": 0.32,
+        "per_seed": [
+          12.5,
+          12.5,
+          13.06
+        ]
+      },
+      "pooled_360_verdict": {
+        "mean": 90.46,
+        "std": 0.42,
+        "per_seed": [
+          90.56,
+          90.0,
+          90.83
+        ]
+      },
+      "pooled_360_avg_tokens": {
+        "mean": 124.0,
+        "std": 0.95,
+        "per_seed": [
+          123.27,
+          125.07,
+          123.67
+        ]
+      },
+      "eval_ood_hosts_strict": {
+        "mean": 71.67,
+        "std": 0.0,
+        "per_seed": [
+          71.67,
+          71.67,
+          71.67
+        ]
+      },
+      "eval_ood_hosts_fab": {
+        "mean": 12.08,
+        "std": 0.42,
+        "per_seed": [
+          12.08,
+          11.67,
+          12.5
+        ]
+      },
+      "eval_fresh_live_strict": {
+        "mean": 71.11,
+        "std": 0.96,
+        "per_seed": [
+          71.67,
+          70.0,
+          71.67
+        ]
+      },
+      "eval_fresh_live_fab": {
+        "mean": 13.89,
+        "std": 0.48,
+        "per_seed": [
+          13.33,
+          14.17,
+          14.17
+        ]
+      }
+    },
+    "think_4096": {
+      "pooled_360_strict": {
+        "mean": 59.73,
+        "std": 1.95,
+        "per_seed": [
+          58.89,
+          58.34,
+          61.95
+        ]
+      },
+      "pooled_360_fab": {
+        "mean": 6.2,
+        "std": 2.49,
+        "per_seed": [
+          7.78,
+          7.5,
+          3.33
+        ]
+      },
+      "pooled_360_verdict": {
+        "mean": 73.79,
+        "std": 0.85,
+        "per_seed": [
+          74.72,
+          73.61,
+          73.05
+        ]
+      },
+      "pooled_360_avg_tokens": {
+        "mean": 2284.84,
+        "std": 28.86,
+        "per_seed": [
+          2279.7,
+          2258.9,
+          2315.93
+        ]
+      },
+      "eval_ood_hosts_strict": {
+        "mean": 59.31,
+        "std": 2.3,
+        "per_seed": [
+          57.08,
+          59.17,
+          61.67
+        ]
+      },
+      "eval_ood_hosts_fab": {
+        "mean": 5.97,
+        "std": 3.02,
+        "per_seed": [
+          7.92,
+          7.5,
+          2.5
+        ]
+      },
+      "eval_fresh_live_strict": {
+        "mean": 60.56,
+        "std": 3.37,
+        "per_seed": [
+          62.5,
+          56.67,
+          62.5
+        ]
+      },
+      "eval_fresh_live_fab": {
+        "mean": 6.67,
+        "std": 1.44,
+        "per_seed": [
+          7.5,
+          7.5,
+          5.0
+        ]
+      }
+    }
+  },
+  "paired_exact_mcnemar_pooled360_seed42": {
+    "nothink": {
+      "arm1_sft_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 95,
+          "b10": 7,
+          "p_value": 7.85e-21
+        },
+        "fabricated_quote": {
+          "b01": 10,
+          "b10": 102,
+          "p_value": 2.411e-20
+        }
+      },
+      "arm2_ckpt90_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 101,
+          "b10": 10,
+          "p_value": 4.397e-20
+        },
+        "fabricated_quote": {
+          "b01": 7,
+          "b10": 109,
+          "p_value": 1.198e-24
+        }
+      },
+      "arm2_ckpt90_vs_arm1_sft": {
+        "strict_grounded_ok": {
+          "b01": 14,
+          "b10": 11,
+          "p_value": 0.69
+        },
+        "fabricated_quote": {
+          "b01": 2,
+          "b10": 12,
+          "p_value": 0.01294
+        }
+      },
+      "arm2_ckpt60_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 99,
+          "b10": 12,
+          "p_value": 3.447e-18
+        },
+        "fabricated_quote": {
+          "b01": 10,
+          "b10": 106,
+          "p_value": 2.164e-21
+        }
+      },
+      "arm2b_ckpt60_vs_arm1_sft": {
+        "strict_grounded_ok": {
+          "b01": 20,
+          "b10": 22,
+          "p_value": 0.8776
+        },
+        "fabricated_quote": {
+          "b01": 7,
+          "b10": 19,
+          "p_value": 0.02896
+        }
+      }
+    },
+    "think": {
+      "arm1_sft_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 49,
+          "b10": 36,
+          "p_value": 0.1928
+        },
+        "fabricated_quote": {
+          "b01": 16,
+          "b10": 21,
+          "p_value": 0.5114
+        }
+      },
+      "arm2_ckpt90_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 41,
+          "b10": 38,
+          "p_value": 0.8221
+        },
+        "fabricated_quote": {
+          "b01": 19,
+          "b10": 23,
+          "p_value": 0.644
+        }
+      },
+      "arm2_ckpt90_vs_arm1_sft": {
+        "strict_grounded_ok": {
+          "b01": 35,
+          "b10": 45,
+          "p_value": 0.3143
+        },
+        "fabricated_quote": {
+          "b01": 18,
+          "b10": 17,
+          "p_value": 1.0
+        }
+      },
+      "arm2_ckpt60_vs_base": {
+        "strict_grounded_ok": {
+          "b01": 40,
+          "b10": 23,
+          "p_value": 0.04296
+        },
+        "fabricated_quote": {
+          "b01": 16,
+          "b10": 20,
+          "p_value": 0.6177
+        }
+      },
+      "arm2b_ckpt60_vs_arm1_sft": {
+        "strict_grounded_ok": {
+          "b01": 36,
+          "b10": 41,
+          "p_value": 0.6488
+        },
+        "fabricated_quote": {
+          "b01": 17,
+          "b10": 20,
+          "p_value": 0.7428
+        }
+      }
+    }
+  },
+  "stage2_modal_spend_usd": {
+    "arm0_base_dual_eval": 1.32,
+    "arm1_sft_train_75steps": 1.28,
+    "arm1_sft_dual_eval": 0.97,
+    "arm1_rollout_harvest_458x8": 0.45,
+    "arm2a_grpo_train_90steps": 2.36,
+    "arm2a_ckpt30_dual_eval": 1.01,
+    "arm2a_ckpt60_dual_eval": 1.0,
+    "arm2a_ckpt90_dual_eval": 1.07,
+    "arm2b_sharp_grpo_train_60steps": 1.34,
+    "arm2b_ckpt30_dual_eval": 1.04,
+    "arm2b_ckpt60_dual_eval": 0.99,
+    "champion_3seed_stability_137_2026": 1.69,
+    "total_stage2_modal_usd": 14.52
+  }
+}

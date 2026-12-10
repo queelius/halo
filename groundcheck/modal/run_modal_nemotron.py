@@ -24,7 +24,8 @@ from typing import Any
 
 import modal
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+_THIS_PARENTS = Path(__file__).resolve().parents
+REPO_ROOT = _THIS_PARENTS[2] if len(_THIS_PARENTS) > 2 else Path("/workspace")
 MODEL_ID = "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
 MODEL_REV = "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
 VOLUME_NAME = "halo-nemotron-vol"
