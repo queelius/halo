@@ -21,9 +21,9 @@ description: >-
   post-training (attention + Mamba + grouped expert-LoRA SFT with merge_expert_lora_on_save followed by
   deterministic Offline GRPO with a -0.25 fabricated-quote penalty) lifts 3-seed strict grounded accuracy on
   360 strictly unseen Nov-Dec 2026 host items from 46.11% to 71.48% (+/-0.32%, +25.37 pp vs Base nothink,
-  McNemar p=4.4e-20) and beats uncapped Base think 4096 (58.05% at 2,599 tok) by +13.43 pp at 21x fewer
+  McNemar p=6.92e-20) and beats uncapped Base think 4096 (58.06% at 2,599 tok) by +13.42 pp at 21x fewer
   tokens (124 tok). Quote fabrication falls from 41.11% (Base) and 15.00% (SFT) to 12.50% seed-42 (McNemar
-  p=0.0129 vs SFT, p=1.2e-24 vs Base), reaching 97.10% strict with 0.00% fabrication (0/69) on adversarial
+  p=0.04904 vs SFT, p=9.23e-24 vs Base), reaching 97.10% strict with 0.00% fabrication (0/69) on adversarial
   unverifiable claims.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
@@ -49,15 +49,17 @@ result:
   seed: 42
   conditions: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (rev a9904d24), 1x H200 in halo:vllm-0.32.0-1.3.0 (--mamba-ssm-cache-dtype float32 --reasoning-parser nemotron_v3), temperature=0.0, dual-mode evaluation: nothink (max_tokens=1024) and uncapped think (max_tokens=4096), 1 training seed per arm, 3 eval seeds [42, 137, 2026] on Champion. Strictly disjoint host partition across 360 unseen Nov-Dec 2026 items: eval_ood_hosts (240 items, 13 hosts) + eval_fresh_live (120 items, 8 hosts), 0 host overlap with 29 train hosts; plus general_sanity_150 (seed=42)."
   points:
-    - {label: "pooled_360_strict_nothink (3-seed mean 71.48 +/- 0.32; s42 71.67, SFT 70.84, Arm2b 70.28)", baseline: 46.11, value: 71.48}
-    - {label: "pooled_360_strict_vs_base_think4096 (Champion nothink 124 tok vs Base think 2599 tok)", baseline: 58.05, value: 71.48}
+    - {label: "pooled_360_strict_nothink (3-seed mean 71.48 +/- 0.32; s42 71.67, SFT 70.83, Arm2b 70.28)", baseline: 46.11, value: 71.48}
+    - {label: "pooled_360_strict_vs_base_think4096 (Champion nothink 124 tok vs Base think 2599 tok)", baseline: 58.06, value: 71.48}
     - {label: "pooled_360_quote_fabrication_nothink (lower is better; 3-seed 12.69, s42 12.50, SFT 15.00, Arm2b 11.39)", baseline: 41.11, value: 12.5}
     - {label: "pooled_360_verdict_nothink (3-seed 90.46; s42 90.56, SFT 89.72, Base think 73.61)", baseline: 86.67, value: 90.56}
     - {label: "eval_ood_hosts_240_strict_nothink (13 unseen hosts, 3-seed 71.67 +/- 0.00; SFT 70.42)", baseline: 50.83, value: 71.67}
     - {label: "eval_ood_hosts_240_fab_nothink (lower is better; SFT 14.17, Arm2b 12.92)", baseline: 34.17, value: 12.08}
     - {label: "eval_fresh_live_120_strict_nothink (8 unseen hosts, 3-seed 71.11 +/- 0.96; s42 71.67, Arm2b 73.33)", baseline: 36.67, value: 71.67}
     - {label: "eval_fresh_live_120_fab_nothink (lower is better; SFT 16.67, Arm2b 8.33)", baseline: 55.0, value: 13.33}
-    - {label: "pooled_360_strict_think4096 (3-seed 59.73; s42 58.89, SFT 61.39, Arm2a ckpt-60 63.33)", baseline: 58.05, value: 59.73}
+    - {label: "pooled_360_strict_think4096 (3-seed 59.73; s42 58.89, SFT 61.39, Arm2a ckpt-60 63.33)", baseline: 58.06, value: 59.73}
+    - {label: "eval_ood_hosts_240_strict_think4096 (seed=42; regression vs Base think)", baseline: 59.58, value: 57.08}
+    - {label: "pooled_360_fab_think4096 (seed=42, lower is better; Base think 9.17%)", baseline: 9.17, value: 7.78}
     - {label: "ood_adversarial_unverifiable_69_strict (0/69 fab vs Base 17.39% fab; SFT 91.30)", baseline: 75.36, value: 97.1}
     - {label: "ood_single_doc_subtle_conflict_131_strict (12.21% fab vs Base 38.17% fab)", baseline: 45.04, value: 70.23}
     - {label: "ood_multi_doc_synthesis_16_strict (2.5x Base)", baseline: 12.5, value: 31.25}
@@ -82,11 +84,11 @@ finetune:
   recipe: "groundcheck/configs/offline_grpo_aws_retrain.yaml"
   command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml --report_to=none && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none"
   dataset: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
-  dataset_code: "groundcheck/verifier.py"
+  dataset_code: "groundcheck/scripts/build_firecrawl_nebius_dataset.py"
   generated_with:
     - "firecrawl: v2 /search and /scrape (140 Nov-Dec 2026 technical pages across 50 strictly disjoint hosts)"
     - "nebius: nvidia/Nemotron-3-Ultra-550b-a55b (nothink teacher traces, 100% deterministically verified)"
-    - "huggingface: HuggingFaceH4/ultrachat_200k (200 general replay rows)"
+    - "huggingface: HuggingFaceH4/ultrachat_200k (164 general replay rows)"
   eval_command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split eval_fresh_live --mode nothink --seed 42 --output /tmp/groundcheck_repro.json"
   eval_data: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
   post: "<X_POST_URL>"
@@ -126,26 +128,32 @@ artifacts:
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
 notes: >-
-  Note: groundcheck/ does not exist at base_commit (custom ft-nemotron task added on work-nemotron). Halo's
-  native merge_expert_lora_on_save: true folds attention, Mamba, and grouped expert-LoRA weights into a
-  standalone vLLM-ready BF16 checkpoint on 1x H200 (~65.6 GiB peak VRAM), so finetune.command needs no
-  separate merge step. Verified 100% tokenless standalone repro on fresh 1x H200 with zero volume mount and
-  HF_TOKEN, FIRECRAWL_API_KEY, and NEBIUS_API_KEY all unset: exit 0 in 6.13 min (367.81s cold start incl.
-  63 GB unauthenticated HF pull + auto-launched vLLM + 15.62s for 120 items), eval_fresh_live strict 70.00%,
-  quote fab 14.17%, verdict 89.17%, 116.9 avg tok, 0.0% trunc. Pass --split all --mode both to run both
-  eval_ood_hosts (240) and eval_fresh_live (120) in both nothink (1024) and uncapped think (4096) modes, or
-  --live-firecrawl URL --claim "CLAIM" with FIRECRAWL_API_KEY to verify live web pages. Published HF
-  revisions: model queelius/nemotron-3.5-lightning-groundcheck-grpo @
-  768df9ea9f855b50a12ab5e49fba53013e5ce23a, dataset queelius/groundcheck-firecrawl-2026 @
-  12238fbbd007cc5e1167b72bea223fbdd97bce22, Space queelius/nemotron-groundcheck-arena @
-  1dc5cde843b5961135ee656ac4ab7fc2261c1b24. Strictly disjoint from ft-meta (work) and ft-mistral (work-wmc).
+  Note: groundcheck/ does not exist at base_commit (custom ft-nemotron task added on work-nemotron; run
+  evaluations from the submission checkout). Both training configs write intermediates and checkpoints under
+  /tmp/groundcheck_outputs/... (SFT -> /tmp/groundcheck_outputs/nemotron-groundcheck-sft/checkpoint-75 ->
+  GRPO -> /tmp/groundcheck_outputs/nemotron-groundcheck-grpo/checkpoint-90). Halo's native
+  merge_expert_lora_on_save: true folds attention, Mamba, and grouped expert-LoRA weights into a standalone
+  vLLM-ready BF16 checkpoint on 1x H200 (~65.6 GiB peak VRAM), so finetune.command needs no separate merge
+  step. run.command is a fast fresh-split smoke test (eval_fresh_live, seed=42), verified 100% tokenless on
+  fresh 1x H200 with zero volume mount and HF_TOKEN, FIRECRAWL_API_KEY, and NEBIUS_API_KEY all unset: exit 0
+  in 6.13 min (367.81s cold start incl. 63 GB unauthenticated HF pull + auto-launched vLLM + 15.62s for 120
+  items), eval_fresh_live strict 70.00%, quote fab 14.17%, verdict 89.17%, 116.9 avg tok, 0.0% trunc. To
+  reproduce the full 360-item 3-seed headline for both Champion and Base, pass --split all --seeds 42,137,2026
+  --mode both (switching --model between queelius/nemotron-3.5-lightning-groundcheck-grpo and
+  nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16). Pass --live-firecrawl URL --claim "CLAIM" with
+  FIRECRAWL_API_KEY to verify live web pages. Published HF revisions: model
+  queelius/nemotron-3.5-lightning-groundcheck-grpo @ 768df9ea9f855b50a12ab5e49fba53013e5ce23a, dataset
+  queelius/groundcheck-firecrawl-2026 @ 12238fbbd007cc5e1167b72bea223fbdd97bce22, Space
+  queelius/nemotron-groundcheck-arena @ 1dc5cde843b5961135ee656ac4ab7fc2261c1b24. Strictly disjoint from
+  ft-meta (work) and ft-mistral (work-wmc).
 limitations: >-
   General sanity (general_sanity_150: ARC+GSM8K+IFEval, single seed 42) drops -8.67 pp from Base (80.00% ->
   71.33%; SFT 73.33%, Arm 2b 72.00%), showing a clear specialization tradeoff from concise JSON grounding
-  supervision despite 200 UltraChat replay rows. On pooled strict accuracy, Arm 2a ckpt-90 beats Base
-  decisively (McNemar p=4.4e-20) and cuts quote fabrication significantly vs SFT (p=0.0129), while strict
-  accuracy vs SFT is not statistically significant (+14/-11, p=0.69; 1 training seed per arm). Multi-doc
-  synthesis remains difficult (31.25% strict, 2.5x Base 12.50%, n=16). In uncapped think 4096 mode,
-  truncation remains ~18.9% (vs 22.5% Base) and Arm 2a ckpt-90 trails ckpt-60 (58.89% vs 63.33% s42).
+  supervision despite 164 UltraChat replay rows. On pooled strict accuracy (n=360), Arm 2a ckpt-90 beats Base
+  decisively (McNemar +103/-11, p=6.92e-20) and cuts quote fabrication significantly vs SFT (+4/-13,
+  p=0.04904), while strict accuracy vs SFT is not statistically significant (+14/-11, p=0.69; 1 training seed
+  per arm). Multi-doc synthesis remains difficult (31.25% strict, 2.5x Base 12.50%, n=16). In uncapped think
+  4096 mode, pooled truncation remains 19.72% (71/360 vs 22.5% Base), seed-42 OOD think strict drops 59.58%
+  -> 57.08%, and Arm 2a ckpt-90 trails ckpt-60 (58.89% vs 63.33% s42).
 extra:
   model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
