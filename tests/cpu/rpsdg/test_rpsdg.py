@@ -499,7 +499,7 @@ def test_aws_retrain_configs_no_modal_paths_and_valid_schema(cfg_name: str) -> N
     assert cfg["reasoning_effort_field"] == "reasoning_effort"
     assert cfg["max_grad_norm"] == 1.0
     assert cfg["per_device_train_batch_size"] * cfg["gradient_accumulation_steps"] >= 32
-    assert cfg["output_dir"].startswith("./outputs/")
+    assert cfg["output_dir"].startswith("/tmp/rpsdg_outputs/")
     assert any(str(d).startswith("queelius/self-rpsdg-muse-glimmer-30b:") for d in cfg["dataset"])
     if "offline_grpo" in cfg_name:
         assert cfg["kl_beta"] == pytest.approx(0.04)

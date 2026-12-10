@@ -1,6 +1,6 @@
 # Self-RPSDG Stage 1 SFT (Arm 2 v3, Channel-Clean Natural-Length) — AWS Top-5 Scratch-Retrain Config.
 # Loads directly from public Hugging Face dataset queelius/self-rpsdg-muse-glimmer-30b (config: sft_arm2_v3)
-# and writes locally to ./outputs/arm2-v3-sft-self-rpsdg (portable local outputs, token-free public download).
+# and writes locally to /tmp/rpsdg_outputs/arm2-v3-sft-self-rpsdg (portable local outputs, token-free public download).
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml
 
 # --- Model ---
@@ -43,7 +43,7 @@ max_length: 4096
 packing: false
 
 # --- Output ---
-output_dir: ./outputs/arm2-v3-sft-self-rpsdg
+output_dir: /tmp/rpsdg_outputs/arm2-v3-sft-self-rpsdg
 eval_strategy: steps
 eval_steps: 36
 save_strategy: epoch
