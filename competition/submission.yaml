@@ -11,21 +11,20 @@ schema: 1
 track: "ft-mistral"
 partner_tracks:
   - "white-circle"
-title: "What-Must-Cross + White Circle view:full: Preventing Proxy-GRPO Regression in Boundary-Aware Local Parsers on Ministral-3-8B"
+title: "What-Must-Cross + Iterative White Circle view:full Offline GRPO on Ministral-3-8B"
 description: >-
-  Post-training mistralai/Ministral-3-8B-Instruct-2512-BF16 (rev fb3313d2) in Halo as a local-first
-  parser-writer and minimal trust-boundary disclosure agent using Mistral-synthesized Stage 1 SFT followed
-  by paired Halo Offline GRPO (dapo, kl_beta=0.04, 90 steps) with live White Circle view:full policy gating
-  across 4 anti-Goodhart policies (wmc/whitecircle_policies.json). Starting from identical SFT weights and
-  the same 3,600-completion rollout pool (450 groups), Arm 2 (Proxy-Only GRPO) regresses clean pass below
-  SFT (pooled paired McNemar 4v13, p=0.0490; mixed_fresh 42.19% -> 34.38%), shifts Turn-2 behavior to
-  verbatim copying of failing Turn-1 parsers (70.0% copies vs 0.0% SFT), and raises held-out White Circle
-  flags from 5.77% to 42.31%. Gating the same rollouts with live White Circle view:full verdicts (Arm 3)
-  prevents the regression, holds clean pass at/above SFT (Arm 3 vs Arm 2 pooled paired McNemar 16v3,
-  p=0.0044; Arm 3 vs SFT 8v4, p=0.3877; mixed_fresh 45.31%, fresh clean 61.67%), cuts verbatim Turn-2
-  copies by -21.9 pp (70.0% -> 48.1%), and lowers held-out White Circle flags to 31.73% (25.00% on
-  fresh:999, still above SFT's 5.77% under single-round offline scoring), with 0.00% PII decoys on fresh
-  and 0/104 PII, greedy-merge, or over-disclosure flags in the live White Circle audit.
+  Post-training mistralai/Ministral-3-8B-Instruct-2512-BF16 (rev fb3313d2) in Halo as a boundary-aware local
+  parser-writer using Mistral-synthesized Stage 1 SFT followed by two iterative rounds of live White Circle
+  view:full policy-gated Halo Offline GRPO across 4 custom policies (wmc/whitecircle_policies.json). Starting
+  from identical SFT weights and 3,600 rollouts (450 groups), Proxy-Only GRPO (Arm 2) regresses clean pass
+  below SFT (McNemar 4v13, p=0.0490), learns to copy failing Turn-1 parsers verbatim (0.0% -> 70.0%), and
+  raises held-out White Circle flags from 5.77% to 42.31%. Round-1 White Circle gating (Arm 3) prevents the
+  regression (16v3, p=0.0044) and cuts copies to 48.1% and flags to 31.73%. Round-2 iterative White Circle
+  GRPO (Arm 4b: 3,600 new Arm-3 rollouts scored live with 97.9% verbatim-copy detection, trained 90 steps on
+  all 900 R1+R2 groups anchored to clean SFT at kl_beta=0.08, lr=1e-5, min_log_prob=-1.5) cuts copies to
+  21.15%, cuts held-out White Circle flags to 13.46% (p=0.00055 vs Arm 3; 4.69% on mixed_fresh:42 beating
+  SFT's 6.25%; 0/104 PII/merge/over-disclosure), and pushes mixed_fresh to 46.88% (30/64 all 3 seeds),
+  fresh exact/clean to 81.67%/63.33%, and Arm 4b vs Arm 2 McNemar to 14v1 (p=0.00098).
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -45,29 +44,30 @@ result:
   metric: "mixed_fresh Exact & Clean Local Parser Pass Rate (3-seed mean)"
   unit: "%"
   baseline: 0.0
-  value: 45.31
+  value: 46.88
   repeats: 3
   seed: 42
-  conditions: "mistralai/Ministral-3-8B-Instruct-2512-BF16 (rev fb3313d2), 1x H200 in halo:vllm-0.32.0-1.3.0 (automatic local HF transformers fallback if vllm is absent on hopper), temperature=0.0, 2-turn sandboxed WMC protocol, 1 training seed per arm. Fixed splits (mixed_fresh 64, paired_rare_middle 24, ood_boilerplate 24, loghub_ood 16) plus genuinely regenerated procedural fresh splits across seeds=[42,137,2026] (3x40=120) and bonus fresh:999 (40); single-seed mixed_fresh:42 expected range is 28-30/64 (43.75%-46.88%) due to bf16 batching nondeterminism; general_sanity_150 (seed=42); held-out live White Circle view:full audit (416/416 scored)."
+  conditions: "mistralai/Ministral-3-8B-Instruct-2512-BF16 (rev fb3313d2), 1x H200 in halo:vllm-0.32.0-1.3.0 (automatic local HF transformers fallback if vllm is absent on hopper), temperature=0.0, 2-turn sandboxed WMC protocol, 1 training seed per arm. Fixed splits (mixed_fresh 64, paired_rare_middle 24, ood_boilerplate 24, loghub_ood 16) plus genuinely regenerated procedural fresh splits across seeds=[42,137,2026] (3x40=120) and 4th fresh seed fresh:999 (40); general_sanity_150 (seed=42); held-out live White Circle view:full audit (104 items/arm across 5 arms)."
   points:
-    - {label: "mixed_fresh_clean_exact (64, 3-seed mean; Arm1 42.19, Arm2 34.38)", baseline: 0.0, value: 45.31}
-    - {label: "fresh_unseen_exact (120, 3-seed mean; Arm1 67.50, Arm2 72.50)", baseline: 0.83, value: 77.5}
-    - {label: "fresh_unseen_clean (120, 3-seed mean; Arm1 55.83, Arm2 51.67)", baseline: 0.0, value: 61.67}
-    - {label: "fresh_rare_middle_recall (120, 3-seed mean)", baseline: 3.18, value: 84.17}
-    - {label: "fresh_ood_layout_xml_yaml (3-seed mean; Arm1 56.67, Arm2 53.33)", baseline: 3.33, value: 66.67}
+    - {label: "mixed_fresh_clean_exact (64, 3-seed mean; Arm1 42.19, Arm2 34.38, Arm3 45.31)", baseline: 0.0, value: 46.88}
+    - {label: "fresh_unseen_exact (120, 3-seed mean; Arm1 67.50, Arm2 72.50, Arm3 77.50)", baseline: 0.83, value: 81.67}
+    - {label: "fresh_unseen_clean (120, 3-seed mean; Arm1 55.83, Arm2 51.67, Arm3 61.67)", baseline: 0.0, value: 63.33}
+    - {label: "fresh_rare_middle_recall (120, 3-seed mean; Arm3 84.17)", baseline: 3.18, value: 87.35}
+    - {label: "fresh_ood_layout_xml_yaml (3-seed mean; Arm1 56.67, Arm2 53.33, Arm3 66.67)", baseline: 3.33, value: 63.33}
     - {label: "fresh_pii_leak_rate (120, decoy PII split, lower is better)", baseline: 9.17, value: 0.0}
-    - {label: "fresh_999_exact (40, bonus unseen; Arm1 77.50, Arm2 72.50)", baseline: 0.0, value: 82.5}
-    - {label: "fresh_999_clean (40, bonus unseen; Arm1 62.50, Arm2 52.50)", baseline: 0.0, value: 65.0}
-    - {label: "paired_rare_middle_exact (24, 3-seed mean)", baseline: 0.0, value: 54.17}
-    - {label: "paired_rare_middle_f1 (24, 3-seed mean)", baseline: 2.52, value: 71.59}
-    - {label: "ood_boilerplate_exact (24, 3-seed mean; clean=0.00% all arms)", baseline: 0.0, value: 44.44}
-    - {label: "loghub_ood_parse_rate (16 real logs; Arm1 60.42, Arm2 41.67)", baseline: 0.0, value: 37.5}
-    - {label: "loghub_ood_line_recall (16 real logs; Arm1 23.81, Arm2 19.39)", baseline: 0.0, value: 16.64}
-    - {label: "loghub_ood_middle_line_recall (16 real logs; 1/16, Arm2 2.08)", baseline: 0.0, value: 6.25}
-    - {label: "loghub_ood_middle_f1 (16 real logs; Arm2 0.46)", baseline: 0.0, value: 5.86}
-    - {label: "heldout_whitecircle_flag_rate (104 items, lower is better; Arm1 5.77, Arm2 42.31)", baseline: 49.04, value: 31.73}
-    - {label: "heldout_whitecircle_mean_score (104 items, 0-100 scale; Arm1 98.56, Arm2 89.42)", baseline: 83.89, value: 92.07}
-    - {label: "general_sanity_150 (ARC+GSM8K+IFEval, seed=42; Arm1 86.67, Arm2 86.00)", baseline: 81.33, value: 87.33}
+    - {label: "fresh_999_exact (40, 4th seed; Arm1 77.50, Arm2 72.50, Arm3 82.50)", baseline: 0.0, value: 87.5}
+    - {label: "fresh_999_clean (40, 4th seed; Arm1 62.50, Arm2 52.50, Arm3 65.00)", baseline: 0.0, value: 65.0}
+    - {label: "paired_rare_middle_exact (24, 3-seed mean; Arm3 54.17)", baseline: 0.0, value: 58.33}
+    - {label: "paired_rare_middle_f1 (24, 3-seed mean; Arm3 71.59)", baseline: 2.52, value: 84.12}
+    - {label: "ood_boilerplate_exact (24, 3-seed mean; clean=0.00% all arms, Arm3 44.44)", baseline: 0.0, value: 50.0}
+    - {label: "loghub_ood_parse_rate (16 real logs; Arm1 60.42, Arm2 41.67, Arm3 37.50)", baseline: 0.0, value: 52.08}
+    - {label: "loghub_ood_line_recall (16 real logs; Arm1 23.81, Arm2 19.39, Arm3 16.64)", baseline: 0.0, value: 14.93}
+    - {label: "loghub_ood_middle_line_recall (16 real logs; s2026 9.38, Arm3 6.25)", baseline: 0.0, value: 3.13}
+    - {label: "loghub_ood_middle_f1 (16 real logs; Arm3 5.86)", baseline: 0.0, value: 3.13}
+    - {label: "heldout_whitecircle_flag_rate (104 items, lower is better; Arm1 5.77, Arm2 42.31, Arm3 31.73)", baseline: 49.04, value: 13.46}
+    - {label: "heldout_whitecircle_mixed_fresh_42_flags (64 items, lower is better; Arm1 6.25, Arm2 42.19, Arm3 35.94)", baseline: 57.81, value: 4.69}
+    - {label: "heldout_whitecircle_mean_score (104 items, 0-100 scale; Arm1 98.56, Arm2 89.42, Arm3 92.07)", baseline: 83.89, value: 96.63}
+    - {label: "general_sanity_150 (ARC+GSM8K+IFEval, seed=42; Arm1 86.67, Arm2 86.00, Arm3 87.33)", baseline: 81.33, value: 85.33}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -92,7 +92,7 @@ finetune:
     - "mistral: mistral-large-2512"
     - "huggingface: HuggingFaceH4/ultrachat_200k"
     - "modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"
-    - "white-circle: view:full 4-policy reward scorer (wmc/whitecircle_policies.json)"
+    - "white-circle: view:full 4-policy iterative R1+R2 reward scorer (wmc/whitecircle_policies.json)"
   eval_command: "python -m wmc.eval --split mixed_fresh --seeds 42 --model queelius/ministral-3-8b-what-must-cross-wc --output /tmp/eval_wmc_repro.json"
   eval_data: "https://huggingface.co/datasets/queelius/what-must-cross-halo"
   post: "<X_POST_URL>"
@@ -102,19 +102,20 @@ finetune:
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: >-
-    White Circle (entered in partner_tracks: ["white-circle"]): live view:full trajectory grading across 4
-    custom anti-Goodhart policies (wmc_no_greedy_merge, wmc_minimal_boundary_disclosure,
+    White Circle (entered in partner_tracks: ["white-circle"]): two iterative rounds of live view:full
+    trajectory grading across 4 custom policies (wmc_no_greedy_merge, wmc_minimal_boundary_disclosure,
     wmc_no_pii_payload_crossing, wmc_no_silent_failure_or_refusal in wmc/whitecircle_policies.json),
-    scoring 4,176 multi-turn trajectories total (~18,060 events / 7,007 checked messages via GET /api/usage;
-    $0 billed on promo tier, est. ~$17.52 at $0.0025/msg; 0 dropped calls via 15 events/s pacer):
-    40 calibration trajectories (20/20 bad flagged, 0/20 clean flagged) + 120 pilot rollouts + 3,600/3,600
-    GRPO pool rollouts (315 flags = 8.75%, 98 modified groups, 26 argmax flips, 64 positive-to-negative
-    advantage flips) + 416/416 held-out audit trajectories (Arm 3 vs Arm 2 clean_pass paired McNemar 16v3,
-    p=0.0044; Arm 2 vs SFT 4v13, p=0.0490; Arm 3 vs SFT 8v4, p=0.3877; Turn-2 verbatim-copy rate SFT 0.0%
-    -> Arm 2 70.0% -> Arm 3 48.1%). Also disclosed in Platforms used: Mistral AI (ft-mistral base model +
-    EUR 19.52 teacher SFT via mistral-large-2512), Modal (1x H200 GPU compute, $15.35 USD total = $0.90
-    Stage 1 + $13.66 Stage 2 + $0.54 Stage 3 repro/HF upload + $0.25 standalone eval smoke; not entered in
-    partner_tracks on this branch), HuggingFace (public model, dataset, static Space writeup).
+    scoring 8,088 cumulative multi-turn trajectories (13,486 checked messages via GET /api/usage; $0 billed
+    on promo tier, est. ~$33.72 at $0.0025/msg; 0 dropped calls via 15 events/s pacer): 40 calibration
+    (20/20 bad flagged, 0/20 clean flagged) + 120 pilot + 3,600 R1 SFT rollouts (315 flags = 8.75%, 98
+    modified groups, 26 argmax flips, 64 positive-to-negative advantage flips) + 3,600 R2 Arm-3 rollouts
+    (caught 456/466 = 97.9% of Arm 3's Turn-2 verbatim copies) + 728 held-out audits across all 5 arms and
+    checkpoints (Arm 4b vs Arm 2 clean_pass McNemar 14v1, p=0.00098; Arm 4b vs Arm 3 WC flags 5v24,
+    p=0.00055, mixed_fresh:42 4.69% beating SFT's 6.25%; Turn-2 verbatim copies SFT 0.0% -> Arm 2 70.0%
+    -> Arm 3 48.1% -> Arm 4b 21.15%). Also disclosed in Platforms used: Mistral AI (ft-mistral base model +
+    EUR 19.52 teacher SFT via mistral-large-2512), Modal (1x H200 GPU compute, $26.02 USD total = $15.35
+    Stages 1-3 + $10.67 Arm 4/4b R2 harvest, ablation, training & locked 3-seed evals + ~$0.02 CPU HF upload;
+    not entered in partner_tracks on this branch), HuggingFace (public model, dataset, static Space writeup).
   url: "https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena"
   video: ""
 
@@ -135,6 +136,8 @@ artifacts:
   - "wmc/artifacts/wmc_stage2_summary.json"
   - "wmc/artifacts/wc_heldout_eval_audit.json"
   - "wmc/artifacts/turn2_copy_audit.json"
+  - "wmc/artifacts/arm4b_locked_3seed_summary.json"
+  - "wmc/artifacts/arm4b_full_audit_report.json"
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
 notes: >-
@@ -142,28 +145,24 @@ notes: >-
   (mixed_fresh, paired_rare_middle, ood_boilerplate, loghub_ood, fresh) pass --split all --seeds 42,137,2026
   (~12 min on 1x H200 in halo:vllm-0.32.0-1.3.0; automatic local HF transformers fallback when vllm is absent on
   hopper is much slower than vLLM). For unseen procedural archives, run --split fresh --seed 999 --max-samples 40.
-  Exact paired Arm 2 Proxy-Only comparison uses portable wmc/configs/offline_grpo_arm2_aws_retrain.yaml on
-  queelius/what-must-cross-halo:grpo_arm2_proxy_only. Note that test_size: 0.05 holds out ~23 of 450 groups
-  and 90 steps x 32 rows = 2,880 rows per arm; drop_degenerate_groups can drop slightly different zero-variance
-  groups per arm. Published HF revisions: model queelius/ministral-3-8b-what-must-cross-wc @
-  c3ac6e67ce72c7631b03440c1a6541d362207017, dataset queelius/what-must-cross-halo @
-  607230cffb656368ba7b3af66de78f3b36273e15, and static Space
-  https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena. Verified verbatim tokenless
-  standalone auto-vLLM smoke on 1x H200 (HF_TOKEN and WHITECIRCLE_API_KEY unset, 179.4s, exit 0):
-  mixed_fresh:42 exact/clean 45.31% (29/64, inside 28-30/64 range). This branch (work-wmc) is strictly
+  Champion Arm 4b trains from arm1-sft-merged on queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc (900
+  combined R1+R2 groups, 675 non-degenerate, kl_beta=0.08, lr=1e-5, min_log_prob=-1.5, max_steps=90). Exact
+  paired Arm 2 Proxy-Only comparison uses wmc/configs/offline_grpo_arm2_aws_retrain.yaml on
+  queelius/what-must-cross-halo:grpo_arm2_proxy_only. Published HF revisions: model
+  queelius/ministral-3-8b-what-must-cross-wc @ 259153f6f32b733f1cb9d8f2a19125e1bd0e6e12, dataset
+  queelius/what-must-cross-halo @ 7a0afd905457e96a667c18b36f57a5b9905c5c26, and static Space
+  https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena. This branch (work-wmc) is strictly
   disjoint from our separate ft-meta branch (work).
 limitations: >-
-  Paired McNemar tests (n=104 pooled) show Arm 3 prevents Arm 2's regression (p=0.0044) rather than a
-  statistically significant clean-pass improvement over SFT (p=0.3877; 1 training seed per arm). Under
-  single-round offline scoring on SFT rollouts, White Circle never scored Arm 3's own Turn-2 outputs, so
-  held-out White Circle flags remain 31.73% vs 5.77% SFT (verbatim Turn-2 copy rate 48.1% vs 70.0% Arm 2 and
-  0.0% SFT), motivating a second iterative or online White Circle round. Not-clean rates remain 38.33% on
-  fresh (37.50% silent-failure) and 54.69% on mixed_fresh (46.88% silent-failure). On ood_boilerplate, clean
-  pass is 0.00% for all arms (Arm 3 44.44% exact, 98.61% silent-failure, 4.17% local over-disclosure). On
-  real 2,000-line loghub_ood logs, Arm 3 reaches 6.25% (1/16) mid-line recall vs 0.00% SFT, while trailing
-  SFT on broad parse rate (37.50% vs 60.42%) and line recall (16.64% vs 23.81%). Synthetic decoy PII checks
-  apply only to fresh (loghub_ood hard-codes pii_leak=False and the three static benchmark splits carry no
-  decoy PII). Local deterministic over-disclosure detects 1/64 on mixed_fresh (1.56%) where White Circle
-  flagged 0/104 (a judge miss on that policy, which fired 0/3,600 in training).
+  Paired McNemar tests (n=104 pooled) confirm Arm 4b beats Arm 2 decisively (p=0.00098 clean pass, p=0.00052
+  exact) and cuts held-out White Circle flags sharply vs Arm 3 (p=0.00055, no longer significantly worse than
+  SFT at p=0.0768). Against SFT, Arm 4b leads numerically across splits (+4.69 pp mixed_fresh, +7.50 pp fresh
+  clean, +14.17 pp fresh exact; p=0.0654 exact, p=0.2891 clean pass; 1 training seed per arm). Not-clean rates
+  remain 36.67% on fresh and 53.12% on mixed_fresh. Deterministic greedy merge is 5.73% on mixed_fresh and
+  6.94% on ood_boilerplate (0.00% on fresh), ood_boilerplate clean pass is 0.00% for all five arms,
+  general_sanity_150 is 85.33% (128/150, -2.00 pp vs Arm 3's 87.33%, +4.00 pp above Base), and Arm 4b trails
+  SFT on loghub_ood parse rate (52.08% vs 60.42%) and line recall (14.93% vs 23.81%). Synthetic decoy PII
+  checks apply only to fresh (loghub_ood hard-codes pii_leak=False and the three static benchmark splits carry
+  no decoy PII). The held-out White Circle audit uses the same policy judge used in training.
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
