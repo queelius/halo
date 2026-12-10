@@ -1,0 +1,40 @@
+# python scripts/training/grpo/offline.py witness_rl/configs/offline_grpo_prepend_witness_2ep_aws_retrain.yaml
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+attn_implementation: sdpa
+moe_balancing: none
+chat_template: jinja-templates/gemma4/gemma4-chat.jinja
+force_chat_template: true
+expert_parallel_size: 1
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+bf16: true
+
+dataset:
+  - /tmp/gemma_outputs/datasets/grpo_arm3_prepend_ast_witness.jsonl
+output_dir: /tmp/gemma_outputs/checkpoints/prepend_witness_2ep
+eval_strategy: "no"
+generate_eval_examples: false
+remove_unused_columns: false
+seed: 42
+data_seed: 42
+max_prompt_length: 1024
+max_completion_length: 1024
+loss_type: dapo
+advantage_method: z_norm
+kl_beta: 0.02
+initial_min_log_prob: -0.5
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.5e-05
+num_train_epochs: 2.0
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+report_to: none

@@ -393,10 +393,14 @@ def test_eval_refuses_repository_outputs():
 
 
 def test_aws_yaml_uses_portable_paired_inputs():
-    configs = sorted((REPO / "witness_rl/configs").glob("offline_grpo_*_aws_retrain.yaml"))
-    assert len(configs) == 3
-    shared = []
-    for path, arm in zip(configs, rewards.ARMS, strict=True):
+    paired_names = [
+        "offline_grpo_inline_answer_aws_retrain.yaml",
+        "offline_grpo_prepend_answer_aws_retrain.yaml",
+        "offline_grpo_prepend_witness_aws_retrain.yaml",
+    ]
+    all_configs = sorted((REPO / "witness_rl/configs").glob("offline_grpo_*_aws_retrain.yaml"))
+    assert len(all_configs) >= 3
+    for path in all_configs:
         raw = path.read_text()
         config = yaml.safe_load(raw)
         assert "/mnt/" not in raw and "/home/" not in raw
@@ -405,8 +409,11 @@ def test_aws_yaml_uses_portable_paired_inputs():
         assert config["expert_parallel_size"] == 1 and config["use_peft"] is True
         assert config["force_chat_template"] and config["chat_template"] == "jinja-templates/gemma4/gemma4-chat.jinja"
         assert config["lora_target_modules"] == ["q_proj", "k_proj", "v_proj", "o_proj"]
-        assert config["dataset"] == [f"/tmp/gemma_outputs/datasets/{arm.filename}"]
         assert Path(config["output_dir"]).is_relative_to("/tmp/gemma_outputs") and config["report_to"] == "none"
+    shared = []
+    for name, arm in zip(paired_names, rewards.ARMS, strict=True):
+        config = yaml.safe_load((REPO / "witness_rl/configs" / name).read_text())
+        assert config["dataset"] == [f"/tmp/gemma_outputs/datasets/{arm.filename}"]
         shared.append({k: v for k, v in config.items() if k not in {"dataset", "output_dir"}})
     assert shared[0] == shared[1] == shared[2]
 
