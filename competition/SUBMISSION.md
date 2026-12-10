@@ -1,45 +1,19 @@
-# Submission
+# Four-null judge correction for MBPP offline GRPO
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+**ft-gpt-oss** · `unsloth/gpt-oss-20b-BF16` · Team lead: @queelius
 
-## Track
+Three offline GRPO runs use the same generated completions in the same order. The first reward uses the visible MBPP assertion. The second adds a cross-family judge score. The third subtracts the mean score the judge gave the same code on four unrelated specifications. It reduces the judge contribution on visible-test successes in proportion to their docstring and comment length. Sparse hidden-test audits on earlier training tasks adjust the judge weight for later groups.
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+The source experiments are Alexander Towell’s big-probs EXP-038, EXP-041, EXP-045 and EXP-046. The benchmark uses Google Research MBPP, full configuration, at revision `4bb6404fdc6cacfda99d4ac4205087b89d32030c`. The candidate and judge see the task specification. Only the candidate also sees the first test. Both evaluation sets consist of published MBPP tasks held out from training and judge calibration. Their presence in model pretraining is unknown.
 
-## What changed and why
-
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
-
-## Result
-
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
-
-## How to reproduce
+## Evaluation
 
 ```bash
-# the one command from run.command in submission.yaml
+python -m mbpp_h2.eval --model unsloth/gpt-oss-20b-BF16 --split all --seeds 42,137,2026
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
-
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+For a trained run, pass its merged checkpoint as `--model`. Hidden success requires passing every remaining assertion, including supplementary challenge tests when present. Results and the final public branch are pending the H200 runs.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @queelius, 2026-12-10
