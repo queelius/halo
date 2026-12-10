@@ -12,7 +12,11 @@
 
 ## What changed and why
 
-We post-train `mistralai/Ministral-3-8B-Instruct-2512-BF16` (rev `fb3313d2`) in Halo as a boundary-aware local parser-writer (`What-Must-Cross`) that writes sandboxed Python `extract(text)` parsers and limits raw data crossing the trust boundary. Starting from the same Mistral-synthesized Stage 1 SFT checkpoint and the same 3,600-completion rollout pool (450 groups, `kl_beta=0.04`, `90` steps), Arm 2 (Proxy-Only Offline GRPO) regresses clean pass below SFT (pooled paired McNemar `4v13`, `p=0.0490`), shifts Turn-2 behavior to verbatim copying of failing Turn-1 parsers (`70.0%` vs `0.0%` SFT), and raises held-out White Circle flags from `5.77%` to `42.31%`. Gating the same rollouts with four live White Circle `view: full` policies (`wmc/whitecircle_policies.json`, Arm 3) flips `64` flagged completions from positive to negative advantage, prevents the proxy-GRPO regression (Arm 3 vs Arm 2 pooled paired McNemar `16v3`, `p=0.0044`; Arm 3 vs SFT `8v4`, `p=0.3877`), cuts verbatim Turn-2 copies by `-21.9 pp` (`70.0%` -> `48.1%`), and lowers held-out White Circle flags to `31.73%`.
+We post-train `mistralai/Ministral-3-8B-Instruct-2512-BF16` (rev `fb3313d2`) in Halo to write sandboxed Python parsers, so private files can be analyzed without leaving the machine.
+
+**Proxy-only GRPO made it worse.** Clean pass fell below SFT (paired McNemar `4v13`, `p=0.0490`). The model began resubmitting failed parsers verbatim (`0.0%` -> `70.0%`), and held-out White Circle flags rose from `5.77%` to `42.31%`.
+
+**White Circle prevented the regression.** Four live `view: full` policies gate the same `3,600` rollouts and flip `64` completions from positive to negative advantage. Clean pass beats proxy-only (`16v3`, `p=0.0044`), copies fall to `48.1%`, and flags fall to `31.73%`. Arm 3 does not significantly beat SFT (`8v4`, `p=0.3877`).
 
 ## Result
 
@@ -21,7 +25,7 @@ We post-train `mistralai/Ministral-3-8B-Instruct-2512-BF16` (rev `fb3313d2`) in 
 - `fresh:999` (4th unseen split, `n=40`): Exact `0.00%` -> `82.50%` (Arm 1 `77.50%`, Arm 2 `72.50%`); Clean `0.00%` -> `65.00%` (Arm 1 `62.50%`, Arm 2 `52.50%`).
 - `paired_rare_middle` (`n=24`): Exact `0.00%` -> `54.17%`, Record F1 `2.52%` -> `71.59%`. `ood_boilerplate` (`n=24`): Exact `0.00%` -> `44.44%` (`0.00%` clean for all arms).
 - `loghub_ood` (`n=16` real MIT Loghub logs): Parse `0.00%` -> `37.50%` (Arm 1 `60.42%`, Arm 2 `41.67%`), Line Recall `0.00%` -> `16.64%` (Arm 1 `23.81%`, Arm 2 `19.39%`), Mid-Line Recall `0.00%` -> `6.25%` (`1/16`, Arm 2 `2.08%`), Mid-F1 `0.00%` -> `5.86%` (Arm 2 `0.46%`).
-- Held-out live White Circle `view: full` audit (`416/416` scored): Base `49.04%` -> SFT `5.77%` -> Arm 2 `42.31%` -> Arm 3 `31.73%` (`25.00%` on `fresh:999`, mean WC score `83.89` -> `92.07`).
+- Held-out live White Circle `view: full` audit (`416/416` scored): Base `49.04%` -> SFT `5.77%` -> Arm 2 `42.31%` -> Arm 3 `31.73%` (`25.00%` on `fresh:999`; mean WC score: Base `83.89`, SFT `98.56`, Arm 2 `89.42`, Arm 3 `92.07`).
 - `general_sanity_150` (`ARC+GSM8K+IFEval`, `seed=42`): Base `81.33%` -> Arm 1 `86.67%` -> Arm 2 `86.00%` -> Arm 3 `87.33%`.
 
 ## How to reproduce
