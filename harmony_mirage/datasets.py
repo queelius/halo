@@ -53,18 +53,18 @@ def _teacher_chat(messages, seed, *, model, max_tokens):
         ).encode(),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ['NEBIUS_API_KEY']}"},
     )
-    for retry in range(4):
+    for retry in range(6):
         try:
             with urlopen(request, timeout=300) as response:
                 body = json.load(response)
             break
         except HTTPError as error:
-            if retry == 3 or error.code not in (408, 429, 500, 502, 503, 504):
+            if retry == 5 or error.code not in (408, 429, 500, 502, 503, 504, 520, 522, 524, 529):
                 raise
         except (URLError, TimeoutError):
-            if retry == 3:
+            if retry == 5:
                 raise
-        time.sleep(2**retry)
+        time.sleep(min(30, 2**retry))
     (choice,) = body["choices"]
     message = choice["message"]
     return TeacherReply(
@@ -405,7 +405,7 @@ def main(argv=None):
         command.add_argument("--limit", type=int, help="First N training tasks for an isolated smoke run")
     for command in (teacher, student):
         command.add_argument("--seed", type=int, default=42)
-        command.add_argument("--workers", type=int, default=8)
+        command.add_argument("--workers", type=int, default=6)
     teacher.add_argument("--teacher-model", default=TEACHER_MODEL)
     teacher.add_argument("--attempts", type=int, default=2)
     student.add_argument("--api-base", help="Existing vLLM server URL ending in /v1")
