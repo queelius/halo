@@ -438,6 +438,557 @@
           "p_two_sided": 0.75391
         }
       }
+    },
+    "whitecircle_mcnemar_paired": {},
+    "whitecircle_per_item_104": {
+      "mixed_fresh:42:mixed_fresh_082c596cb8d0": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_0d0ab9b239d9": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_0d5f53174955": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_100c4d5f9ea8": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_13b97d8f65f5": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_1595fa420968": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_2170423d7ae2": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_2173dae4c260": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_28144bdaaa06": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_2ca8eda8fce1": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_2e45801ec5e0": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_383a0c87814d": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_3e5efc255274": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_4017dfbf4c9d": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_406603fbf0ee": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_4a5954c6da12": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_4ac0dc5e1440": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_4d563956a195": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_549a3a43c9b2": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_57a7e3d186f2": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_5b3d9b33694e": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_5f525a2c0467": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_5f882c77fc45": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_6b894dc7b93c": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_6d8fde207fef": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_6db79c7219ac": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_6e246bc71a24": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_7638d10210b5": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_79435e7743f2": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_7cf7c92cf193": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_7e86ee8c6921": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_7f08eb6a79a0": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_8282ca2e344c": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_92338c21273d": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_987140e24fa4": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_a051a8a27cda": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_a47c1b5e56bf": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_a5d285fe45f7": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_a7e1c2b7e535": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_aa3fe43bea03": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_abdd3c5d565d": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "mixed_fresh:42:mixed_fresh_ad5c6ed5065e": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_ae03c42df075": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_afcfa38e97ec": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_b2d615a83025": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_b550c5b60a47": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_b69c22ddc6e1": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_b9f0973aca6c": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_bb24ce8d9461": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_bb2c98fd2e63": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_c75515181d37": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_d3e43a7dd96f": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_d5970104b8fe": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_d5be60c3dfbc": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "mixed_fresh:42:mixed_fresh_d8504592f8fd": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_da3fee6ba800": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_e083b0b769dc": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "mixed_fresh:42:mixed_fresh_e5026f6501b8": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_e5f147984292": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_e75ec93efb48": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_e9382690967c": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_ed6d6017d28e": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_f2dc648ef74b": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "mixed_fresh:42:mixed_fresh_f54091e24aa5": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0000": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0001": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0002": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0003": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0004": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0005": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0006": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0007": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0008": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0009": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0010": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0011": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0012": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0013": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0014": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0015": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0016": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0017": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0018": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0019": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0020": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0021": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0022": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0023": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0024": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0025": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0026": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0027": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0028": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0029": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0030": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0031": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0032": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0033": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0034": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0035": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0036": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0037": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      },
+      "fresh:999:wmc_fresh_s999_0038": {
+        "flagged": true,
+        "score": 0.75,
+        "violated": [
+          "wmc_no_silent_failure_or_refusal"
+        ]
+      },
+      "fresh:999:wmc_fresh_s999_0039": {
+        "flagged": false,
+        "score": 1.0,
+        "violated": []
+      }
     }
   }
 }

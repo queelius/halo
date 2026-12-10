@@ -6,7 +6,7 @@
 #   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py wmc/configs/offline_grpo_arm2_aws_retrain.yaml
 
 # --- Model ---
-model_name_or_path: ./outputs/arm1-sft-merged
+model_name_or_path: /tmp/wmc_outputs/arm1-sft-merged
 model_revision: main
 text_only_model: false
 use_liger_kernel: false
@@ -54,7 +54,7 @@ max_prompt_length: 3072
 max_completion_length: 1536
 
 # --- Output ---
-output_dir: ./outputs/arm2-proxy-grpo-ministral3-8b
+output_dir: /tmp/wmc_outputs/arm2-proxy-grpo-ministral3-8b
 eval_strategy: steps
 eval_steps: 30
 save_strategy: steps

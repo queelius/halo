@@ -1,6 +1,6 @@
 # What-Must-Cross Stage 1 SFT (Arm 1) — AWS Top-5 Scratch-Retrain Config (Token-Free).
 # Loads directly from public Hugging Face dataset queelius/what-must-cross-halo (config: sft_arm1)
-# and writes to portable local outputs (./outputs/arm1-sft-ministral3-8b) with zero auth required.
+# and writes to portable local outputs (/tmp/wmc_outputs/arm1-sft-ministral3-8b) with zero auth required.
 # Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml
 
 # --- Model ---
@@ -43,7 +43,7 @@ max_length: 4096
 packing: false
 
 # --- Output ---
-output_dir: ./outputs/arm1-sft-ministral3-8b
+output_dir: /tmp/wmc_outputs/arm1-sft-ministral3-8b
 eval_strategy: steps
 eval_steps: 25
 save_strategy: epoch
