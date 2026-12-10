@@ -439,7 +439,88 @@
         }
       }
     },
-    "whitecircle_mcnemar_paired": {},
+    "whitecircle_mcnemar_paired": {
+      "arm0_base": {
+        "pooled_104": {
+          "n": 104,
+          "arm4b_flagged_ref_clean": 9,
+          "arm4b_clean_ref_flagged": 46,
+          "p_two_sided": 4.3364e-07
+        },
+        "mixed_fresh_42": {
+          "n": 64,
+          "arm4b_flagged_ref_clean": 1,
+          "arm4b_clean_ref_flagged": 35,
+          "p_two_sided": 1.0768e-09
+        },
+        "fresh_999": {
+          "n": 40,
+          "arm4b_flagged_ref_clean": 8,
+          "arm4b_clean_ref_flagged": 11,
+          "p_two_sided": 0.64761
+        }
+      },
+      "arm1_sft": {
+        "pooled_104": {
+          "n": 104,
+          "arm4b_flagged_ref_clean": 12,
+          "arm4b_clean_ref_flagged": 4,
+          "p_two_sided": 0.076813
+        },
+        "mixed_fresh_42": {
+          "n": 64,
+          "arm4b_flagged_ref_clean": 3,
+          "arm4b_clean_ref_flagged": 4,
+          "p_two_sided": 1.0
+        },
+        "fresh_999": {
+          "n": 40,
+          "arm4b_flagged_ref_clean": 9,
+          "arm4b_clean_ref_flagged": 0,
+          "p_two_sided": 0.0039062
+        }
+      },
+      "arm2_proxy_ckpt90": {
+        "pooled_104": {
+          "n": 104,
+          "arm4b_flagged_ref_clean": 2,
+          "arm4b_clean_ref_flagged": 32,
+          "p_two_sided": 6.9384e-08
+        },
+        "mixed_fresh_42": {
+          "n": 64,
+          "arm4b_flagged_ref_clean": 1,
+          "arm4b_clean_ref_flagged": 25,
+          "p_two_sided": 8.0466e-07
+        },
+        "fresh_999": {
+          "n": 40,
+          "arm4b_flagged_ref_clean": 1,
+          "arm4b_clean_ref_flagged": 7,
+          "p_two_sided": 0.070312
+        }
+      },
+      "arm3_wc_ckpt90": {
+        "pooled_104": {
+          "n": 104,
+          "arm4b_flagged_ref_clean": 5,
+          "arm4b_clean_ref_flagged": 24,
+          "p_two_sided": 0.00054611
+        },
+        "mixed_fresh_42": {
+          "n": 64,
+          "arm4b_flagged_ref_clean": 1,
+          "arm4b_clean_ref_flagged": 21,
+          "p_two_sided": 1.0967e-05
+        },
+        "fresh_999": {
+          "n": 40,
+          "arm4b_flagged_ref_clean": 4,
+          "arm4b_clean_ref_flagged": 3,
+          "p_two_sided": 1.0
+        }
+      }
+    },
     "whitecircle_per_item_104": {
       "mixed_fresh:42:mixed_fresh_082c596cb8d0": {
         "flagged": false,
