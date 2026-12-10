@@ -121,18 +121,17 @@ builds_on:
   - "https://huggingface.co/datasets/ChilleD/SVAMP/tree/5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef"
 writeup: "https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena"
 artifacts:
-  - "scratch/gemma_stage3_submission/verified_metrics.json"
-  - "scratch/evals/evals"
+  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/verified_metrics.json"
+  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/trajectories.tar.gz"
 agents:
-  - {name: "Codex", model: "GPT-6"}
-  - {name: "Claude", model: "unrecorded"}
-  - {name: "Antigravity", model: "unrecorded"}
+  - {name: "Codex", model: "gpt-6.2-astra"}
+  - {name: "Antigravity", model: "gemini-4-neon-high"}
 notes: >-
   Team lead @queelius, Alexander Richard Towell, Southern Illinois University Edwardsville (SIUE).
   Acknowledged 2026-12-10. Public fork branch work-gemma. Substantial AI assistance from Claude, Codex and Antigravity.
   This work builds on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055.
   Operator-reported cost was about $9.0 on Modal, one H200, and $0 in external API fees. Hugging Face hosts
-  the model and is the destination for the dataset and static writeup. No teacher generations.
+  the merged model, dataset and static writeup. No teacher generations.
   The AST audit took 0.053 ms per completion at the median on a local CPU, timed on all 4,800 rollouts after warmup.
   The evaluator uses the bundled data and seeded two-stage generator. On a clean base checkout, run.command
   reads the pinned evaluator from the participant’s Git history or public fork. Recreating the training pool
