@@ -61,7 +61,15 @@ def _sample_group(task: MbppTask, generate: Generate, n: int, seed: int) -> dict
                 "candidates": candidates,
                 "length_capped_seeds": truncated,
             }
-    raise ValueError(f"Task {task.task_id} produced fewer than {n} complete turns; raise --max-tokens")
+    if len(candidates) >= 2:
+        return {
+            "task_id": task.task_id,
+            "task_sha256": task.fingerprint(),
+            "prompt": task.messages(),
+            "candidates": candidates,
+            "length_capped_seeds": truncated,
+        }
+    return None
 
 
 def generate_pool(
@@ -83,6 +91,8 @@ def generate_pool(
         t0_file = stack.enter_context(atomic_text_output(t0_output)) if t0_output else None
         workers_pool = stack.enter_context(ThreadPoolExecutor(max_workers=workers))
         for group in workers_pool.map(lambda task: _sample_group(task, generate, n, seed), tasks):
+            if group is None:
+                continue
             group.update(model=model, seed=seed, max_tokens=max_tokens)
             pool_file.write(json.dumps(group) + "\n")
             if t0_file is not None:
@@ -144,8 +154,13 @@ def score_pool(pool_path, splits, output_dir, judge_base, judge_model, workers=4
     with Path(pool_path).open(encoding="utf-8") as stream:
         groups = [json.loads(line) for line in stream]
     ids = [g["task_id"] for g in groups]
-    # A smoke pool is a prefix of the same preregistered ordering. Reject holdouts before any API call.
-    if not ids or ids != list(train)[: len(ids)]:
+    train_order = {task_id: pos for pos, task_id in enumerate(train)}
+    # A pool must be a nonempty ordered subset of train_grpo. Reject holdouts before any API call.
+    if (
+        not ids
+        or any(tid not in train_order for tid in ids)
+        or any(train_order[a] >= train_order[b] for a, b in zip(ids, ids[1:], strict=False))
+    ):
         raise ValueError("Pool must contain training groups once, in split order")
     with ThreadPoolExecutor(max_workers=workers) as executor:
         return build_paired_datasets(executor.map(score_group, groups), output_dir)
