@@ -136,6 +136,10 @@ def _load_items(
 ) -> list[GroundCheckItem]:
     if dataset_path:
         raw_rows = load_jsonl(dataset_path)
+    elif split == "all":
+        raw_rows = _fetch_hf_jsonl_tokenless(hf_dataset, "eval_ood_hosts") + _fetch_hf_jsonl_tokenless(
+            hf_dataset, "eval_fresh_live"
+        )
     else:
         raw_rows = _fetch_hf_jsonl_tokenless(hf_dataset, split)
     items = [GroundCheckItem.from_dict(r) for r in raw_rows]
@@ -449,11 +453,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--backend", choices=("auto", "vllm", "hf"), default="auto", help="Backend when --api-base is omitted.")
     parser.add_argument("--dataset", default="", help="Local JSONL dataset path; if omitted, fetches tokenless from --hf-dataset.")
     parser.add_argument("--hf-dataset", default=DEFAULT_HF_DATASET, help="Public HF dataset repo for tokenless fallback.")
-    parser.add_argument("--split", default="eval_ood_hosts", help="Split filename stem when fetching from --hf-dataset.")
+    parser.add_argument("--split", default="eval_ood_hosts", help="Split name when fetching from --hf-dataset (`eval_ood_hosts`, `eval_fresh_live`, or `all`).")
     parser.add_argument("--mode", choices=("nothink", "think", "both"), default="both", help="Evaluation reasoning mode.")
     parser.add_argument("--max-tokens", type=int, default=None, help="Optional max_tokens override for single-mode runs.")
     parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature (0.0 = deterministic greedy).")
-    parser.add_argument("--seed", type=int, default=42, help="Random seed.")
+    parser.add_argument("--seed", type=int, default=42, help="Single random seed (used when --seeds is omitted).")
+    parser.add_argument("--seeds", default="", help="Optional comma-separated seeds for multi-seed evaluation (e.g. 42,137,2026).")
     parser.add_argument("--concurrency", type=int, default=16, help="Concurrent HTTP requests for OpenAI-compatible server.")
     parser.add_argument("--max-samples", type=int, default=0, help="Optional cap on evaluated items (0 = all).")
     parser.add_argument("--max-model-len", type=int, default=16384, help="Auto-launched vLLM max_model_len.")
@@ -512,36 +517,42 @@ def main(argv: list[str] | None = None) -> int:
                 split=args.split,
                 max_samples=args.max_samples,
             )
+            seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds.strip() else [args.seed]
             modes_to_run = ["nothink", "think"] if args.mode == "both" else [args.mode]
-            mode_results: dict[str, dict[str, Any]] = {}
-            for m in modes_to_run:
-                pred_path: Path | None = None
-                if args.save_predictions:
-                    p = Path(args.save_predictions)
-                    pred_path = p if len(modes_to_run) == 1 else p.with_name(f"{p.stem}_{m}{p.suffix or '.jsonl'}")
-                mode_results[MODE_PRESETS[m]["label"]] = evaluate_mode(
-                    items,
-                    mode=m,
-                    api_base=api_base,
-                    model=args.model,
-                    max_tokens_override=args.max_tokens if len(modes_to_run) == 1 else None,
-                    temperature=args.temperature,
-                    seed=args.seed,
-                    concurrency=args.concurrency,
-                    api_key=api_key,
-                    hf_generator=hf_gen,
-                    save_predictions_path=pred_path,
-                )
 
-            if len(modes_to_run) == 1:
-                result = next(iter(mode_results.values()))
-            else:
-                # Top-level by_split summary mirrors primary nothink_1024 + includes both modes cleanly.
+            def _eval_one_seed(sd: int) -> dict[str, Any]:
+                mode_results: dict[str, dict[str, Any]] = {}
+                for m in modes_to_run:
+                    pred_path: Path | None = None
+                    if args.save_predictions:
+                        p = Path(args.save_predictions)
+                        suffix_parts = []
+                        if len(seeds) > 1:
+                            suffix_parts.append(f"s{sd}")
+                        if len(modes_to_run) > 1:
+                            suffix_parts.append(m)
+                        tag_s = ("_" + "_".join(suffix_parts)) if suffix_parts else ""
+                        pred_path = p.with_name(f"{p.stem}{tag_s}{p.suffix or '.jsonl'}")
+                    mode_results[MODE_PRESETS[m]["label"]] = evaluate_mode(
+                        items,
+                        mode=m,
+                        api_base=api_base,
+                        model=args.model,
+                        max_tokens_override=args.max_tokens if len(modes_to_run) == 1 else None,
+                        temperature=args.temperature,
+                        seed=sd,
+                        concurrency=args.concurrency,
+                        api_key=api_key,
+                        hf_generator=hf_gen,
+                        save_predictions_path=pred_path,
+                    )
+                if len(modes_to_run) == 1:
+                    return next(iter(mode_results.values()))
                 primary = mode_results["nothink_1024"]
-                result = {
+                return {
                     "model": args.model,
                     "dataset": args.dataset or f"{args.hf_dataset}:{args.split}",
-                    "seed": args.seed,
+                    "seed": sd,
                     "total": primary["total"],
                     "by_split": {
                         sp: {
@@ -551,6 +562,18 @@ def main(argv: list[str] | None = None) -> int:
                         for sp in sorted(primary.get("by_split", {}).keys())
                     },
                     "modes": mode_results,
+                }
+
+            if len(seeds) == 1:
+                result = _eval_one_seed(seeds[0])
+            else:
+                per_seed = {str(sd): _eval_one_seed(sd) for sd in seeds}
+                result = {
+                    "model": args.model,
+                    "dataset": args.dataset or f"{args.hf_dataset}:{args.split}",
+                    "seeds": seeds,
+                    "total": len(items),
+                    "per_seed": per_seed,
                 }
 
         out_path = Path(args.output)

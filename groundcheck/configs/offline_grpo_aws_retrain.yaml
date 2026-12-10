@@ -1,10 +1,10 @@
 # GroundCheck Stage 2 Deterministic Offline GRPO on 1x H200 — AWS Top-5 Scratch-Retrain Config.
-# Starts from the Stage 1 auto-folded BF16 SFT checkpoint (./outputs/nemotron-groundcheck-sft/checkpoint-75)
+# Starts from the Stage 1 auto-folded BF16 SFT checkpoint (/tmp/groundcheck_outputs/nemotron-groundcheck-sft/checkpoint-75)
 # so Halo's adapters-off live KL reference (kl_beta: 0.04) anchors cleanly to the SFT policy with zero extra
 # model copy, and `merge_expert_lora_on_save: true` writes a standalone vLLM-ready BF16 checkpoint on save.
 
 # --- Model (folded Stage 1 SFT checkpoint) ---
-model_name_or_path: ./outputs/nemotron-groundcheck-sft/checkpoint-75
+model_name_or_path: /tmp/groundcheck_outputs/nemotron-groundcheck-sft/checkpoint-75
 moe_balancing: none
 use_grouped_gemm: true
 
@@ -60,7 +60,7 @@ max_prompt_length: 3072
 max_completion_length: 1024
 
 # --- Output ---
-output_dir: ./outputs/nemotron-groundcheck-grpo
+output_dir: /tmp/groundcheck_outputs/nemotron-groundcheck-grpo
 eval_strategy: steps
 eval_steps: 30
 save_strategy: steps

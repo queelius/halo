@@ -400,7 +400,7 @@ def test_portable_aws_configs() -> None:
         assert cfg["merge_expert_lora_on_save"] is True
         assert cfg["use_peft"] is True
         assert cfg["lora_r"] == 32
-        assert cfg["output_dir"].startswith("./outputs/")
+        assert cfg["output_dir"].startswith("/tmp/groundcheck_outputs/")
 
     sft_cfg = yaml.safe_load(sft_path.read_text(encoding="utf-8"))
     assert sft_cfg["model_name_or_path"] == "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
@@ -408,6 +408,25 @@ def test_portable_aws_configs() -> None:
     assert sft_cfg["moe_balancing"] == "bias_update"
 
     grpo_cfg = yaml.safe_load(grpo_path.read_text(encoding="utf-8"))
+    assert grpo_cfg["model_name_or_path"] == "/tmp/groundcheck_outputs/nemotron-groundcheck-sft/checkpoint-75"
     assert grpo_cfg["use_chunked_grpo_logprobs"] is True
     assert grpo_cfg["kl_beta"] == 0.04
     assert grpo_cfg["loss_type"] == "dapo"
+
+
+def test_load_items_split_all(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+
+    def _fake_fetch(hf_dataset: str, split: str) -> list[dict[str, Any]]:
+        calls.append(split)
+        if split == "eval_ood_hosts":
+            return [_sample_single_doc_contradicted().to_dict()]
+        if split == "eval_fresh_live":
+            return [_sample_unverifiable().to_dict()]
+        raise AssertionError(f"Unexpected split: {split}")
+
+    monkeypatch.setattr(gc_eval, "_fetch_hf_jsonl_tokenless", _fake_fetch)
+    items = gc_eval._load_items(dataset_path=None, hf_dataset="queelius/groundcheck-firecrawl-2026", split="all")
+    assert calls == ["eval_ood_hosts", "eval_fresh_live"]
+    assert len(items) == 2
+    assert {it.split for it in items} == {"eval_ood", "eval_fresh"}
