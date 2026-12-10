@@ -1,7 +1,7 @@
 {# Copyright 2025-present Unsloth. Apache 2.0 License. Unsloth chat template fixes. Edited from ggml-org & OpenAI #}
 {#-
-  Full OpenAI-harmony chat template for gpt-oss — verbatim from the upstream
-  `unsloth/gpt-oss-20b-BF16` checkpoint, kept identical so that the *training*
+  Full OpenAI-harmony chat template for gpt-oss, based on the upstream
+  `unsloth/gpt-oss-20b-BF16` checkpoint so that the *training*
   render matches the gpt-oss render vLLM applies server-side. Use this whenever
   the data carries a reasoning channel or uses tools, and ALWAYS for gpt-oss RL
   where the training template must match the serving template (see
@@ -16,7 +16,8 @@
   - "model_identity": A string that optionally describes the model identity.
   - "reasoning_effort": A string that describes the reasoning effort, defaults to "medium".
 
-  Two deviations from upstream. Tool/parameter `description` rendering is guarded
+  An empty training thinking field emits only the final channel. Offline rollouts with
+  raw_completion replay the sampled suffix, including unfinished turns. Tool/parameter `description` rendering is guarded
   with `is defined` so a tool whose params omit a description does not raise
   `'dict object' has no attribute 'description'` (the upstream template renders it
   unconditionally). A tool call's string `arguments` render verbatim, where upstream's
@@ -281,7 +282,9 @@
 {%- for message in loop_messages -%}
     {#- At this point only assistant/user/tool messages should remain #}
     {%- if message.role == 'assistant' -%}
-        {%- if "tool_calls" in message %}
+        {%- if loop.last and not add_generation_prompt and message.raw_completion is defined and message.raw_completion is string %}
+            {{- "<|start|>assistant" + message.raw_completion }}
+        {%- elif "tool_calls" in message %}
             {#- We assume max 1 tool call per message, and so we infer the tool call name #}
             {#- in "tool" messages from the most recent assistant tool call name #}
             {%- set tool_call = message.tool_calls[0] %}
@@ -307,7 +310,9 @@
         {%- elif "thinking" in message and loop.last and not add_generation_prompt %}
             {#- Only render the CoT if the final turn is an assistant turn and add_generation_prompt is false #}
             {#- This is a situation that should only occur in training, never in inference. #}
-            {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.thinking + "<|end|>" }}
+            {%- if message.thinking %}
+                {{- "<|start|>assistant<|channel|>analysis<|message|>" + message.thinking + "<|end|>" }}
+            {%- endif %}
             {#- <|return|> indicates the end of generation, but <|end|> does not #}
             {#- <|return|> should never be an input to the model, but we include it as the final token #}
             {#- when training, so the model learns to emit it. #}

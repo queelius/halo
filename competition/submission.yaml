@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Four-null judge correction for MBPP offline GRPO"
+title: "Harmony reasoning and code distillation on generated integer problems"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Compare three reward rules on the same GPT-OSS completions and measure success on hidden Python assertions."
+description: "Compare verified frontier and student solutions with and without the Harmony analysis channel, and train an offline GRPO arm on four binary-scored student draws per task."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -107,9 +107,9 @@ finetune:
   recipe: ""            # path of the Halo config you trained with
   command: ""           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "mbpp_h2/rollout.py"
+  dataset_code: "harmony_mirage/datasets.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python -m mbpp_h2.eval --model unsloth/gpt-oss-20b-BF16 --split all --seeds 42,137,2026"
+  eval_command: "python -m harmony_mirage.eval --model unsloth/gpt-oss-20b-BF16 --split all --seeds 42,137,2026"
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup

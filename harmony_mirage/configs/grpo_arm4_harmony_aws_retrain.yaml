@@ -18,17 +18,18 @@ lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_p
 merge_expert_lora_on_save: true
 
 dataset:
-  - /tmp/gptoss_outputs/datasets/grpo_arm1_t0_only.jsonl
+  - /tmp/gptoss_mirage/datasets/grpo_arm4_self_verified.jsonl
 test_size: null
-# Keep tied T0 groups, so all three policies see the same completion groups.
+# Keep every four-sample group. A tied group has zero advantage.
 drop_degenerate_groups: false
 advantage_method: z_norm
 loss_type: dapo
 kl_beta: 0.0
 initial_min_log_prob: -0.5
 use_chunked_grpo_logprobs: true
-max_prompt_length: 2048
-max_completion_length: 2048
+max_prompt_length: 3070
+# Halo renders the two-token assistant prefix before the 3072 sampled tokens.
+max_completion_length: 3074
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 gradient_accumulation_steps: 8
@@ -42,7 +43,7 @@ warmup_steps: 5
 weight_decay: 0.01
 seed: 42
 data_seed: 42
-output_dir: /tmp/gptoss_outputs/t0_only
+output_dir: /tmp/gptoss_mirage/arm4_harmony
 save_strategy: epoch
 save_total_limit: 1
 save_only_model: true

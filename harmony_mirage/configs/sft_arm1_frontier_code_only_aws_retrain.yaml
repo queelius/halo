@@ -1,0 +1,50 @@
+# One H200. Eager carries GPT-OSS's frozen pretrained sinks on the stock Hopper image.
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e
+attn_implementation: eager
+reset_sinks: false
+train_sinks: false
+bf16: true
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+moe_balancing: none
+expert_parallel_size: 1
+use_grouped_gemm: true
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+merge_expert_lora_on_save: true
+
+dataset: [/tmp/gptoss_mirage/datasets/sft_arm1_frontier_code_only.jsonl]
+conversation_field: messages
+test_size: null
+max_length: 6144
+packing: false
+padding_free: false
+train_on_completions_only: true
+assistant_message_template: <|start|>assistant
+dataset_num_proc: 1
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+num_train_epochs: 1
+learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 5
+weight_decay: 0.01
+seed: 42
+data_seed: 42
+output_dir: /tmp/gptoss_mirage/arm1_frontier_code_only
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+generate_eval_examples: false
+logging_steps: 1
+report_to: none
+remove_unused_columns: false
