@@ -1,165 +1,151 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
+# Halo Competition submission: competition/submission.yaml (Submission #3 — branch `work-nemotron`).
+# Strictly disjoint tracks vs Submission #1 (`ft-meta`: modal/openrouter/lovable) and Submission #2 (`ft-mistral`: white-circle):
+#   track: ft-nemotron | partner_tracks: ["firecrawl", "nebius"]
+# ONLY remaining placeholder: <X_POST_URL> (replace after posting Tweet 1 from x_thread.md).
 
 schema: 1
 
 # ------------------------------------------------------------------------------------------------------------
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
-
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
-
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
-partner_tracks: []
-
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
-
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
-
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
-base_commit: ""
+track: "ft-nemotron"
+partner_tracks:
+  - "firecrawl"
+  - "nebius"
+title: "GroundCheck: Zero-Fabrication Live-Web Evidence Verification on Nemotron-3.5-Lightning with Firecrawl and Nebius"
+description: >-
+  Post-training nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (rev a9904d24) in Halo on post-cutoff
+  Nov-Dec 2026 technical documentation scraped live via Firecrawl v2 (140 pages across 50 strictly disjoint
+  hosts: 29 train, 13 OOD eval, 8 fresh eval; 0 host overlap) and synthesized with Nebius Token Factory
+  (nvidia/Nemotron-3-Ultra-550b-a55b nothink, 100% deterministic substring verification). Two-stage 1x H200
+  post-training (attention + Mamba + grouped expert-LoRA SFT with merge_expert_lora_on_save followed by
+  deterministic Offline GRPO with a -0.25 fabricated-quote penalty) lifts 3-seed strict grounded accuracy on
+  360 strictly unseen Nov-Dec 2026 host items from 46.11% to 71.48% (+/-0.32%, +25.37 pp vs Base nothink,
+  McNemar p=4.4e-20) and beats uncapped Base think 4096 (58.05% at 2,599 tok) by +13.43 pp at 21x fewer
+  tokens (124 tok). Quote fabrication falls from 41.11% (Base) and 15.00% (SFT) to 12.50% seed-42 (McNemar
+  p=0.0129 vs SFT, p=1.2e-24 vs Base), reaching 97.10% strict with 0.00% fabrication (0/69) on adversarial
+  unverifiable claims.
+base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split eval_fresh_live --mode nothink --seed 42 --output /tmp/groundcheck_repro.json"
+  config: ""
+  gpus: 1
+  hardware: "H200"
+  minutes: 7
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: "Pooled 360-Item Unseen Nov-Dec 2026 Host Strict Grounded Accuracy (nothink 1024, 3-seed mean)"
+  unit: "%"
+  baseline: 46.11
+  value: 71.48
+  repeats: 3
+  seed: 42
+  conditions: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (rev a9904d24), 1x H200 in halo:vllm-0.32.0-1.3.0 (--mamba-ssm-cache-dtype float32 --reasoning-parser nemotron_v3), temperature=0.0, dual-mode evaluation: nothink (max_tokens=1024) and uncapped think (max_tokens=4096), 1 training seed per arm, 3 eval seeds [42, 137, 2026] on Champion. Strictly disjoint host partition across 360 unseen Nov-Dec 2026 items: eval_ood_hosts (240 items, 13 hosts) + eval_fresh_live (120 items, 8 hosts), 0 host overlap with 29 train hosts; plus general_sanity_150 (seed=42)."
+  points:
+    - {label: "pooled_360_strict_nothink (3-seed mean 71.48 +/- 0.32; s42 71.67, SFT 70.84, Arm2b 70.28)", baseline: 46.11, value: 71.48}
+    - {label: "pooled_360_strict_vs_base_think4096 (Champion nothink 124 tok vs Base think 2599 tok)", baseline: 58.05, value: 71.48}
+    - {label: "pooled_360_quote_fabrication_nothink (lower is better; 3-seed 12.69, s42 12.50, SFT 15.00, Arm2b 11.39)", baseline: 41.11, value: 12.5}
+    - {label: "pooled_360_verdict_nothink (3-seed 90.46; s42 90.56, SFT 89.72, Base think 73.61)", baseline: 86.67, value: 90.56}
+    - {label: "eval_ood_hosts_240_strict_nothink (13 unseen hosts, 3-seed 71.67 +/- 0.00; SFT 70.42)", baseline: 50.83, value: 71.67}
+    - {label: "eval_ood_hosts_240_fab_nothink (lower is better; SFT 14.17, Arm2b 12.92)", baseline: 34.17, value: 12.08}
+    - {label: "eval_fresh_live_120_strict_nothink (8 unseen hosts, 3-seed 71.11 +/- 0.96; s42 71.67, Arm2b 73.33)", baseline: 36.67, value: 71.67}
+    - {label: "eval_fresh_live_120_fab_nothink (lower is better; SFT 16.67, Arm2b 8.33)", baseline: 55.0, value: 13.33}
+    - {label: "pooled_360_strict_think4096 (3-seed 59.73; s42 58.89, SFT 61.39, Arm2a ckpt-60 63.33)", baseline: 58.05, value: 59.73}
+    - {label: "ood_adversarial_unverifiable_69_strict (0/69 fab vs Base 17.39% fab; SFT 91.30)", baseline: 75.36, value: 97.1}
+    - {label: "ood_single_doc_subtle_conflict_131_strict (12.21% fab vs Base 38.17% fab)", baseline: 45.04, value: 70.23}
+    - {label: "ood_multi_doc_synthesis_16_strict (2.5x Base)", baseline: 12.5, value: 31.25}
+    - {label: "ood_multi_doc_temporal_supersede_24_fab (lower is better, 2.2x drop)", baseline: 45.83, value: 20.83}
+    - {label: "general_sanity_150 (ARC+GSM8K+IFEval, seed=42; SFT 73.33, Arm2b 72.00; -8.67 pp regression)", baseline: 80.0, value: 71.33}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo"
+  recipe: "groundcheck/configs/offline_grpo_aws_retrain.yaml"
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml --report_to=none && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none"
+  dataset: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
+  dataset_code: "groundcheck/verifier.py"
+  generated_with:
+    - "firecrawl: v2 /search and /scrape (140 Nov-Dec 2026 technical pages across 50 strictly disjoint hosts)"
+    - "nebius: nvidia/Nemotron-3-Ultra-550b-a55b (nothink teacher traces, 100% deterministically verified)"
+    - "huggingface: HuggingFaceH4/ultrachat_200k (200 general replay rows)"
+  eval_command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split eval_fresh_live --mode nothink --seed 42 --output /tmp/groundcheck_repro.json"
+  eval_data: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
+  post: "<X_POST_URL>"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: >-
+    Firecrawl (entered in partner_tracks: ["firecrawl", "nebius"]): Firecrawl v2 /v2/search and /v2/scrape
+    built the entire post-cutoff Nov-Dec 2026 primary-source corpus (185 credits used of 11,000 grant: 14
+    Stage 0 + 171 Stage 1; 140 live technical pages across 50 strictly disjoint hosts partitioned into 29
+    train, 13 OOD eval, and 8 fresh eval hosts with 0 host overlap), plus live --live-firecrawl CLI support
+    in groundcheck/eval.py to verify arbitrary URLs at inference time. Nebius Token Factory (entered in
+    partner_tracks: ["firecrawl", "nebius"]): hosted nvidia/Nemotron-3-Ultra-550b-a55b (nothink) synthesized
+    all 4 regimes of grounded training/eval traces with 100% deterministic substring verification ($3.38 USD
+    total: $0.06 Stage 0 5-model probe + $3.32 Stage 1 synthesis of $100 grant). Also disclosed transparently
+    in Platforms used: Modal ($16.27 USD total across 1x H200 SFT, Offline GRPO, dual-mode evals, and
+    tokenless standalone repro; NOT entered in partner_tracks on this branch to stay strictly disjoint from
+    our separate ft-meta branch), HuggingFace (public model, dataset, and static Space writeup at $0 GPU).
+  url: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+final_review: true
+trajectories:
+  - "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026/resolve/main/results/trajectories.tar.gz"
+builds_on:
+  - "https://github.com/whitecircle/halo"
+  - "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+  - "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k"
+writeup: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
+artifacts:
+  - "groundcheck/artifacts/groundcheck_stage2_summary.json"
+agents:
+  - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
+notes: >-
+  Note: groundcheck/ does not exist at base_commit (custom ft-nemotron task added on work-nemotron). Halo's
+  native merge_expert_lora_on_save: true folds attention, Mamba, and grouped expert-LoRA weights into a
+  standalone vLLM-ready BF16 checkpoint on 1x H200 (~65.6 GiB peak VRAM), so finetune.command needs no
+  separate merge step. Verified 100% tokenless standalone repro on fresh 1x H200 with zero volume mount and
+  HF_TOKEN, FIRECRAWL_API_KEY, and NEBIUS_API_KEY all unset: exit 0 in 6.13 min (367.81s cold start incl.
+  63 GB unauthenticated HF pull + auto-launched vLLM + 15.62s for 120 items), eval_fresh_live strict 70.00%,
+  quote fab 14.17%, verdict 89.17%, 116.9 avg tok, 0.0% trunc. Pass --split all --mode both to run both
+  eval_ood_hosts (240) and eval_fresh_live (120) in both nothink (1024) and uncapped think (4096) modes, or
+  --live-firecrawl URL --claim "CLAIM" with FIRECRAWL_API_KEY to verify live web pages. Published HF
+  revisions: model queelius/nemotron-3.5-lightning-groundcheck-grpo @
+  768df9ea9f855b50a12ab5e49fba53013e5ce23a, dataset queelius/groundcheck-firecrawl-2026 @
+  12238fbbd007cc5e1167b72bea223fbdd97bce22, Space queelius/nemotron-groundcheck-arena @
+  1dc5cde843b5961135ee656ac4ab7fc2261c1b24. Strictly disjoint from ft-meta (work) and ft-mistral (work-wmc).
+limitations: >-
+  General sanity (general_sanity_150: ARC+GSM8K+IFEval, single seed 42) drops -8.67 pp from Base (80.00% ->
+  71.33%; SFT 73.33%, Arm 2b 72.00%), showing a clear specialization tradeoff from concise JSON grounding
+  supervision despite 200 UltraChat replay rows. On pooled strict accuracy, Arm 2a ckpt-90 beats Base
+  decisively (McNemar p=4.4e-20) and cuts quote fabrication significantly vs SFT (p=0.0129), while strict
+  accuracy vs SFT is not statistically significant (+14/-11, p=0.69; 1 training seed per arm). Multi-doc
+  synthesis remains difficult (31.25% strict, 2.5x Base 12.50%, n=16). In uncapped think 4096 mode,
+  truncation remains ~18.9% (vs 22.5% Base) and Arm 2a ckpt-90 trails ckpt-60 (58.89% vs 63.33% s42).
+extra:
+  model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
