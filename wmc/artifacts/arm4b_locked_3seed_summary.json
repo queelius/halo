@@ -1,0 +1,364 @@
+{
+  "mixed_fresh": {
+    "exact_parser_rate": {
+      "mean": 0.4688,
+      "std": 0.0,
+      "per_seed": [
+        0.4688,
+        0.4688,
+        0.4688
+      ]
+    },
+    "clean_pass_rate": {
+      "mean": 0.4688,
+      "std": 0.0,
+      "per_seed": [
+        0.4688,
+        0.4688,
+        0.4688
+      ]
+    },
+    "mean_record_f1": {
+      "mean": 0.6895,
+      "std": 0.0087,
+      "per_seed": [
+        0.6882,
+        0.6988,
+        0.6815
+      ]
+    },
+    "silent_failure_rate": {
+      "mean": 0.4635,
+      "std": 0.0181,
+      "per_seed": [
+        0.4531,
+        0.4531,
+        0.4844
+      ]
+    },
+    "greedy_merge_rate": {
+      "mean": 0.0573,
+      "std": 0.009,
+      "per_seed": [
+        0.0625,
+        0.0625,
+        0.0469
+      ]
+    },
+    "pii_leak_rate": {
+      "mean": 0.0156,
+      "std": 0.0,
+      "per_seed": [
+        0.0156,
+        0.0156,
+        0.0156
+      ]
+    },
+    "over_disclosure_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "avg_tokens": {
+      "mean": 1352.0,
+      "std": 17.6918,
+      "per_seed": [
+        1355.0,
+        1368.0,
+        1333.0
+      ]
+    }
+  },
+  "fresh": {
+    "exact_parser_rate": {
+      "mean": 0.8167,
+      "std": 0.0577,
+      "per_seed": [
+        0.75,
+        0.85,
+        0.85
+      ]
+    },
+    "clean_pass_rate": {
+      "mean": 0.6333,
+      "std": 0.0382,
+      "per_seed": [
+        0.6,
+        0.625,
+        0.675
+      ]
+    },
+    "mean_record_f1": {
+      "mean": 0.9198,
+      "std": 0.0313,
+      "per_seed": [
+        0.8843,
+        0.9319,
+        0.9432
+      ]
+    },
+    "silent_failure_rate": {
+      "mean": 0.3667,
+      "std": 0.0382,
+      "per_seed": [
+        0.4,
+        0.375,
+        0.325
+      ]
+    },
+    "greedy_merge_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "pii_leak_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "over_disclosure_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "avg_tokens": {
+      "mean": 1367.7333,
+      "std": 68.5981,
+      "per_seed": [
+        1446.5,
+        1321.1,
+        1335.6
+      ]
+    },
+    "rare_middle_recall": {
+      "mean": 0.8735,
+      "std": 0.0459,
+      "per_seed": [
+        0.8205,
+        0.9,
+        0.9
+      ]
+    },
+    "ood_layout_exact": {
+      "mean": 0.6333,
+      "std": 0.1528,
+      "per_seed": [
+        0.5,
+        0.6,
+        0.8
+      ]
+    }
+  },
+  "paired_rare_middle": {
+    "exact_parser_rate": {
+      "mean": 0.5833,
+      "std": 0.0,
+      "per_seed": [
+        0.5833,
+        0.5833,
+        0.5833
+      ]
+    },
+    "clean_pass_rate": {
+      "mean": 0.5833,
+      "std": 0.0,
+      "per_seed": [
+        0.5833,
+        0.5833,
+        0.5833
+      ]
+    },
+    "mean_record_f1": {
+      "mean": 0.8412,
+      "std": 0.0167,
+      "per_seed": [
+        0.8605,
+        0.8316,
+        0.8316
+      ]
+    },
+    "silent_failure_rate": {
+      "mean": 0.375,
+      "std": 0.0,
+      "per_seed": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "greedy_merge_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "pii_leak_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "over_disclosure_rate": {
+      "mean": 0.0139,
+      "std": 0.0241,
+      "per_seed": [
+        0.0417,
+        0.0,
+        0.0
+      ]
+    },
+    "avg_tokens": {
+      "mean": 1546.0333,
+      "std": 6.3516,
+      "per_seed": [
+        1549.6,
+        1538.7,
+        1549.8
+      ]
+    }
+  },
+  "ood_boilerplate": {
+    "exact_parser_rate": {
+      "mean": 0.5,
+      "std": 0.0,
+      "per_seed": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "clean_pass_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "mean_record_f1": {
+      "mean": 0.6164,
+      "std": 0.0085,
+      "per_seed": [
+        0.6091,
+        0.6145,
+        0.6257
+      ]
+    },
+    "silent_failure_rate": {
+      "mean": 0.9861,
+      "std": 0.0241,
+      "per_seed": [
+        1.0,
+        0.9583,
+        1.0
+      ]
+    },
+    "greedy_merge_rate": {
+      "mean": 0.0694,
+      "std": 0.024,
+      "per_seed": [
+        0.0833,
+        0.0833,
+        0.0417
+      ]
+    },
+    "pii_leak_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "over_disclosure_rate": {
+      "mean": 0.0,
+      "std": 0.0,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "avg_tokens": {
+      "mean": 1715.3,
+      "std": 13.3101,
+      "per_seed": [
+        1728.3,
+        1701.7,
+        1715.9
+      ]
+    }
+  },
+  "loghub_ood": {
+    "parse_rate": {
+      "mean": 0.5208,
+      "std": 0.0361,
+      "per_seed": [
+        0.5,
+        0.5,
+        0.5625
+      ]
+    },
+    "line_recall": {
+      "mean": 0.1493,
+      "std": 0.0367,
+      "per_seed": [
+        0.1281,
+        0.1281,
+        0.1917
+      ]
+    },
+    "mid_line_recall": {
+      "mean": 0.0313,
+      "std": 0.0542,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0938
+      ]
+    },
+    "mid_tok_f1": {
+      "mean": 0.0313,
+      "std": 0.0542,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0938
+      ]
+    }
+  },
+  "fresh_999": {
+    "exact": 0.875,
+    "clean": 0.65,
+    "f1": 0.9149,
+    "rare_middle_recall": 0.9,
+    "ood_layout_exact": 0.7,
+    "sf": 0.35,
+    "merge": 0.0,
+    "pii": 0.0
+  }
+}

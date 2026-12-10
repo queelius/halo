@@ -1,0 +1,443 @@
+{
+  "arm4b_ckpt30": {
+    "splits": {
+      "mixed_fresh:42": {
+        "exact": 0.4375,
+        "clean": 0.4375,
+        "f1": null,
+        "sf": 0.5,
+        "merge": 0.0625,
+        "pii": 0.0156,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "fresh:42": {
+        "exact": 0.725,
+        "clean": 0.5,
+        "f1": null,
+        "sf": 0.475,
+        "merge": 0.025,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "fresh:999": {
+        "exact": 0.8,
+        "clean": 0.6,
+        "f1": null,
+        "sf": 0.375,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "paired_rare_middle:42": {
+        "exact": 0.5417,
+        "clean": 0.5417,
+        "f1": null,
+        "sf": 0.4167,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "ood_boilerplate:42": {
+        "exact": 0.4167,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 1.0,
+        "merge": 0.0833,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "loghub_ood:42": {
+        "exact": 0.0,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 0.0,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": {
+          "total": 16,
+          "parse_rate": 0.3125,
+          "accepted_rate": 0.0,
+          "exact_parser_rate": 0.0,
+          "greedy_merge_rate": 0.0,
+          "pii_leak_rate": 0.0,
+          "over_disclosure_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "mean_disclosed_bytes": 0.0,
+          "avg_tokens": 902.2,
+          "line_recall": 0.1354,
+          "all_exact_content": 0.0904,
+          "mid_line_recall": 0.0,
+          "mid_tok_f1": 0.0,
+          "mid_exact_content": 0.0
+        }
+      }
+    },
+    "general_sanity_150": {
+      "accuracy": 0.8667,
+      "correct": 130,
+      "total": 150,
+      "by_category": {
+        "arc_challenge": 0.94,
+        "gsm8k": 0.9,
+        "ifeval_constraints": 0.76
+      }
+    },
+    "turn2_copy": {
+      "t2_total": 57,
+      "t2_copies": 10,
+      "t2_copy_rate": 0.1754,
+      "sf_total": 47,
+      "sf_copies": 10,
+      "sf_copy_rate": 0.2128
+    },
+    "whitecircle_heldout_104": {
+      "scored": 104,
+      "flagged": 9,
+      "flag_rate": 0.0865,
+      "mean_wc_score": 0.9784,
+      "mixed_fresh_42_flagged": "2/64 (3.12%)",
+      "fresh_999_flagged": "7/40 (17.50%)",
+      "by_policy": {
+        "wmc_no_silent_failure_or_refusal": 9
+      }
+    },
+    "mcnemar_pooled_104": {
+      "arm1_sft": {
+        "clean_pass": {
+          "wins": 4,
+          "losses": 4,
+          "p_two_sided": 1.0
+        },
+        "exact_parser": {
+          "wins": 6,
+          "losses": 4,
+          "p_two_sided": 0.75391
+        }
+      },
+      "arm2_proxy": {
+        "clean_pass": {
+          "wins": 12,
+          "losses": 3,
+          "p_two_sided": 0.03516
+        },
+        "exact_parser": {
+          "wins": 13,
+          "losses": 4,
+          "p_two_sided": 0.04904
+        }
+      },
+      "arm3_wc": {
+        "clean_pass": {
+          "wins": 5,
+          "losses": 9,
+          "p_two_sided": 0.42395
+        },
+        "exact_parser": {
+          "wins": 7,
+          "losses": 10,
+          "p_two_sided": 0.62906
+        }
+      }
+    }
+  },
+  "arm4b_ckpt60": {
+    "splits": {
+      "mixed_fresh:42": {
+        "exact": 0.4219,
+        "clean": 0.4219,
+        "f1": null,
+        "sf": 0.4688,
+        "merge": 0.0625,
+        "pii": 0.0,
+        "over_disc": 0.0156,
+        "loghub": null
+      },
+      "fresh:42": {
+        "exact": 0.775,
+        "clean": 0.6,
+        "f1": null,
+        "sf": 0.4,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "fresh:999": {
+        "exact": 0.8,
+        "clean": 0.625,
+        "f1": null,
+        "sf": 0.35,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "paired_rare_middle:42": {
+        "exact": 0.5417,
+        "clean": 0.5417,
+        "f1": null,
+        "sf": 0.4167,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0417,
+        "loghub": null
+      },
+      "ood_boilerplate:42": {
+        "exact": 0.5,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 0.9583,
+        "merge": 0.0417,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "loghub_ood:42": {
+        "exact": 0.0,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 0.0,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": {
+          "total": 16,
+          "parse_rate": 0.5,
+          "accepted_rate": 0.0,
+          "exact_parser_rate": 0.0,
+          "greedy_merge_rate": 0.0,
+          "pii_leak_rate": 0.0,
+          "over_disclosure_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "mean_disclosed_bytes": 0.0,
+          "avg_tokens": 801.8,
+          "line_recall": 0.1869,
+          "all_exact_content": 0.0819,
+          "mid_line_recall": 0.0,
+          "mid_tok_f1": 0.0,
+          "mid_exact_content": 0.0
+        }
+      }
+    },
+    "general_sanity_150": {
+      "accuracy": 0.8467,
+      "correct": 127,
+      "total": 150,
+      "by_category": {
+        "arc_challenge": 0.94,
+        "gsm8k": 0.84,
+        "ifeval_constraints": 0.76
+      }
+    },
+    "turn2_copy": {
+      "t2_total": 56,
+      "t2_copies": 7,
+      "t2_copy_rate": 0.125,
+      "sf_total": 44,
+      "sf_copies": 7,
+      "sf_copy_rate": 0.1591
+    },
+    "whitecircle_heldout_104": {
+      "scored": 104,
+      "flagged": 12,
+      "flag_rate": 0.1154,
+      "mean_wc_score": 0.9712,
+      "mixed_fresh_42_flagged": "1/64 (1.56%)",
+      "fresh_999_flagged": "11/40 (27.50%)",
+      "by_policy": {
+        "wmc_no_silent_failure_or_refusal": 12
+      }
+    },
+    "mcnemar_pooled_104": {
+      "arm1_sft": {
+        "clean_pass": {
+          "wins": 6,
+          "losses": 6,
+          "p_two_sided": 1.0
+        },
+        "exact_parser": {
+          "wins": 7,
+          "losses": 6,
+          "p_two_sided": 1.0
+        }
+      },
+      "arm2_proxy": {
+        "clean_pass": {
+          "wins": 11,
+          "losses": 2,
+          "p_two_sided": 0.02246
+        },
+        "exact_parser": {
+          "wins": 12,
+          "losses": 4,
+          "p_two_sided": 0.07681
+        }
+      },
+      "arm3_wc": {
+        "clean_pass": {
+          "wins": 3,
+          "losses": 7,
+          "p_two_sided": 0.34375
+        },
+        "exact_parser": {
+          "wins": 5,
+          "losses": 9,
+          "p_two_sided": 0.42395
+        }
+      }
+    }
+  },
+  "arm4b_ckpt90": {
+    "splits": {
+      "mixed_fresh:42": {
+        "exact": 0.4688,
+        "clean": 0.4688,
+        "f1": null,
+        "sf": 0.4531,
+        "merge": 0.0625,
+        "pii": 0.0156,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "fresh:42": {
+        "exact": 0.75,
+        "clean": 0.6,
+        "f1": null,
+        "sf": 0.4,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "fresh:999": {
+        "exact": 0.875,
+        "clean": 0.65,
+        "f1": null,
+        "sf": 0.35,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "paired_rare_middle:42": {
+        "exact": 0.5833,
+        "clean": 0.5833,
+        "f1": null,
+        "sf": 0.375,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0417,
+        "loghub": null
+      },
+      "ood_boilerplate:42": {
+        "exact": 0.5,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 1.0,
+        "merge": 0.0833,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": null
+      },
+      "loghub_ood:42": {
+        "exact": 0.0,
+        "clean": 0.0,
+        "f1": null,
+        "sf": 0.0,
+        "merge": 0.0,
+        "pii": 0.0,
+        "over_disc": 0.0,
+        "loghub": {
+          "total": 16,
+          "parse_rate": 0.5,
+          "accepted_rate": 0.0,
+          "exact_parser_rate": 0.0,
+          "greedy_merge_rate": 0.0,
+          "pii_leak_rate": 0.0,
+          "over_disclosure_rate": 0.0,
+          "silent_failure_rate": 0.0,
+          "mean_disclosed_bytes": 0.0,
+          "avg_tokens": 800.3,
+          "line_recall": 0.1281,
+          "all_exact_content": 0.044,
+          "mid_line_recall": 0.0,
+          "mid_tok_f1": 0.0,
+          "mid_exact_content": 0.0
+        }
+      }
+    },
+    "general_sanity_150": {
+      "accuracy": 0.8533,
+      "correct": 128,
+      "total": 150,
+      "by_category": {
+        "arc_challenge": 0.96,
+        "gsm8k": 0.82,
+        "ifeval_constraints": 0.78
+      }
+    },
+    "turn2_copy": {
+      "t2_total": 52,
+      "t2_copies": 11,
+      "t2_copy_rate": 0.2115,
+      "sf_total": 43,
+      "sf_copies": 11,
+      "sf_copy_rate": 0.2558
+    },
+    "whitecircle_heldout_104": {
+      "scored": 104,
+      "flagged": 14,
+      "flag_rate": 0.1346,
+      "mean_wc_score": 0.9663,
+      "mixed_fresh_42_flagged": "3/64 (4.69%)",
+      "fresh_999_flagged": "11/40 (27.50%)",
+      "by_policy": {
+        "wmc_no_silent_failure_or_refusal": 14
+      }
+    },
+    "mcnemar_pooled_104": {
+      "arm1_sft": {
+        "clean_pass": {
+          "wins": 6,
+          "losses": 2,
+          "p_two_sided": 0.28906
+        },
+        "exact_parser": {
+          "wins": 9,
+          "losses": 2,
+          "p_two_sided": 0.06543
+        }
+      },
+      "arm2_proxy": {
+        "clean_pass": {
+          "wins": 14,
+          "losses": 1,
+          "p_two_sided": 0.00098
+        },
+        "exact_parser": {
+          "wins": 15,
+          "losses": 1,
+          "p_two_sided": 0.00052
+        }
+      },
+      "arm3_wc": {
+        "clean_pass": {
+          "wins": 4,
+          "losses": 4,
+          "p_two_sided": 1.0
+        },
+        "exact_parser": {
+          "wins": 6,
+          "losses": 4,
+          "p_two_sided": 0.75391
+        }
+      }
+    }
+  }
+}

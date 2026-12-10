@@ -501,7 +501,8 @@ def test_all_five_wmc_yaml_configs_guardrails() -> None:
             assert cfg.get("assistant_message_template") == "[/INST]"
             assert cfg.get("packing") is False
         else:
-            assert cfg.get("kl_beta") == pytest.approx(0.04)
+            expected_kl = 0.08 if fname == "offline_grpo_aws_retrain.yaml" else 0.04
+            assert cfg.get("kl_beta") == pytest.approx(expected_kl)
             assert cfg.get("loss_type") == "dapo"
             assert cfg.get("use_chunked_grpo_logprobs") is True
             assert cfg.get("generate_eval_examples") is False
@@ -1087,8 +1088,12 @@ def test_offline_grpo_arm2_aws_retrain_config_parity() -> None:
     cfg3 = yaml.safe_load(arm3_path.read_text(encoding="utf-8"))
     cfg2 = yaml.safe_load(raw2)
     assert cfg2["dataset"] == ["queelius/what-must-cross-halo:grpo_arm2_proxy_only"]
-    assert cfg3["dataset"] == ["queelius/what-must-cross-halo:grpo_arm3_proxy_wc"]
+    assert cfg3["dataset"] == ["queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc"]
+    assert cfg3["kl_beta"] == pytest.approx(0.08)
+    assert cfg3["learning_rate"] == pytest.approx(1.0e-5)
+    assert cfg3["min_log_prob"] == pytest.approx(-1.5)
+    assert cfg3["warmup_steps"] == 15
     for k, v in cfg3.items():
-        if k in ("dataset", "output_dir"):
+        if k in ("dataset", "output_dir", "kl_beta", "learning_rate", "min_log_prob", "warmup_steps"):
             continue
-        assert cfg2.get(k) == v, f"Arm 2 AWS config differs from Arm 3 on {k}: {cfg2.get(k)} != {v}"
+        assert cfg2.get(k) == v, f"Arm 2 AWS config differs from Arm 4b champion on {k}: {cfg2.get(k)} != {v}"

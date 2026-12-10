@@ -1,6 +1,7 @@
-# What-Must-Cross Stage 2 Offline GRPO (Arm 3: Proxy + WhiteCircle view:full) — AWS Top-5 Scratch-Retrain Config.
-# Starts from the CPU-merged Stage 1 SFT checkpoint (./outputs/arm1-sft-merged) and loads the pre-scored public
-# Hugging Face dataset queelius/what-must-cross-halo:grpo_arm3_proxy_wc with zero API tokens required.
+# What-Must-Cross Stage 2 Offline GRPO (Arm 4b Champion: Combined Round-1 + Round-2 Iterative WhiteCircle view:full) — AWS Top-5 Scratch-Retrain Config.
+# Starts from the CPU-merged Stage 1 SFT checkpoint (./outputs/arm1-sft-merged, 0% Turn-2 copies) and loads
+# the pre-scored public Hugging Face dataset queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc (900 groups)
+# with zero API tokens required.
 #
 # Full 3-command token-free scratch retrain:
 #   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py wmc/configs/sft_aws_retrain.yaml
@@ -15,7 +16,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/what-must-cross-halo:grpo_arm3_proxy_wc
+  - queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc
 test_size: 0.05
 
 # --- LoRA (text tower only; adapters-off live KL reference) ---
@@ -29,9 +30,9 @@ lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|
 loss_type: dapo                       # step-wide weighted token mean (1/group_size)
 advantage_method: z_norm
 drop_degenerate_groups: true
-kl_beta: 0.04                         # k3 KL anchor to Arm 1 SFT policy
+kl_beta: 0.08                         # 2x stronger k3 KL anchor directly to clean Arm 1 SFT (0% copies)
 initial_min_log_prob: -0.5            # schedules linearly to min_log_prob
-min_log_prob: -3.0
+min_log_prob: -1.5                    # tight clamp prevents negative-KL repetition loops
 use_chunked_grpo_logprobs: true       # required by ministral3 row-position query scaling + 131k vocab
 
 # --- Training ---
@@ -43,10 +44,10 @@ gradient_accumulation_steps: 32       # 32 completion rows per optimizer step
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 2.0e-05
+learning_rate: 1.0e-05                # 0.5x lr prevents step-20 KL spike
 weight_decay: 0.01
 lr_scheduler_type: cosine
-warmup_steps: 10
+warmup_steps: 15
 max_grad_norm: 1.0
 seed: 42
 data_seed: 42
@@ -56,7 +57,7 @@ max_prompt_length: 3072
 max_completion_length: 1536
 
 # --- Output ---
-output_dir: ./outputs/arm3-whitecircle-grpo-ministral3-8b
+output_dir: ./outputs/arm4b-iter-r1r2-whitecircle-grpo-ministral3-8b
 eval_strategy: steps
 eval_steps: 30
 save_strategy: steps
