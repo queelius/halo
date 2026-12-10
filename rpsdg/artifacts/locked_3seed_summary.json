@@ -299,6 +299,121 @@
           13.33
         ]
       }
+    },
+    "arm3c_lex3072_merged": {
+      "label": "Arm 3c Champion (Lex3072 GRPO ckpt-30 merged)",
+      "ood_integrals": {
+        "mean": 80.98,
+        "std": 2.54,
+        "per_seed": [
+          80.28,
+          83.8,
+          78.87
+        ]
+      },
+      "ood_competition": {
+        "mean": 75.68,
+        "std": 5.41,
+        "per_seed": [
+          75.68,
+          81.08,
+          70.27
+        ]
+      },
+      "ood_avg_tokens": 703.8,
+      "circuits_test_verdict": {
+        "mean": 70.66,
+        "std": 3.06,
+        "per_seed": [
+          73.33,
+          67.33,
+          71.33
+        ]
+      },
+      "circuits_test_strict": {
+        "mean": 44.0,
+        "std": 0.67,
+        "per_seed": [
+          44.0,
+          43.33,
+          44.67
+        ]
+      },
+      "circuits_test_valid_steps": {
+        "mean": 49.11,
+        "std": 1.39,
+        "per_seed": [
+          50.67,
+          48.0,
+          48.67
+        ]
+      },
+      "circuits_test_elim_cov": {
+        "mean": 93.02,
+        "std": 0.94,
+        "per_seed": [
+          93.38,
+          93.73,
+          91.96
+        ]
+      },
+      "circuits_test_cf_pair": {
+        "mean": 68.67,
+        "std": 1.15,
+        "per_seed": [
+          70.0,
+          68.0,
+          68.0
+        ]
+      },
+      "circuits_test_ambig": {
+        "mean": 48.67,
+        "std": 5.03,
+        "per_seed": [
+          54.0,
+          44.0,
+          48.0
+        ]
+      },
+      "circuits_test_triplet_exact": {
+        "mean": 41.33,
+        "std": 7.57,
+        "per_seed": [
+          50.0,
+          38.0,
+          36.0
+        ]
+      },
+      "circuits_test_triplet_strict": {
+        "mean": 26.0,
+        "std": 2.0,
+        "per_seed": [
+          28.0,
+          24.0,
+          26.0
+        ]
+      },
+      "circuits_test_avg_tokens": 976.6,
+      "circuits_extrap_verdict": {
+        "mean": 37.04,
+        "std": 1.7,
+        "per_seed": [
+          35.56,
+          36.67,
+          38.89
+        ]
+      },
+      "circuits_extrap_strict": {
+        "mean": 15.93,
+        "std": 1.7,
+        "per_seed": [
+          17.78,
+          14.44,
+          15.56
+        ]
+      },
+      "circuits_extrap_avg_tokens": 1319.4,
+      "total_hindsight_leaks": 0
     }
   },
   "fresh_999": {
@@ -345,6 +460,27 @@
       "circuits_ambig": 50.0,
       "circuits_triplet_exact": 33.33,
       "circuits_triplet_strict": 25.0
+    },
+    "arm3c_lex3072_merged_mt1600": {
+      "overall": 63.33,
+      "overall_strict": 50.83,
+      "calc": 75.0,
+      "circuits_verdict": 51.67,
+      "circuits_strict": 26.67,
+      "hindsight_leaks": 0
+    },
+    "arm3c_lex3072_merged_mt4096": {
+      "overall": 69.17,
+      "overall_strict": 57.5,
+      "calc": 90.0,
+      "calc_tiers": {
+        "tier_3": 100.0,
+        "tier_4": 95.0,
+        "tier_5": 75.0
+      },
+      "circuits_verdict": 48.33,
+      "circuits_strict": 25.0,
+      "hindsight_leaks": 0
     }
   },
   "pareto_seed42": {},
@@ -417,6 +553,20 @@
       "triplet_strict_cert_acc": 0.18,
       "eval_elapsed_sec": 161.26,
       "wall_sec": 246.82
+    },
+    "arm3c_merged": {
+      "model": "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+      "total": 150,
+      "accuracy": 0.7333,
+      "strict_accuracy": 0.4467,
+      "hindsight_leaks": 0,
+      "avg_tokens": 972.1,
+      "all_steps_valid_rate": 0.52,
+      "avg_elimination_coverage": 0.9383,
+      "cf_pair_acc": 0.76,
+      "ambig_acc": 0.52,
+      "triplet_exact_acc": 0.5,
+      "triplet_strict_cert_acc": 0.3
     }
   },
   "eval_vllm_verbatim_smoke_seed42": {
@@ -432,5 +582,63 @@
     "triplet_strict_cert_acc": 0.18,
     "eval_elapsed_sec": 161.27,
     "wall_sec": 417.79
+  },
+  "max_tokens_4096_circuits_extrap_seed42": {
+    "split": "circuits_extrap",
+    "seed": 42,
+    "reasoning_effort": "medium",
+    "max_tokens": 4096,
+    "base": {
+      "model": "meta-models/Muse-Glimmer-30B",
+      "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "total": 90,
+      "correct": 83,
+      "accuracy": 0.9222,
+      "strict_accuracy": 0.0667,
+      "all_steps_valid_rate": 0.5111,
+      "avg_elimination_coverage": 0.4316,
+      "avg_tokens": 2887.4,
+      "hindsight_leaks": 0
+    },
+    "arm3b_merged": {
+      "model": "Arm 3b (1600-tok ablation)",
+      "total": 90,
+      "correct": 31,
+      "accuracy": 0.3444,
+      "strict_accuracy": 0.1222,
+      "all_steps_valid_rate": 0.2,
+      "avg_elimination_coverage": 0.6836,
+      "avg_tokens": 1356.5,
+      "hindsight_leaks": 0
+    },
+    "arm3c_merged": {
+      "model": "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+      "total": 90,
+      "correct": 31,
+      "accuracy": 0.3444,
+      "strict_accuracy": 0.1778,
+      "all_steps_valid_rate": 0.2556,
+      "avg_elimination_coverage": 0.7167,
+      "avg_tokens": 1389.0,
+      "hindsight_leaks": 0
+    }
+  },
+  "arm3c_general_sanity_150": {
+    "total": 150,
+    "correct": 140,
+    "accuracy": 93.33,
+    "by_category": {
+      "arc_challenge": 90.0,
+      "gsm8k": 98.0,
+      "ifeval_constraints": 92.0
+    }
+  },
+  "arm3c_lex3072_hygiene": {
+    "harvest_rollouts": 6400,
+    "harvest_hindsight_leaks_both_channels": 0,
+    "grpo_groups": 616,
+    "grpo_completions": 4862,
+    "eval_circuit_topology_overlap": "0/456",
+    "eval_calculus_overlap": "0/202"
   }
 }
