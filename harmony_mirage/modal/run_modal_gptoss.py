@@ -90,7 +90,7 @@ def _output(run, arm, init_arm, matching):
     if (
         arm not in RECIPES
         or init_arm not in {"base", "frontier_harmony"}
-        or matching not in {"intersection", "stratified"}
+        or matching not in {"intersection", "stratified", "full"}
     ):
         raise ValueError("Invalid arm, initialization or dataset match")
     grpo = RECIPES[arm].name.startswith("grpo_")
@@ -183,7 +183,7 @@ class DataJobs:
             else:
                 folder = run / "datasets"
                 files = sorted(folder.rglob("*.jsonl"))
-                if not (folder / "dataset_stats.json").is_file() or len(files) != 7:
+                if not (folder / "dataset_stats.json").is_file() or len(files) < 7:
                     raise ValueError("Build both matched datasets before upload")
                 configs = [
                     {
@@ -230,8 +230,8 @@ def train(run_id: str, arm: str, init_arm: str, matching: str, smoke: bool = Fal
     cfg = yaml.safe_load(recipe.read_text())
     grpo = recipe.name.startswith("grpo_")
     datasets = run / "datasets"
-    if not grpo and matching == "stratified":
-        datasets /= "stratified"
+    if not grpo and matching != "intersection":
+        datasets /= matching
     source = datasets / Path(cfg["dataset"][0]).name
     if not source.is_file() or not source.stat().st_size:
         raise ValueError(f"Missing or empty training dataset at {source}")
@@ -333,7 +333,7 @@ def main(
     split: str = "all",
     seeds: str = "",
     max_pilot_acc: float = 0.80,
-    teacher_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    teacher_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
     attempts: int = 2,
     judge_secret: str = "mbpp-judge",
     hf_secret: str = "huggingface-secret",

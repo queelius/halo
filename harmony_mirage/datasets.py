@@ -30,7 +30,7 @@ from harmony_mirage.inference import (
 )
 from harmony_mirage.sandbox import score
 
-TEACHER_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+TEACHER_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast"
 NEBIUS_BASE = "https://api.tokenfactory.nebius.com/v1"
 SELF_ROLLOUTS = 4
 SFT_MAX_LENGTH = MAX_MODEL_LEN
@@ -138,7 +138,7 @@ def harvest_frontier(
     *,
     teacher_model: str = TEACHER_MODEL,
     attempts: int = 2,
-    workers: int = 8,
+    workers: int = 12,
     seed: int = 42,
     limit: int | None = None,
     generate: Callable | None = None,
@@ -152,7 +152,7 @@ def harvest_frontier(
         "api_base": NEBIUS_BASE,
         "model": teacher_model,
         "seed": seed,
-        "max_tokens": 4096,
+        "max_tokens": 8192,
         "temperature": TEMPERATURE,
     }
     # The attempt budget can grow on resume without discarding completed generations.
@@ -286,7 +286,9 @@ def _matching(tasks, selected):
         n = min(len(extra_f), len(extra_s))
         frontier.extend(both + extra_f[:n])
         student.extend(both + extra_s[:n])
-    return {"intersection": (common, common), "stratified": (frontier, student)}
+    all_frontier = [t.task_id for t in tasks if t.task_id in selected["frontier"]]
+    all_self = [t.task_id for t in tasks if t.task_id in selected["self"]]
+    return {"intersection": (common, common), "stratified": (frontier, student), "full": (all_frontier, all_self)}
 
 
 def _write_rows(path, rows):
