@@ -14,7 +14,7 @@ use_grouped_gemm: true
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/groundcheck-nemotron-3.5:sft_arm1
+  - queelius/groundcheck-firecrawl-2026:sft_arm1
 conversation_field: messages
 test_size: 0.05
 

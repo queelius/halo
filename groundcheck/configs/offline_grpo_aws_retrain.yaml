@@ -10,7 +10,7 @@ use_grouped_gemm: true
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/groundcheck-nemotron-3.5:grpo_arm2
+  - queelius/groundcheck-firecrawl-2026:grpo_arm2_groundcheck
 test_size: 0.05
 
 # --- LoRA (Attention + Mamba + Grouped MoE Experts; auto-folded on save) ---

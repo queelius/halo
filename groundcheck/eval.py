@@ -35,7 +35,7 @@ from .verifier import aggregate_results, verify_prediction
 
 DEFAULT_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
 DEFAULT_REVISION = "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
-DEFAULT_HF_DATASET = "queelius/groundcheck-nemotron-3.5"
+DEFAULT_HF_DATASET = "queelius/groundcheck-firecrawl-2026"
 DEFAULT_OUTPUT = "/tmp/groundcheck_eval.json"
 
 MODE_PRESETS: dict[str, dict[str, Any]] = {
