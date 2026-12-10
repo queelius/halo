@@ -1,166 +1,154 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
-
+# White Circle Halo Competition
 schema: 1
-
-# ------------------------------------------------------------------------------------------------------------
-# 1. What this is                                                                               (every track)
-# ------------------------------------------------------------------------------------------------------------
-
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
 track: "ft-gemma"
-
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
 partner_tracks: []
-
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Arithmetic witnesses for Gemma 4 offline GRPO"
-
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Compare inline and prepend arithmetic instructions, then rescore the same prepend rollouts with an exact equation checker."
-
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
+title: "Moving the scratchpad instruction stops tag echo in Gemma"
+description: >-
+  On two-stage problems, Gemma often copies the writer’s opening tag when the scratchpad instruction follows the
+  question. Moving the instruction before the question removes every observed reader echo. Scoring Gemma’s own
+  arithmetic then increases the share of correct answers with checkable equations.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
-# ------------------------------------------------------------------------------------------------------------
-# 2. How we run it                                                                              (every track)
-# ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  # Score the same GSM8K items with the same evaluator on both checkouts. The upstream base predates witness_rl.
+  command: >-
+    bash -euo pipefail -c '
+    model=queelius/gemma-4-26b-a4b-prepend-ast-witness;
+    if [ ! -f witness_rl/eval.py ]; then
+    model=google/gemma-4-26B-A4B-it;
+    ref=7656a08e403f761ade5035580ebbb2e54a2b12fb;
+    harness=$(mktemp -d);
+    cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
+    if git cat-file -e "$ref:witness_rl/eval.py" 2>/dev/null; then
+    git archive "$ref" witness_rl jinja-templates/gemma4 | tar -x -C "$harness";
+    else
+    curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
+    tar -xz -C "$harness" --strip-components=1 --wildcards "*/witness_rl/*" "*/jinja-templates/gemma4/*";
+    fi;
+    export PYTHONPATH="$harness:$PWD${PYTHONPATH:+:$PYTHONPATH}";
+    fi;
+    python3 -m witness_rl.eval --model "$model" --placement prepend --split gsm8k --seeds 42,137,2026 --output /tmp/gemma_eval.json'
+  config: ""
+  gpus: 1
+  hardware: "H200"
+  minutes: null
 
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  metric: "GSM8K exact final answer with all extracted arithmetic equalities verified (prepend)"
+  unit: "%"
+  baseline: 36.44
+  value: 49.56
+  repeats: 3
+  seed: 42
+  conditions: >-
+    Paired samples on the same 150 GSM8K problems, 150 SVAMP problems, 100 two-stage problems and 60 cloze stems
+    at data seed 42. Generation seeds 42,137,2026, temperature 0.7, 512 tokens per call. Halo 1.3.0, one H200,
+    no thinking channel. Percentages pool the three draws per item. Exact two-sided McNemar tests pair item and
+    seed, without correction for multiple comparisons or dependence between draws on the same question.
+    Only one training seed per recipe. Full counts and per-seed tests are in verified_metrics.json.
+  points:
+    - {label: "Two-stage reader, tag echo, base inline to base prepend (%), p=1.02e-56", baseline: 62.33, value: 0.00}
+    - {label: "Two-stage reader, exact match, base inline to base prepend (%), p=7.88e-40", baseline: 51.00, value: 99.00}
+    - {label: "Two-stage audited exact, base inline to base prepend (%), p=1.04e-55", baseline: 10.67, value: 81.33}
+    - {label: "Two-stage reader, tag echo, base inline to inline answer (%), p=0.222", baseline: 62.33, value: 65.33}
+    - {label: "Two-stage reader, exact match, base inline to inline answer (%), p=0.064", baseline: 51.00, value: 45.67}
+    - {label: "Two-stage reader, tag echo, inline answer to prepend answer (%), p=1.99e-59", baseline: 65.33, value: 0.00}
+    - {label: "Two-stage reader, exact match, inline answer to prepend answer (%), p=1.63e-44", baseline: 45.67, value: 99.00}
+    - {label: "GSM8K audited exact, base prepend to Arm 3 (%), p=4.37e-16", baseline: 36.44, value: 49.56}
+    - {label: "GSM8K audited exact, prepend answer to Arm 3 (%), p=5.92e-14", baseline: 34.67, value: 49.56}
+    - {label: "GSM8K final-answer exact, base prepend to Arm 3 (%), p=0.109", baseline: 95.33, value: 94.00}
+    - {label: "GSM8K mean output tokens, prepend answer to Arm 3", baseline: 151.96, value: 96.54}
+    - {label: "SVAMP audited exact, base prepend to Arm 3 (%), p=9.85e-05", baseline: 73.56, value: 79.56}
+    - {label: "SVAMP audited exact, prepend answer to Arm 3 (%), p=0.0001", baseline: 72.89, value: 79.56}
+    - {label: "SVAMP final-answer exact, base prepend to Arm 3 (%), p=1", baseline: 94.00, value: 94.00}
+    - {label: "SVAMP traces with a proven slip, base prepend to Arm 3 (%), p=0.375", baseline: 0.22, value: 0.89}
+    - {label: "SVAMP mean output tokens, prepend answer to Arm 3", baseline: 67.64, value: 45.07}
+    - {label: "Two-stage audited exact, base prepend to Arm 3 (%), p=0.327", baseline: 81.33, value: 83.33}
+    - {label: "Two-stage audited exact, prepend answer to Arm 3 (%), p=1.09e-05", baseline: 75.00, value: 83.33}
+    - {label: "Two-stage final-answer exact, base prepend to Arm 3 (%), p=1", baseline: 99.00, value: 99.33}
+    - {label: "Cloze exact, base prepend to Arm 3 (%), p=1", baseline: 98.33, value: 98.33}
+    - {label: "GSM8K audited exact, Arm 3 to Arm 3b (%), p=0.00166", baseline: 49.56, value: 45.11}
+    - {label: "GSM8K final-answer exact, Arm 3 to Arm 3b (%), p=0.754", baseline: 94.00, value: 94.44}
+    - {label: "SVAMP audited exact, Arm 3 to Arm 3b (%), p=1", baseline: 79.56, value: 79.56}
+    - {label: "Two-stage audited exact, Arm 3 to Arm 3b (%), p=0.00418", baseline: 83.33, value: 79.33}
+    - {label: "Prepend training prompts with varying rewards (%)", baseline: 5.67, value: 32.67}
 
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 5. Post-training tracks                                                                         (ft-* only)
-# ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: "witness_rl/configs/offline_grpo_prepend_witness_aws_retrain.yaml"            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "witness_rl/rollout.py"      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: "python -m witness_rl.eval --split all --placement prepend --seeds 42,137,2026"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "https://huggingface.co/queelius/gemma-4-26b-a4b-prepend-ast-witness"
+  recipe: "witness_rl/configs/offline_grpo_prepend_witness_aws_retrain.yaml"
+  # From the single-H200 Docker host. The inference and trainer images have different Python stacks.
+  command: >-
+    mkdir -p /tmp/gemma_outputs &&
+    docker run --rm --gpus device=0 --ipc=host --entrypoint python3 -w /workspace
+    -v "$PWD:/workspace:ro" -v /tmp/gemma_outputs:/tmp/gemma_outputs -e HF_HOME=/tmp/gemma_outputs/hf
+    public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0
+    -m witness_rl.rollout --n 8 --seed 42 --output-dir /tmp/gemma_outputs/datasets &&
+    whitehalo shell --auto-pull --gpus 0 --env-file none --scratch /tmp/gemma_outputs --repo "$PWD"
+    --image public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash -ec '
+    python3 scripts/training/grpo/offline.py witness_rl/configs/offline_grpo_prepend_witness_aws_retrain.yaml --report_to=none &&
+    python3 scripts/after_training/merge_peft_adapters.py --streaming
+    --base_revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    --adapter_dir /tmp/gemma_outputs/checkpoints/prepend_witness/checkpoint-*
+    --output_dir /tmp/gemma_outputs/merged/prepend_witness'
+  dataset: "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo"
+  dataset_code: "witness_rl/rollout.py"
+  generated_with:
+    - "Local Gemma inference on Modal: google/gemma-4-26B-A4B-it"
+  eval_command: >-
+    python3 -m witness_rl.eval --model queelius/gemma-4-26b-a4b-prepend-ast-witness
+    --placement prepend --split all --seeds 42,137,2026 --output /tmp/gemma_eval.json
+  eval_data: "https://github.com/queelius/halo/tree/7656a08e403f761ade5035580ebbb2e54a2b12fb/witness_rl"
+  post: "<X_POST_URL>"
 
-# ------------------------------------------------------------------------------------------------------------
-# 6. Best-use tracks                                                               (anything in partner_tracks)
-# ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: ""
+  url: ""
   video: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 7. Which submission is judged, and the rest                                                   (every track)
-# ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
 final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: [{name: "Codex", model: "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Stage 0 implementation. Training and model evaluation on H200 are pending."           # free form: anything else the judges should know
-limitations: "The witness checks explicit arithmetic equalities. Correct equations alone do not establish that a derivation solves its word problem."     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
+builds_on:
+  - "https://github.com/whitecircle/halo"
+  - "https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  - "https://github.com/openai/grade-school-math/tree/3101c7d5072418e28b9008a6636bde82a006892c"
+  - "https://huggingface.co/datasets/ChilleD/SVAMP/tree/5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef"
+writeup: "https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena"
+artifacts:
+  - "scratch/gemma_stage3_submission/verified_metrics.json"
+  - "scratch/evals/evals"
+agents:
+  - {name: "Codex", model: "GPT-6"}
+  - {name: "Claude", model: "unrecorded"}
+  - {name: "Antigravity", model: "unrecorded"}
+notes: >-
+  Team lead @queelius, Alexander Richard Towell, Southern Illinois University Edwardsville (SIUE).
+  Acknowledged 2026-12-10. Public fork branch work-gemma. Substantial AI assistance from Claude, Codex and Antigravity.
+  This work builds on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055.
+  Operator-reported cost was about $9.0 on Modal, one H200, and $0 in external API fees. Hugging Face hosts
+  the model and is the destination for the dataset and static writeup. No teacher generations.
+  The AST audit took 0.053 ms per completion at the median on a local CPU, timed on all 4,800 rollouts after warmup.
+  The evaluator uses the bundled data and seeded two-stage generator. On a clean base checkout, run.command
+  reads the pinned evaluator from the participant’s Git history or public fork. Recreating the training pool
+  needs a fresh /tmp/gemma_outputs/datasets. The single-epoch recipe keeps one epoch checkpoint.
+  The measured run used vLLM for generation and Halo hopper-1.3.0 for training. Wall-clock rerun time is unmeasured.
+limitations: >-
+  Echo means the first nonspace character is <. In the base and inline answer-only runs, 187/300 and 196/300
+  two-stage reader outputs echoed. The observed rise has p=0.222. Every prepend run had 0/300.
+  Answer-only rewards varied on 17/300 prepended prompts, compared with 98/300 after rescoring the same
+  completions (5.76×). This measures the availability of a within-group training signal. Only one model size was tested.
+  A passing witness checks arithmetic, not the choice of operation. GSM8K exact fell from 95.33% to 94.00%
+  (p=0.109375). Cloze stayed at 177/180 with 0.00% observed forgetting, limited to these items.
+  The Arm 3b ablation used 2 epochs, learning rate 1.5e-5 and kl_beta=0.02 together. Arm 3 used 1 epoch,
+  learning rate 5e-6 and kl_beta=0. Neither a single ablation setting nor a broader retention effect is isolated.
 extra:
   model: "google/gemma-4-26B-A4B-it"
+  base_model_revision: "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  checkpoint_revision: "c7cff2839ae7b28b542262c5929a07034004bd6a"
+  author_orcid: "0000-0001-6443-9897"
