@@ -1,45 +1,35 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: `ft-gemma`
+- Model: `google/gemma-4-26B-A4B-it`
+- Team lead: @queelius
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Three offline GRPO arms test whether moving the scratchpad instruction before the question helps Gemma, and whether rewarding correct arithmetic adds a benefit. Gemma samples both placements on the same GSM8K training questions and seeds. The two prepend arms use identical completions. Training uses final answers without gold rationales.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Training and model evaluation on one H200 are pending.
 
 ## How to reproduce
 
-```bash
-# the one command from run.command in submission.yaml
-```
+The evaluator scores the base model by default. Pass the merged checkpoint with `--model` and select the corresponding placement for each trained arm.
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+```bash
+python -m witness_rl.eval --split all --placement prepend --seeds 42,137,2026
+```
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+The arithmetic witness, placement contrast and forgetting control follow Alex Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055. GSM8K and SVAMP snapshot revisions are pinned in `witness_rl/data.py`.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The witness checks explicit arithmetic equalities. Whether the model chose the right calculation for the word problem requires separate evidence. The English forgetting control measures accuracy on 60 cloze stems.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @queelius, 2026-12-10
