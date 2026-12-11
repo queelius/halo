@@ -920,8 +920,9 @@ def test_competition_hygiene_and_worktree_isolation() -> None:
             assert forbidden_home not in txt, f"Hardcoded personal path in {p}"
 
     # Zero edits to pyproject.toml, uv.lock, or core Halo files relative to competition branch
+    manifest = yaml.safe_load((REPO_ROOT / "competition/submission.yaml").read_text())
     diff_out = subprocess.check_output(
-        ["git", "-C", str(REPO_ROOT), "diff", "--name-only", "competition"],
+        ["git", "-C", str(REPO_ROOT), "diff", "--name-only", manifest["base_commit"], "--"],
         text=True,
     ).splitlines()
     for rel in diff_out:

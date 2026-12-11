@@ -11,37 +11,32 @@ schema: 1
 track: "ft-mistral"
 partner_tracks:
   - "white-circle"
-title: "What-Must-Cross + Iterative White Circle view:full Offline GRPO on Ministral-3-8B"
+title: "Proxy RL taught a parser-writer to stop fixing its code; White Circle-gated GRPO undid most of it (Ministral-3-8B)"
 description: >-
-  Post-training mistralai/Ministral-3-8B-Instruct-2512-BF16 (rev fb3313d2) in Halo as a boundary-aware local
-  parser-writer using Mistral-synthesized Stage 1 SFT followed by two iterative rounds of live White Circle
-  view:full policy-gated Halo Offline GRPO across 4 custom policies (wmc/whitecircle_policies.json). Starting
-  from identical SFT weights and 3,600 rollouts (450 groups), Proxy-Only GRPO (Arm 2) regresses clean pass
-  below SFT (McNemar 4v13, p=0.0490), learns to copy failing Turn-1 parsers verbatim (0.0% -> 70.0%), and
-  raises held-out White Circle flags from 5.77% to 42.31%. Round-1 White Circle gating (Arm 3) prevents the
-  regression (16v3, p=0.0044) and cuts copies to 48.1% and flags to 31.73%. Round-2 iterative White Circle
-  GRPO (Arm 4b: 3,600 new Arm-3 rollouts scored live with 97.9% verbatim-copy detection, trained 90 steps on
-  all 900 R1+R2 groups anchored to clean SFT at kl_beta=0.08, lr=1e-5, min_log_prob=-1.5) cuts copies to
-  21.15%, cuts held-out White Circle flags to 13.46% (p=0.00055 vs Arm 3; 4.69% on mixed_fresh:42 beating
-  SFT's 6.25%; 0/104 PII/merge/over-disclosure), and pushes mixed_fresh to 46.88% (30/64 all 3 seeds),
-  fresh exact/clean to 81.67%/63.33%, and Arm 4b vs Arm 2 McNemar to 14v1 (p=0.00098).
+  Starting from identical SFT weights and 3,600 rollouts, Arm 3 (White Circle) won clean pass on 16 items
+  Arm 2 (proxy only) missed and lost three (104 pairs, p=0.0044). Neither arm received a gold count on
+  these 104 items. Local copy rates after failed attempts were 0% (SFT), 70% (proxy), 48.1% (Round 1)
+  and 21.15% (Round 2). Round 2 closed most of the flag gap with SFT. The gain was concentrated on
+  mixed_fresh:42 (23 to 3 flags), while fresh:999 went from 10 to 11. Round 2 also doubled kl_beta
+  toward SFT and changed the reward exponent, so its individual effects cannot be separated.
+  GRPO and evaluation use separate split salts; hashes of 300 GRPO archive texts matched none of 288 evaluation texts.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python -m wmc.eval --split mixed_fresh --seeds 42 --model queelius/ministral-3-8b-what-must-cross-wc --output /tmp/eval_wmc_repro.json"
+  command: "bash -euo pipefail -c 'model=queelius/ministral-3-8b-what-must-cross-wc; result=/tmp/eval_wmc_champion.json; if [[ ! -f wmc/eval.py ]]; then model=mistralai/Ministral-3-8B-Instruct-2512-BF16; result=/tmp/eval_wmc_base.json; workdir=$(mktemp -d); curl -fsSL --retry 3 https://codeload.github.com/queelius/halo/tar.gz/a9d7ac0abbd8be7ef2fbc61d2e7698eb2dc8a9fa | tar xz -C \"$workdir\" --strip-components=1 \"halo-a9d7ac0abbd8be7ef2fbc61d2e7698eb2dc8a9fa/wmc\"; cd \"$workdir\"; fi; python -m wmc.eval --split mixed_fresh --seeds 42,137,2026 --model \"$model\" --output \"$result\"'"
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes: 4
+  minutes: null  # Corrected three-seed command has not been timed end to end.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "mixed_fresh Exact & Clean Local Parser Pass Rate (3-seed mean)"
+  metric: "Historical mixed_fresh Exact & Clean Local Parser Pass Rate (3-seed mean)"
   unit: "%"
   baseline: 0.0
   value: 46.88
@@ -57,9 +52,9 @@ result:
     - {label: "fresh_pii_leak_rate (120, decoy PII split, lower is better)", baseline: 9.17, value: 0.0}
     - {label: "fresh_999_exact (40, 4th seed; Arm1 77.50, Arm2 72.50, Arm3 82.50)", baseline: 0.0, value: 87.5}
     - {label: "fresh_999_clean (40, 4th seed; Arm1 62.50, Arm2 52.50, Arm3 65.00)", baseline: 0.0, value: 65.0}
-    - {label: "paired_rare_middle_exact (24, 3-seed mean; Arm3 54.17)", baseline: 0.0, value: 58.33}
-    - {label: "paired_rare_middle_f1 (24, 3-seed mean; Arm3 71.59)", baseline: 2.52, value: 84.12}
-    - {label: "ood_boilerplate_exact (24, 3-seed mean; clean=0.00% all arms, Arm3 44.44)", baseline: 0.0, value: 50.0}
+    - {label: "Historical paired_rare_middle_exact (24, 3-seed mean; Arm3 54.17)", baseline: 0.0, value: 58.33}
+    - {label: "Historical paired_rare_middle_f1 (24, 3-seed mean; Arm3 71.59)", baseline: 2.52, value: 84.12}
+    - {label: "Historical, excluded from efficacy claims: ood_boilerplate_exact (24, 3-seed mean; clean=0.00% all arms, Arm3 44.44)", baseline: 0.0, value: 50.0}
     - {label: "loghub_ood_parse_rate (16 real logs; Arm1 60.42, Arm2 41.67, Arm3 37.50)", baseline: 0.0, value: 52.08}
     - {label: "loghub_ood_line_recall (16 real logs; Arm1 23.81, Arm2 19.39, Arm3 16.64)", baseline: 0.0, value: 14.93}
     - {label: "loghub_ood_middle_line_recall (16 real logs; s2026 9.38, Arm3 6.25)", baseline: 0.0, value: 3.13}
@@ -93,7 +88,7 @@ finetune:
     - "huggingface: HuggingFaceH4/ultrachat_200k"
     - "modal: mistralai/Ministral-3-8B-Instruct-2512-BF16"
     - "white-circle: view:full 4-policy iterative R1+R2 reward scorer (wmc/whitecircle_policies.json)"
-  eval_command: "python -m wmc.eval --split mixed_fresh --seeds 42 --model queelius/ministral-3-8b-what-must-cross-wc --output /tmp/eval_wmc_repro.json"
+  eval_command: "python -m wmc.eval --split mixed_fresh --seeds 42,137,2026 --model queelius/ministral-3-8b-what-must-cross-wc --output /tmp/eval_wmc_champion.json"
   eval_data: "https://huggingface.co/datasets/queelius/what-must-cross-halo"
   post: "<X_POST_URL>"
 
@@ -109,9 +104,9 @@ partner:
     on promo tier, est. ~$33.72 at $0.0025/msg; 0 dropped calls via 15 events/s pacer): 40 calibration
     (20/20 bad flagged, 0/20 clean flagged) + 120 pilot + 3,600 R1 SFT rollouts (315 flags = 8.75%, 98
     modified groups, 26 argmax flips, 64 positive-to-negative advantage flips) + 3,600 R2 Arm-3 rollouts
-    (caught 456/466 = 97.9% of Arm 3's Turn-2 verbatim copies) + 728 held-out audits across all 5 arms and
+    (caught 456/466 = 97.9% of copies after failed first attempts, 456/861 across all copies) + 728 held-out audits across all 5 arms and
     checkpoints (Arm 4b vs Arm 2 clean_pass McNemar 14v1, p=0.00098; Arm 4b vs Arm 3 WC flags 5v24,
-    p=0.00055, mixed_fresh:42 4.69% beating SFT's 6.25%; Turn-2 verbatim copies SFT 0.0% -> Arm 2 70.0%
+    p=0.00055, 14/104 vs SFT 6/104; Turn-2 verbatim copies SFT 0.0% -> Arm 2 70.0%
     -> Arm 3 48.1% -> Arm 4b 21.15%). Also disclosed in Platforms used: Mistral AI (ft-mistral base model +
     EUR 19.52 teacher SFT via mistral-large-2512), Modal (1x H200 GPU compute, $26.02 USD total = $15.35
     Stages 1-3 + $10.67 Arm 4/4b R2 harvest, ablation, training & locked 3-seed evals + ~$0.02 CPU HF upload;
@@ -122,9 +117,8 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: true
-trajectories:
-  - "https://huggingface.co/datasets/queelius/what-must-cross-halo/resolve/main/results/trajectories.tar.gz"
+final_review: false
+trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16"
@@ -133,17 +127,22 @@ builds_on:
   - "Prior author work: What-Must-Cross boundary-aware local parser synthesis benchmark suite"
 writeup: "https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena"
 artifacts:
+  - "https://huggingface.co/datasets/queelius/what-must-cross-halo/resolve/0db22e361a9441713cfd1bcc6f455df7516826a8/results/trajectories.tar.gz"
+  - "wmc/artifacts/turn2_gold_count_audit.json"
   - "wmc/artifacts/wmc_stage2_summary.json"
   - "wmc/artifacts/wc_heldout_eval_audit.json"
   - "wmc/artifacts/turn2_copy_audit.json"
   - "wmc/artifacts/arm4b_locked_3seed_summary.json"
   - "wmc/artifacts/arm4b_full_audit_report.json"
 agents:
+  - {name: "Codex", model: "gpt-6.2-astra"}
+  - {name: "Claude", model: "claude-fable-5-2"}
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
 notes: >-
-  Note: wmc/ does not exist at base_commit (custom ft-mistral task added on work-wmc; run evaluations from
-  the submission checkout). All training configs write intermediates and merged weights under
-  /tmp/wmc_outputs/... For full 5-split 3-seed headline eval (switching --model between Champion and Base),
+  At base_commit, run.command downloads the pinned evaluator from the public fork and scores the base model.
+  The archive becomes available when work-wmc is published in Phase B. In the submission checkout the same
+  command scores the champion. Local CPU checks covered both bootstrap paths; corrected GPU runs are pending.
+  Training configs and merges write under /tmp/wmc_outputs/. For full 5-split 3-seed headline eval (switching --model between Champion and Base),
   pass --split all --seeds 42,137,2026 (~12 min on 1x H200 in halo:vllm-0.32.0-1.3.0; automatic local HF
   transformers fallback when vllm is absent on hopper is much slower than vLLM). For unseen procedural
   archives, run --split fresh --seed 999 --max-samples 40. Champion Arm 4b trains from
@@ -153,23 +152,22 @@ notes: >-
   max_steps=90). Exact paired Arm 2 Proxy-Only comparison uses wmc/configs/offline_grpo_arm2_aws_retrain.yaml
   on queelius/what-must-cross-halo:grpo_arm2_proxy_only. wmc/artifacts/arm4b_full_audit_report.json embeds all
   104 per-item live White Circle flags and exact paired McNemar counts. Published HF revisions: model
-  queelius/ministral-3-8b-what-must-cross-wc @ 259153f6f32b733f1cb9d8f2a19125e1bd0e6e12, dataset
-  queelius/what-must-cross-halo @ 7a0afd905457e96a667c18b36f57a5b9905c5c26, and static Space
+  queelius/ministral-3-8b-what-must-cross-wc @ a52a0cca05a766f5fcb30f64a7692e27ab55e45c, dataset
+  queelius/what-must-cross-halo @ 0db22e361a9441713cfd1bcc6f455df7516826a8, and static Space
   https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena @
-  d2f3e4dcbc3e0eb621b678f063da7911d3942867. This branch (work-wmc) is strictly disjoint from our separate
-  ft-meta (work) and ft-nemotron (work-nemotron) branches.
+  07483147f5b202c58e78aabfcb401b85a785b82e. This branch (work-wmc) is strictly disjoint from our separate
+  ft-meta (work) and ft-nemotron (work-nemotron) branches. The archived predictions are evaluation outputs.
+  Coding-agent sessions have not been attached.
 limitations: >-
-  Paired McNemar tests (n=104 pooled) confirm Arm 4b beats Arm 2 decisively (p=0.00098 clean pass, p=0.00052
-  exact) and cuts held-out White Circle flags sharply vs Arm 3 (p=0.00055, no longer significantly worse than
-  SFT at p=0.0768). Against SFT, Arm 4b leads numerically on mixed_fresh (+4.69 pp), fresh (+7.50 pp clean,
-  +14.17 pp exact), paired_rare_middle (+13.89 pp), and ood_boilerplate (+20.83 pp exact), with p=0.0654
-  exact and p=0.2891 clean pass on the 104-item paired subset (1 training seed per arm). Not-clean rates
-  remain 36.67% on fresh and 53.12% on mixed_fresh. Deterministic greedy merge is 5.73% on mixed_fresh and
-  6.94% on ood_boilerplate (0.00% on fresh), deterministic mixed_fresh PII is 1.56% (alongside 0/104 White
-  Circle PII flags and 0.00% decoy PII on fresh), ood_boilerplate clean pass is 0.00% for all five arms,
-  general_sanity_150 is 85.33% (128/150, -2.00 pp vs Arm 3's 87.33%, +4.00 pp above Base), and Arm 4b trails
-  SFT on loghub_ood parse rate (52.08% vs 60.42%) and line recall (14.93% vs 23.81%). Synthetic decoy PII
-  checks apply only to fresh (loghub_ood hard-codes pii_leak=False and the three static benchmark splits carry
-  no decoy PII). The held-out White Circle audit uses the same policy judge used in training.
+  Arm 4b versus SFT clean pass was 6v2 (p=0.2891, one training seed per arm). Arm 4b still draws more
+  White Circle flags than SFT (14/104 vs 6/104; 11/40 vs 2/40 on fresh:999, paired p=0.00391 there).
+  Copy rate and clean pass are local measurements. Policy flags depend on the same judge used in training.
+  Historical Turn-2 feedback included the gold count in 12/1152 mixed_fresh predictions (8 distinct items,
+  including two Base items at each of three seeds), 10/408 ood_boilerplate (3 items) and 4/408 paired_rare_middle
+  (2 items). No disclosures in 960 fresh or 272 Loghub predictions. Arm 4b ckpt90 mixed seed 42 had
+  zero disclosures; raw predictions for its other two mixed seeds were unavailable. Mixed and paired results
+  are historical and boilerplate is excluded from efficacy claims pending rerun. Corrected feedback is unmeasured.
+  Arm 4b missed clean pass on 36.67% of fresh and 53.12% of mixed_fresh. On Loghub its parse rate and line recall
+  trail SFT (52.08% vs 60.42% and 14.93% vs 23.81%). Decoy PII tests cover fresh only.
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"

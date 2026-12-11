@@ -1,5 +1,6 @@
 {
   "method": "Read every saved *.predictions.jsonl in wmc/artifacts and scratch/wmc_*. Parse the local_verifier object in the sandbox_feedback sent on Turn 2. Count mega_record_collapse(predicted/gold,avg=...) once per affected prediction and verify its denominator against the split loaded by wmc.generator. One-turn rows have no sandbox feedback. Files in the archived trajectories are byte-identical duplicates. Summary-only runs cannot establish what the model saw.",
+  "repair_verification": "Replayed the 26 affected first-turn replies through the corrected verifier. For all 26, Turn-2 feedback was byte-identical with the gold records present and removed. No new model generation ran.",
   "totals": {
     "fresh": {
       "files": 24,
