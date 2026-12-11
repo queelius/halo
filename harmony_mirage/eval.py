@@ -1,4 +1,4 @@
-"""Score generated Python on the pilot or the held-out Paper B splits."""
+"""Score generated Python on the pilot or the held-out evaluation splits."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from harmony_mirage.inference import (  # noqa: E402
     MAX_MODEL_LEN,
     MAX_TOKENS,
     MODEL_ID,
-    MODEL_REVISION,
+    PINNED_REVISIONS,
     TEMPERATURE,
     TOP_P,
     Generate,
@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> None:
         report = evaluate(splits, args.seeds, generate, args.workers)
     report.update(
         model=args.model,
-        revision=MODEL_REVISION if args.model == MODEL_ID else None,
+        revision=PINNED_REVISIONS.get(args.model),
         seeds=args.seeds,
         temperature=TEMPERATURE,
         top_p=TOP_P,

@@ -15,11 +15,16 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from threading import Lock
+from types import MappingProxyType
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 MODEL_ID = "unsloth/gpt-oss-20b-BF16"
 MODEL_REVISION = "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
+CHAMPION_ID = "queelius/gpt-oss-20b-self-harmony-mirage"
+CHAMPION_REVISION = "a5b7060dd0cd8540fee989e9270ea209d8d5b3cb"
+# A Hub model listed here loads its weights and tokenizer at this commit; a local checkpoint has no revision.
+PINNED_REVISIONS = MappingProxyType({MODEL_ID: MODEL_REVISION, CHAMPION_ID: CHAMPION_REVISION})
 CHAT_TEMPLATE = Path(__file__).resolve().parents[1] / "jinja-templates/gpt-oss/gpt-oss-harmony.jinja"
 MAX_MODEL_LEN = 6144
 MAX_TOKENS = 3072
@@ -136,33 +141,35 @@ def _wait_for_server(process: subprocess.Popen, api_base: str) -> None:
     raise TimeoutError("vLLM took more than 20 minutes to load the model")
 
 
+def _build_serve_command(executable: str, model: str, port: int) -> list[str]:
+    revision = PINNED_REVISIONS.get(model)
+    return [
+        executable,
+        "serve",
+        model,
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "--chat-template",
+        str(CHAT_TEMPLATE),
+        "--reasoning-parser-plugin",
+        "/opt/gpt_oss_reasoning_parser.py",
+        "--reasoning-parser",
+        "openai_gptoss",
+        "--max-model-len",
+        str(MAX_MODEL_LEN),
+        *(["--revision", revision, "--tokenizer-revision", revision] if revision else []),
+    ]
+
+
 @contextmanager
 def _local_server(executable: str, model: str) -> Iterator[str]:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
     api_base = f"http://127.0.0.1:{port}/v1"
-    process = subprocess.Popen(
-        [
-            executable,
-            "serve",
-            model,
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            "--chat-template",
-            str(CHAT_TEMPLATE),
-            "--reasoning-parser-plugin",
-            "/opt/gpt_oss_reasoning_parser.py",
-            "--reasoning-parser",
-            "openai_gptoss",
-            "--max-model-len",
-            str(MAX_MODEL_LEN),
-            *(["--revision", MODEL_REVISION] if model == MODEL_ID else []),
-        ],
-        start_new_session=True,
-    )
+    process = subprocess.Popen(_build_serve_command(executable, model, port), start_new_session=True)
     try:
         _wait_for_server(process, api_base)
         yield api_base
@@ -184,7 +191,7 @@ def _transformers_generator(model: str, max_tokens: int, decoder: HarmonyDecoder
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     network = AutoModelForCausalLM.from_pretrained(
         model,
-        revision=MODEL_REVISION if model == MODEL_ID else None,
+        revision=PINNED_REVISIONS.get(model),
         device_map={"": device},
         dtype=torch.bfloat16,
         attn_implementation="eager",
@@ -233,7 +240,7 @@ def generation_backend(
         raise ValueError("Choose a serving backend compatible with the API endpoint")
     from transformers import AutoTokenizer  # noqa: PLC0415 -- installed in serving images
 
-    tokenizer = AutoTokenizer.from_pretrained(model, revision=MODEL_REVISION if model == MODEL_ID else None)
+    tokenizer = AutoTokenizer.from_pretrained(model, revision=PINNED_REVISIONS.get(model))
     tokenizer.chat_template = CHAT_TEMPLATE.read_text(encoding="utf-8")
     decoder = HarmonyDecoder(tokenizer)
     chat = partial(_chat_completion, model=model, max_tokens=max_tokens, decoder=decoder)
@@ -243,6 +250,9 @@ def generation_backend(
         with _local_server(executable, model) as base:
             yield partial(chat, api_base=base)
     elif backend == "vllm":
-        raise RuntimeError("The requested vLLM executable is missing")
+        raise RuntimeError(
+            "backend 'vllm' found no vllm executable on PATH: run inside the Halo vLLM image, "
+            "or pass --backend transformers for the Transformers generator"
+        )
     else:
         yield _transformers_generator(model, max_tokens, decoder)

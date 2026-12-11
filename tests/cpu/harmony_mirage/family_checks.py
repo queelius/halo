@@ -1,4 +1,4 @@
-"""Small, independent exact oracles for the Paper B integer tasks."""
+"""Small, independent exact oracles for the Harmony Mirage integer tasks."""
 
 import itertools
 import json

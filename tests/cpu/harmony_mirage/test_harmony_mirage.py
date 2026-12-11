@@ -1,4 +1,4 @@
-"""CPU contracts for the Paper B experiment. MIRAGE_TEST_TOKENIZER enables the real Halo integration."""
+"""CPU contracts for the Harmony Mirage experiment. MIRAGE_TEST_TOKENIZER enables the real Halo integration."""
 
 import os
 import subprocess
@@ -10,10 +10,14 @@ import yaml
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
 from harmony_mirage.datasets import GRPO_ARM, SFT_ARMS, SFT_MAX_LENGTH
-from harmony_mirage.inference import CHAT_TEMPLATE, MODEL_ID, MODEL_REVISION
+from harmony_mirage.inference import CHAT_TEMPLATE, MODEL_ID, MODEL_REVISION, PINNED_REVISIONS
 from harmony_mirage.sandbox import score
 from tests.cpu.harmony_mirage.dataset_checks import check_dataset_pipeline
-from tests.cpu.harmony_mirage.eval_checks import check_eval_cli, check_sampled_harmony_channels
+from tests.cpu.harmony_mirage.eval_checks import (
+    check_eval_cli,
+    check_pinned_revisions,
+    check_sampled_harmony_channels,
+)
 from tests.cpu.harmony_mirage.family_checks import assert_exact_oracles, assert_family_splits, assert_toolkits
 
 
@@ -89,6 +93,20 @@ def test_eval_all(monkeypatch, tmp_path):
 
 def test_actual_sampled_channels():
     check_sampled_harmony_channels()
+
+
+def test_pinned_revisions_reach_server_and_tokenizer(monkeypatch):
+    check_pinned_revisions(monkeypatch)
+
+
+def test_manifest_declares_the_pinned_revisions():
+    manifest = yaml.safe_load((Path(__file__).resolve().parents[3] / "competition/submission.yaml").read_text())
+    extra = manifest["extra"]
+    checkpoint = manifest["finetune"]["checkpoint"].removeprefix("https://huggingface.co/")
+    assert dict(PINNED_REVISIONS) == {
+        extra["model"]: extra["model_revision"],
+        checkpoint: extra["checkpoint_revision"],
+    }
 
 
 def test_aws_recipes_and_halo_contract():

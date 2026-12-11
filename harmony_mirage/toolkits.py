@@ -1,4 +1,4 @@
-"""Exact finite-field and sequence algorithms adapted from Alexander Towell’s Paper B toolkits."""
+"""Exact finite-field and sequence algorithms adapted from The Asymmetric Reasoning-Extraction Mirage."""
 
 from collections.abc import Sequence
 

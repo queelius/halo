@@ -1,13 +1,27 @@
-"""Deterministic evaluator and serving-response checks for the Paper B benchmark."""
+"""Deterministic evaluator and serving-response checks for the Harmony Mirage benchmark."""
 
 import json
+import sys
 from contextlib import nullcontext
+from types import ModuleType
 
 import pytest
 
 from harmony_mirage import eval as evaluator
+from harmony_mirage import inference
 from harmony_mirage.families import ClosureProblem
-from harmony_mirage.inference import Generation, HarmonyDecoder, _vllm_response
+from harmony_mirage.inference import (
+    CHAMPION_ID,
+    CHAMPION_REVISION,
+    MODEL_REVISION,
+    PINNED_REVISIONS,
+    Generation,
+    HarmonyDecoder,
+    _build_serve_command,
+    _vllm_response,
+)
+
+LOCAL_CHECKPOINT = "/data/runs/self_harmony/checkpoint-27"
 
 
 def check_eval_cli(monkeypatch, tmp_path):
@@ -60,6 +74,45 @@ def check_eval_cli(monkeypatch, tmp_path):
     assert report["seeds"] == [42, 137]
     assert report["max_tokens"] == 3072
     assert report["max_model_len"] == 6144
+    assert report["revision"] == MODEL_REVISION
+    for model, revision in ((CHAMPION_ID, CHAMPION_REVISION), (LOCAL_CHECKPOINT, None)):
+        evaluator.main(["--model", model, "--split", "pilot", "--seeds", "42", "--output", str(output)])
+        report = json.loads(output.read_text())
+        assert (report["model"], report["revision"]) == (model, revision)
+
+
+def check_pinned_revisions(monkeypatch):
+    """Each pinned Hub model serves and tokenizes at its commit; a local checkpoint passes no revision."""
+    for model, revision in PINNED_REVISIONS.items():
+        command = _build_serve_command("vllm", model, 8000)
+        for flag in ("--revision", "--tokenizer-revision"):
+            assert command[command.index(flag) + 1] == revision
+    local = _build_serve_command("vllm", LOCAL_CHECKPOINT, 8000)
+    assert "--revision" not in local and "--tokenizer-revision" not in local
+
+    loaded = []
+
+    class Tokenizer:
+        def convert_tokens_to_ids(self, token):
+            return 0
+
+    class AutoTokenizer:
+        @staticmethod
+        def from_pretrained(model, revision):
+            loaded.append((model, revision))
+            return Tokenizer()
+
+    transformers = ModuleType("transformers")
+    transformers.AutoTokenizer = AutoTokenizer
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+    for model in (*PINNED_REVISIONS, LOCAL_CHECKPOINT):
+        with inference.generation_backend(model, api_base="http://127.0.0.1:9/v1"):
+            pass
+    assert loaded == [*PINNED_REVISIONS.items(), (LOCAL_CHECKPOINT, None)]
+
+    monkeypatch.setattr(inference.shutil, "which", lambda name: None)
+    with pytest.raises(RuntimeError, match="no vllm executable"), inference.generation_backend(backend="vllm"):
+        pass
 
 
 def check_sampled_harmony_channels():

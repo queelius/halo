@@ -1,4 +1,7 @@
-"""Seeded integer problems adapted from Alexander Richard Towell’s small-model-harnesses Paper B."""
+"""Seeded integer problems adapted from The Asymmetric Reasoning-Extraction Mirage.
+
+The manuscript is Paper B of Alexander Richard Towell’s small-model-harnesses project.
+"""
 
 from __future__ import annotations
 

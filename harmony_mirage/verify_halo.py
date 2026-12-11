@@ -16,14 +16,14 @@ from halo.data.collators.padded import DataCollatorForCompletionOnlyLM
 from halo.data.pipeline.text_rows import tokenize_training_row
 from halo.data.turn_markers import resolve_eos_token_ids
 from halo.trainers.grpo.offline.group_rows import tokenize_offline_grpo_rows
-from harmony_mirage.inference import CHAT_TEMPLATE, MODEL_ID, MODEL_REVISION
+from harmony_mirage.inference import CHAT_TEMPLATE, MODEL_ID, MODEL_REVISION, PINNED_REVISIONS
 from scripts.training.grpo.offline import render_offline_grpo_row
 
 CONFIGS = Path(__file__).parent / "configs"
 
 
 def verify(tokenizer_path: str = MODEL_ID) -> None:
-    revision = MODEL_REVISION if tokenizer_path == MODEL_ID else None
+    revision = PINNED_REVISIONS.get(tokenizer_path)
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, revision=revision)
     tokenizer.chat_template = CHAT_TEMPLATE.read_text()
     eos = resolve_eos_token_ids(
