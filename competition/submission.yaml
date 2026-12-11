@@ -12,6 +12,8 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 run:
   # Run inside the public Halo vLLM 1.3.0 image for the measured backend.
   # Auto also allows the trainer image to run the comparison with Transformers.
+  # A checkout without the evaluator, such as the base commit, fetches it at the commit that pins
+  # both model revisions and scores the base model.
   command: >-
     bash -euo pipefail -c '
     model=queelius/gpt-oss-20b-self-harmony-mirage;
@@ -19,7 +21,7 @@ run:
     if [ ! -f harmony_mirage/eval.py ]; then
     model=unsloth/gpt-oss-20b-BF16;
     output=/tmp/gptoss_base_eval.json;
-    ref=e17efeefbbd04a6fa7ea4a24a102099ef79bc15e;
+    ref=413808a5232a8591c3ae4ea2be9d1f81950cded9;
     harness=$(mktemp -d /tmp/gptoss-eval.XXXXXX);
     cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
     if git cat-file -e "$ref:harmony_mirage/eval.py" 2>/dev/null; then
@@ -36,7 +38,7 @@ run:
   config: "harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: null
+  minutes: null  # not timed from a clean checkout; notes give the observed Modal job times
 
 result:
   metric: "Exact integer output from generated Python"
@@ -49,9 +51,14 @@ result:
     One H200, Halo 1.3.0 with vLLM 0.32.0. Identical prompts for 330 tasks across 7 families,
     990 paired task-seed samples per arm. Seeds 42,137,2026, temperature 0.7, top-p 0.95,
     3072 generated tokens, 6144-token context, 3-second execution limit. Target N about 10^10 to 10^13.
-    The distinct seed-42 pilot scored 4/35. Self Harmony got 242/990 and Base got 117/990.
-    McNemar p-values are two-sided at task-seed level. Repeated seeds on a task may be dependent.
+    The distinct seed-42 pilot scored 4/35. Self Harmony got 242/990 and Base got 117/990,
+    a gain of 12.63 points overall and 11.33 points on unseen families (106/300 against 72/300).
+    McNemar p-values are exact and two-sided at task-seed level. Repeated seeds on a task may be dependent.
     Point units are percent. Baseline is Base unless the label names the Self Harmony checkpoint.
+    A seed-42 point is the seed-42 slice of a three-seed run or a run scored at seed 42 only.
+    First-schedule points come from the first training round, one epoch at 5e-6. Every numbered arm
+    trained three epochs at 8e-5. Standalone seed-42 points are separate runs of the same checkpoints
+    and are not in the pooled counts.
   points:
     - {label: "Arm 2 · Self Harmony overall accuracy (paired p=4.11e-18)", baseline: 11.82, value: 24.44}
     - {label: "Arm 1 · Frontier code only overall accuracy (paired p=0.7)", baseline: 11.82, value: 12.42}
@@ -64,10 +71,10 @@ result:
     - {label: "In-family accuracy, Arm 1 · Frontier code only", baseline: 4.80, value: 11.73}
     - {label: "In-family accuracy, Arm 3b · Compressed frontier Harmony", baseline: 4.80, value: 13.33}
     - {label: "In-family accuracy, Arm 4b · Stale-rollout GRPO", baseline: 4.80, value: 12.53}
-    - {label: "Unseen families accuracy, Arm 2 · Self Harmony", baseline: 24.00, value: 35.33}
-    - {label: "Unseen families accuracy, Arm 1 · Frontier code only", baseline: 24.00, value: 11.67}
-    - {label: "Unseen families accuracy, Arm 3b · Compressed frontier Harmony", baseline: 24.00, value: 16.67}
-    - {label: "Unseen families accuracy, Arm 4b · Stale-rollout GRPO", baseline: 24.00, value: 28.67}
+    - {label: "Unseen families accuracy, Arm 2 · Self Harmony (paired p=0.000374)", baseline: 24.00, value: 35.33}
+    - {label: "Unseen families accuracy, Arm 1 · Frontier code only (paired p=6.46e-06)", baseline: 24.00, value: 11.67}
+    - {label: "Unseen families accuracy, Arm 3b · Compressed frontier Harmony (paired p=0.0169)", baseline: 24.00, value: 16.67}
+    - {label: "Unseen families accuracy, Arm 4b · Stale-rollout GRPO (paired p=0.151)", baseline: 24.00, value: 28.67}
     - {label: "Fresh mixed accuracy, Arm 2 · Self Harmony", baseline: 8.57, value: 22.86}
     - {label: "Fresh mixed accuracy, Arm 1 · Frontier code only", baseline: 8.57, value: 13.97}
     - {label: "Fresh mixed accuracy, Arm 3b · Compressed frontier Harmony", baseline: 8.57, value: 13.97}
@@ -104,16 +111,19 @@ result:
     - {label: "Arm 1 · Frontier code only overall truncation", baseline: 72.32, value: 0.30}
     - {label: "Arm 3b · Compressed frontier Harmony overall truncation", baseline: 72.32, value: 1.52}
     - {label: "Arm 4b · Stale-rollout GRPO overall truncation", baseline: 72.32, value: 68.79}
-    - {label: "Mirage2 Arm 3a · Raw frontier Harmony seed-42 accuracy (paired p=0.0807)", baseline: 14.24, value: 10.61}
-    - {label: "Mirage2 Arm 3a · Raw frontier Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=1.7e-12)", baseline: 26.06, value: 10.61}
-    - {label: "Mirage1 · Frontier code only seed-42 accuracy (paired p=0.59)", baseline: 14.24, value: 12.73}
-    - {label: "Mirage1 · Frontier code only seed-42 accuracy vs Arm 2 Self Harmony (paired p=3.85e-07)", baseline: 26.06, value: 12.73}
-    - {label: "Mirage1 · Self Harmony seed-42 accuracy (paired p=0.542)", baseline: 14.24, value: 15.76}
-    - {label: "Mirage1 · Self Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=9.61e-05)", baseline: 26.06, value: 15.76}
-    - {label: "Mirage1 · Raw frontier Harmony seed-42 accuracy (paired p=0.0213)", baseline: 14.24, value: 9.09}
-    - {label: "Mirage1 · Raw frontier Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=5.77e-12)", baseline: 26.06, value: 9.09}
-    - {label: "Mirage1 · Base GRPO seed-42 accuracy (paired p=0.243)", baseline: 14.24, value: 16.97}
-    - {label: "Mirage1 · Base GRPO seed-42 accuracy vs Arm 2 Self Harmony (paired p=0.000643)", baseline: 26.06, value: 16.97}
+    - {label: "Arm 3a · Raw frontier Harmony seed-42 accuracy (paired p=0.0807)", baseline: 14.24, value: 10.61}
+    - {label: "Arm 3a · Raw frontier Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=1.7e-12)", baseline: 26.06, value: 10.61}
+    - {label: "First schedule · Frontier code only seed-42 accuracy (paired p=0.59)", baseline: 14.24, value: 12.73}
+    - {label: "First schedule · Frontier code only seed-42 accuracy vs Arm 2 Self Harmony (paired p=3.85e-07)", baseline: 26.06, value: 12.73}
+    - {label: "First schedule · Self Harmony seed-42 accuracy (paired p=0.542)", baseline: 14.24, value: 15.76}
+    - {label: "First schedule · Self Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=9.61e-05)", baseline: 26.06, value: 15.76}
+    - {label: "First schedule · Raw frontier Harmony seed-42 accuracy (paired p=0.0213)", baseline: 14.24, value: 9.09}
+    - {label: "First schedule · Raw frontier Harmony seed-42 accuracy vs Arm 2 Self Harmony (paired p=5.77e-12)", baseline: 26.06, value: 9.09}
+    - {label: "Offline GRPO from Base seed-42 accuracy (paired p=0.243)", baseline: 14.24, value: 16.97}
+    - {label: "Offline GRPO from Base seed-42 accuracy vs Arm 2 Self Harmony (paired p=0.000643)", baseline: 26.06, value: 16.97}
+    - {label: "Standalone seed-42 run, Arm 1 · Frontier code only, 30/330 (paired p=0.027); its three-seed run scored 33/330 at seed 42", baseline: 14.24, value: 9.09}
+    - {label: "Standalone seed-42 run, Arm 2 · Self Harmony, 86/330 (paired p=5.27e-06); its three-seed run scored 86/330 at seed 42", baseline: 14.24, value: 26.06}
+    - {label: "Standalone seed-42 run, Arm 3b · Compressed frontier Harmony, 51/330 (paired p=0.672); its three-seed run scored 53/330 at seed 42", baseline: 14.24, value: 15.45}
 
 
 optimization:
@@ -142,8 +152,9 @@ finetune:
   generated_with:
     - "Local vLLM: unsloth/gpt-oss-20b-BF16 (Arm 2 and offline GRPO rollouts)"
     - "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (teacher comparisons only)"
-  eval_command: "python3 -m harmony_mirage.eval --model queelius/gpt-oss-20b-self-harmony-mirage --split all --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
-  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/trajectories.tar.gz"
+    - "Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 (shortened the teacher reasoning for Arm 3b only)"
+  eval_command: "python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split all --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
+  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/eval_tasks.jsonl"
   post: "<X_POST_URL>"
 
 partner:
@@ -154,27 +165,40 @@ partner:
 final_review: false
 trajectories: []
 builds_on:
-  - "Towell, Fujinoki and Gultepe, The Asymmetric Reasoning-Extraction Mirage (Paper B, unpublished manuscript)"
+  - "Towell, Fujinoki and Gultepe, The Asymmetric Reasoning-Extraction Mirage (unpublished manuscript, source of the puzzle generator and exact solvers)"
   - "OpenAI GPT-OSS and the Unsloth BF16 export: https://huggingface.co/unsloth/gpt-oss-20b-BF16"
   - "Halo: https://github.com/whitecircle/halo"
 writeup: "https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena"
 artifacts:
   - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/verified_metrics.json"
   - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/trajectories.tar.gz"
-agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}]
+agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}, {name: "Claude", model: "claude-fable-5-2"}]
 notes: >-
   Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss.
-  The merged BF16 mirage2 champion is Arm 2 self_harmony, checkpoint-27.
+  The merged BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1
+  name the Base runs and the first training round, and mirage2 and m2 name the final round.
   The recipe uses merge_expert_lora_on_save: true. Operator estimates are about $25 for Modal
   (pilot, harvest, training and evaluation) and $3 for Nebius Token Factory (teacher comparisons).
   Arm 2 used $0 in external teacher APIs. Hugging Face hosts the model, dataset and static Space.
+  run.minutes is empty because the command has not been timed from a clean checkout. The Modal jobs
+  that ran this evaluation took 61 minutes for Self Harmony and 63 minutes for Base, each on one H200
+  with the model read from a Modal volume. The evaluator loads both Hub models, weights and tokenizer,
+  at the revisions in extra. eval_command selects vLLM, the measured backend, and stops without it.
+  eval_data lists the 330 evaluation prompts with their oracle integers.
 limitations: >-
-  Arm 2 still truncated 596/990 (60.2%) and solved 0/120 poly_weighted_sum samples.
-  Arms 1 and 3b truncated only 0.3% to 1.5% but scored below Base on unseen families.
-  Arm 3b compressed teacher thinking 8.3× by characters and kept the same final code as Arm 1 and Arm 3a.
-  Full SFT datasets differ in family mix, task count and code. This is one training seed.
+  Arm 2 still truncated 596/990 (60.2%), against 72.32% for Base. Every arm, Base included, solved
+  0/120 poly_weighted_sum samples. Self traces exist only for the 69 tasks Base solved at least once
+  in four tries. Arms 1 and 3b truncated only 0.3% to 1.5% but scored below Base on unseen families.
+  Arm 3b kept the same final code as Arm 1 and Arm 3a, with teacher thinking shortened 8.3-fold in
+  characters. That step ran as a one-off script outside the repository, so the Arm 3b rows are
+  published but dataset_code does not rebuild them.
+  Full SFT datasets differ in family mix, task count and code. This is one training seed, and the SFT
+  schedule was changed once, after the first round's seed-42 scores on this evaluation set.
   No refreshed-rollout GRPO control or broad regression suite was measured. Seed-42 ablations use
-  the seed-42 slice of the pooled champion report. Mirage1 SFT used one epoch at 5e-6.
+  the seed-42 slice of the pooled champion report. First-schedule SFT used one epoch at 5e-6.
+  Standalone seed-42 runs of Arms 1, 2 and 3b scored 30/330, 86/330 and 51/330, against 33, 86 and 53
+  for the seed-42 slice of their three-seed runs. 23, 50 and 20 task outcomes differed between the two
+  runs, so a seed does not fix the samples on this vLLM setup. The headline uses the three-seed runs.
 extra:
   model: "unsloth/gpt-oss-20b-BF16"
   model_revision: "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
