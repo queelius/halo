@@ -243,8 +243,8 @@
         },
         "think_4096": {
           "total": 360,
-          "parse_rate": 80.84,
-          "verdict_acc": 76.95,
+          "parse_rate": 80.83,
+          "verdict_acc": 76.94,
           "quote_verbatim_rate": 70.56,
           "quote_fabrication_rate": 8.06,
           "strict_grounded_acc": 61.39,
@@ -428,19 +428,25 @@
           "verdict_acc": 89.72,
           "quote_verbatim_rate": 80.83,
           "quote_fabrication_rate": 13.89,
-          "strict_grounded_acc": 70.55,
+          "strict_grounded_acc": 70.56,
           "avg_completion_tokens": 125.57,
-          "truncation_rate": 0.0
+          "truncation_rate": 0.0,
+          "strict_grounded_count": 254,
+          "quote_fabrication_count": 50,
+          "truncation_count": 0
         },
         "think_4096": {
           "total": 360,
-          "parse_rate": 76.95,
+          "parse_rate": 76.94,
           "verdict_acc": 72.5,
           "quote_verbatim_rate": 68.89,
           "quote_fabrication_rate": 5.56,
           "strict_grounded_acc": 60.0,
           "avg_completion_tokens": 2293.63,
-          "truncation_rate": 21.67
+          "truncation_rate": 21.67,
+          "strict_grounded_count": 216,
+          "quote_fabrication_count": 20,
+          "truncation_count": 78
         }
       },
       "eval_ood_hosts": {
@@ -612,9 +618,9 @@
       "pooled_360": {
         "nothink_1024": {
           "total": 360,
-          "parse_rate": 96.95,
+          "parse_rate": 96.94,
           "verdict_acc": 90.0,
-          "quote_verbatim_rate": 80.84,
+          "quote_verbatim_rate": 80.83,
           "quote_fabrication_rate": 13.89,
           "strict_grounded_acc": 70.56,
           "avg_completion_tokens": 123.2,
@@ -821,7 +827,7 @@
           "total": 360,
           "parse_rate": 79.17,
           "verdict_acc": 74.72,
-          "quote_verbatim_rate": 68.05,
+          "quote_verbatim_rate": 68.06,
           "quote_fabrication_rate": 7.78,
           "strict_grounded_acc": 58.89,
           "avg_completion_tokens": 2279.7,
@@ -1000,23 +1006,29 @@
       "pooled_360": {
         "nothink_1024": {
           "total": 360,
-          "parse_rate": 95.84,
+          "parse_rate": 95.83,
           "verdict_acc": 89.44,
           "quote_verbatim_rate": 81.11,
           "quote_fabrication_rate": 12.78,
-          "strict_grounded_acc": 70.84,
+          "strict_grounded_acc": 70.83,
           "avg_completion_tokens": 124.83,
-          "truncation_rate": 0.0
+          "truncation_rate": 0.0,
+          "strict_grounded_count": 255,
+          "quote_fabrication_count": 46,
+          "truncation_count": 0
         },
         "think_4096": {
           "total": 360,
-          "parse_rate": 75.55,
+          "parse_rate": 75.56,
           "verdict_acc": 70.83,
           "quote_verbatim_rate": 65.56,
           "quote_fabrication_rate": 7.22,
-          "strict_grounded_acc": 58.34,
+          "strict_grounded_acc": 58.33,
           "avg_completion_tokens": 2399.8,
-          "truncation_rate": 21.39
+          "truncation_rate": 21.39,
+          "strict_grounded_count": 210,
+          "quote_fabrication_count": 26,
+          "truncation_count": 77
         }
       },
       "eval_ood_hosts": {
@@ -1188,9 +1200,9 @@
       "pooled_360": {
         "nothink_1024": {
           "total": 360,
-          "parse_rate": 94.45,
+          "parse_rate": 94.44,
           "verdict_acc": 87.5,
-          "quote_verbatim_rate": 80.84,
+          "quote_verbatim_rate": 80.83,
           "quote_fabrication_rate": 11.39,
           "strict_grounded_acc": 70.28,
           "avg_completion_tokens": 121.93,
@@ -1202,7 +1214,7 @@
         "think_4096": {
           "total": 360,
           "parse_rate": 78.89,
-          "verdict_acc": 75.55,
+          "verdict_acc": 75.56,
           "quote_verbatim_rate": 69.72,
           "quote_fabrication_rate": 6.94,
           "strict_grounded_acc": 60.28,
@@ -1376,7 +1388,14 @@
           71.67,
           71.11,
           71.67
-        ]
+        ],
+        "count_per_seed": [
+          258,
+          256,
+          258
+        ],
+        "count_total": 772,
+        "n_total": 1080
       },
       "pooled_360_fab": {
         "mean": 12.69,
@@ -1385,7 +1404,14 @@
           12.5,
           12.5,
           13.06
-        ]
+        ],
+        "count_per_seed": [
+          45,
+          45,
+          47
+        ],
+        "count_total": 137,
+        "n_total": 1080
       },
       "pooled_360_verdict": {
         "mean": 90.46,
@@ -1444,13 +1470,20 @@
     },
     "think_4096": {
       "pooled_360_strict": {
-        "mean": 59.73,
-        "std": 1.95,
+        "mean": 59.72,
+        "std": 1.94,
         "per_seed": [
           58.89,
-          58.34,
-          61.95
-        ]
+          58.33,
+          61.94
+        ],
+        "count_per_seed": [
+          212,
+          210,
+          223
+        ],
+        "count_total": 645,
+        "n_total": 1080
       },
       "pooled_360_fab": {
         "mean": 6.2,
@@ -1459,15 +1492,22 @@
           7.78,
           7.5,
           3.33
-        ]
+        ],
+        "count_per_seed": [
+          28,
+          27,
+          12
+        ],
+        "count_total": 67,
+        "n_total": 1080
       },
       "pooled_360_verdict": {
-        "mean": 73.79,
+        "mean": 73.8,
         "std": 0.85,
         "per_seed": [
           74.72,
           73.61,
-          73.05
+          73.06
         ]
       },
       "pooled_360_avg_tokens": {
@@ -1481,7 +1521,7 @@
       },
       "eval_ood_hosts_strict": {
         "mean": 59.31,
-        "std": 2.3,
+        "std": 2.29,
         "per_seed": [
           57.08,
           59.17,
@@ -1490,7 +1530,7 @@
       },
       "eval_ood_hosts_fab": {
         "mean": 5.97,
-        "std": 3.02,
+        "std": 3.01,
         "per_seed": [
           7.92,
           7.5,

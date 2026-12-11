@@ -8,6 +8,8 @@ Features:
 - Anti-confound dual-mode protocol: `--mode nothink` (max_tokens=1024, enable_thinking=False),
   `--mode think` (max_tokens=4096, enable_thinking=True), or `--mode both` (runs both in one command).
 - Writes outputs under `/tmp/` by default so read-only workspaces never fail.
+- The two published models and the public dataset default to pinned Hub revisions
+  (`PINNED_MODEL_REVISIONS`, `PINNED_DATASET_REVISIONS`); `--revision` and `--hf-dataset-revision` override them.
 - Optional `--live-firecrawl <URL> --claim "<text>"` mode scrapes a live URL via Firecrawl v2
   (using `FIRECRAWL_API_KEY` from the environment) and verifies every cited quote deterministically.
 """
@@ -34,9 +36,20 @@ from .schema import GroundCheckItem, load_jsonl, normalize_ws, parse_json_obj, s
 from .verifier import aggregate_results, verify_prediction
 
 DEFAULT_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
-DEFAULT_REVISION = "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
+CHAMPION_MODEL = "queelius/nemotron-3.5-lightning-groundcheck-grpo"
 DEFAULT_HF_DATASET = "queelius/groundcheck-firecrawl-2026"
 DEFAULT_OUTPUT = "/tmp/groundcheck_eval.json"
+UNPINNED_REVISION = "main"
+
+# Hub commits the reported numbers were scored against; a model or dataset outside these tables resolves to `main`.
+PINNED_MODEL_REVISIONS: dict[str, str] = {
+    DEFAULT_MODEL: "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+    CHAMPION_MODEL: "14f46f0a8876c585ef3a8105bb16948d97407108",
+}
+PINNED_DATASET_REVISIONS: dict[str, str] = {
+    DEFAULT_HF_DATASET: "564e7a7679d41eb1f6575d385751043350fd167c",
+}
+SEED_MEAN_METRICS = ("strict_grounded_acc", "quote_fabrication_rate", "verdict_acc", "avg_completion_tokens")
 
 MODE_PRESETS: dict[str, dict[str, Any]] = {
     "nothink": {
@@ -107,11 +120,23 @@ def _launch_vllm_server(
     return subprocess.Popen(cmd)
 
 
-def _fetch_hf_jsonl_tokenless(hf_dataset: str, split: str) -> list[dict[str, Any]]:
-    """Fetch a public HF dataset JSONL split over HTTPS without HF_TOKEN or third-party deps."""
+def resolve_model_revision(model: str, revision: str = "") -> str:
+    """Return the Hub revision to load `model` at: the explicit one, else its pin, else `main`; "" for a local path."""
+    if Path(model).exists():
+        return ""
+    return revision or PINNED_MODEL_REVISIONS.get(model, UNPINNED_REVISION)
+
+
+def resolve_dataset_revision(hf_dataset: str, revision: str = "") -> str:
+    """Return the Hub revision to read `hf_dataset` at: the explicit one, else its pin, else `main`."""
+    return revision or PINNED_DATASET_REVISIONS.get(hf_dataset, UNPINNED_REVISION)
+
+
+def _fetch_hf_jsonl_tokenless(hf_dataset: str, split: str, revision: str) -> list[dict[str, Any]]:
+    """Fetch a public HF dataset JSONL split at `revision` over HTTPS without HF_TOKEN or third-party deps."""
     candidates = [
-        f"https://huggingface.co/datasets/{hf_dataset}/resolve/main/data/{split}.jsonl",
-        f"https://huggingface.co/datasets/{hf_dataset}/resolve/main/{split}.jsonl",
+        f"https://huggingface.co/datasets/{hf_dataset}/resolve/{revision}/data/{split}.jsonl",
+        f"https://huggingface.co/datasets/{hf_dataset}/resolve/{revision}/{split}.jsonl",
     ]
     last_err: Exception | None = None
     for url in candidates:
@@ -124,7 +149,7 @@ def _fetch_hf_jsonl_tokenless(hf_dataset: str, split: str) -> list[dict[str, Any
                 return rows
         except Exception as exc:
             last_err = exc
-    raise RuntimeError(f"Failed to download tokenless split {split!r} from {hf_dataset}: {last_err}")
+    raise RuntimeError(f"Failed to download tokenless split {split!r} from {hf_dataset}@{revision}: {last_err}")
 
 
 def _load_items(
@@ -132,16 +157,15 @@ def _load_items(
     dataset_path: str | None,
     hf_dataset: str,
     split: str,
+    revision: str = "",
     max_samples: int = 0,
 ) -> list[GroundCheckItem]:
     if dataset_path:
         raw_rows = load_jsonl(dataset_path)
-    elif split == "all":
-        raw_rows = _fetch_hf_jsonl_tokenless(hf_dataset, "eval_ood_hosts") + _fetch_hf_jsonl_tokenless(
-            hf_dataset, "eval_fresh_live"
-        )
     else:
-        raw_rows = _fetch_hf_jsonl_tokenless(hf_dataset, split)
+        rev = resolve_dataset_revision(hf_dataset, revision)
+        splits = ("eval_ood_hosts", "eval_fresh_live") if split == "all" else (split,)
+        raw_rows = [row for sp in splits for row in _fetch_hf_jsonl_tokenless(hf_dataset, sp, rev)]
     items = [GroundCheckItem.from_dict(r) for r in raw_rows]
     if max_samples > 0:
         items = items[:max_samples]
@@ -444,15 +468,27 @@ def run_live_firecrawl(
     }
 
 
+def _seed_mean(per_seed_modes: list[dict[str, dict[str, Any]]]) -> dict[str, dict[str, float]]:
+    """Average each headline metric over seeds, per mode label; every seed scores the same items."""
+    return {
+        label: {
+            metric: round(sum(modes[label][metric] for modes in per_seed_modes) / len(per_seed_modes), 4)
+            for metric in SEED_MEAN_METRICS
+        }
+        for label in per_seed_modes[0]
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Standalone GroundCheck evaluator for Nemotron-3.5-Lightning.")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="Model ID or local merged checkpoint path.")
-    parser.add_argument("--revision", default="", help="Optional HF revision for base model auto-serve.")
+    parser.add_argument("--revision", default="", help="HF revision of --model. Default: the pinned commit of the two published models, `main` for any other.")
     parser.add_argument("--api-base", default="", help="Existing OpenAI-compatible API base URL (e.g. http://127.0.0.1:8000/v1).")
     parser.add_argument("--api-key-env", default="", help="Optional env var name holding Bearer API key (never pass key literals).")
     parser.add_argument("--backend", choices=("auto", "vllm", "hf"), default="auto", help="Backend when --api-base is omitted.")
     parser.add_argument("--dataset", default="", help="Local JSONL dataset path; if omitted, fetches tokenless from --hf-dataset.")
     parser.add_argument("--hf-dataset", default=DEFAULT_HF_DATASET, help="Public HF dataset repo for tokenless fallback.")
+    parser.add_argument("--hf-dataset-revision", default="", help="HF revision of --hf-dataset. Default: the pinned commit of the public dataset, `main` for any other.")
     parser.add_argument("--split", default="eval_ood_hosts", help="Split name when fetching from --hf-dataset (`eval_ood_hosts`, `eval_fresh_live`, or `all`).")
     parser.add_argument("--mode", choices=("nothink", "think", "both"), default="both", help="Evaluation reasoning mode.")
     parser.add_argument("--max-tokens", type=int, default=None, help="Optional max_tokens override for single-mode runs.")
@@ -471,6 +507,12 @@ def main(argv: list[str] | None = None) -> int:
 
     api_key = os.environ.get(args.api_key_env, "").strip() if args.api_key_env else ""
     api_base = args.api_base.strip() or None
+    model_revision = resolve_model_revision(args.model, args.revision)
+    dataset_revision = resolve_dataset_revision(args.hf_dataset, args.hf_dataset_revision)
+    if api_base is None and model_revision == UNPINNED_REVISION:
+        print(f"[groundcheck.eval] WARNING: {args.model} has no pinned revision; loading `main`. Pass --revision to pin it.", flush=True)
+    if not args.dataset and not args.live_firecrawl and dataset_revision == UNPINNED_REVISION:
+        print(f"[groundcheck.eval] WARNING: {args.hf_dataset} has no pinned revision; reading `main`. Pass --hf-dataset-revision to pin it.", flush=True)
     vllm_proc: subprocess.Popen[Any] | None = None
     hf_gen: Any | None = None
 
@@ -481,7 +523,7 @@ def main(argv: list[str] | None = None) -> int:
                 port = _find_free_port()
                 vllm_proc = _launch_vllm_server(
                     args.model,
-                    revision=args.revision,
+                    revision=model_revision,
                     port=port,
                     max_model_len=args.max_model_len,
                     gpu_memory_utilization=args.gpu_memory_utilization,
@@ -490,7 +532,7 @@ def main(argv: list[str] | None = None) -> int:
                 api_base = f"http://127.0.0.1:{port}/v1"
             else:
                 print("[groundcheck.eval] vllm binary unavailable or --backend=hf selected; falling back to transformers.", flush=True)
-                hf_gen = _build_hf_generator(args.model, revision=args.revision)
+                hf_gen = _build_hf_generator(args.model, revision=model_revision)
 
         if args.live_firecrawl:
             if not args.claim:
@@ -515,10 +557,13 @@ def main(argv: list[str] | None = None) -> int:
                 dataset_path=args.dataset or None,
                 hf_dataset=args.hf_dataset,
                 split=args.split,
+                revision=dataset_revision,
                 max_samples=args.max_samples,
             )
             seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds.strip() else [args.seed]
             modes_to_run = ["nothink", "think"] if args.mode == "both" else [args.mode]
+
+            seed_modes: list[dict[str, dict[str, Any]]] = []
 
             def _eval_one_seed(sd: int) -> dict[str, Any]:
                 mode_results: dict[str, dict[str, Any]] = {}
@@ -546,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
                         hf_generator=hf_gen,
                         save_predictions_path=pred_path,
                     )
+                seed_modes.append(mode_results)
                 if len(modes_to_run) == 1:
                     return next(iter(mode_results.values()))
                 primary = mode_results["nothink_1024"]
@@ -573,8 +619,13 @@ def main(argv: list[str] | None = None) -> int:
                     "dataset": args.dataset or f"{args.hf_dataset}:{args.split}",
                     "seeds": seeds,
                     "total": len(items),
+                    "seed_mean": _seed_mean(seed_modes),
                     "per_seed": per_seed,
                 }
+            if not args.api_base.strip():
+                result["model_revision"] = model_revision or "local"
+            if not args.dataset:
+                result["dataset_revision"] = dataset_revision
 
         out_path = Path(args.output)
         out_path.parent.mkdir(parents=True, exist_ok=True)

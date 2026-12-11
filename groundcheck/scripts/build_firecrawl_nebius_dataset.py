@@ -8,6 +8,11 @@ Uses nvidia/Nemotron-3-Ultra-550b-a55b (enable_thinking=False) on Nebius Token F
 2. Generate verbatim quote-grounded SFT teacher traces on train-SFT items and filter strictly
    with halo-nemotron's groundcheck.verifier.verify_prediction (100% strict_grounded_ok, 0% fab).
 3. Blend ~20% MIT UltraChat general replay into sft_groundcheck_arm1.jsonl (~1,000 rows).
+
+Inputs (checked before any Nebius call; a missing one stops the build):
+- $GROUNDCHECK_OUT_DIR/firecrawl_corpus.jsonl: one scraped page per line (`split`, `host`, `url`, `markdown`).
+- $GROUNDCHECK_ULTRACHAT_JSONL: UltraChat replay conversations (`messages` starting with a system turn).
+- NEBIUS_API_KEY in the environment.
 4. Emit:
    - sft_groundcheck_arm1.jsonl (~800 verified groundcheck + ~200 UltraChat = ~1,000 rows)
    - grpo_prompts_groundcheck.jsonl (~500 disjoint train-host items)
@@ -40,6 +45,7 @@ from groundcheck.verifier import verify_prediction
 
 OUT_DIR = Path(os.environ.get("GROUNDCHECK_OUT_DIR", "/tmp/groundcheck_stage1"))
 ULTRACHAT_SRC = Path(os.environ.get("GROUNDCHECK_ULTRACHAT_JSONL", "/tmp/groundcheck_stage1/replay_general_500.jsonl"))
+ALLOW_NO_REPLAY = os.environ.get("GROUNDCHECK_ALLOW_NO_REPLAY", "") == "1"
 
 API_KEY = os.environ.get("NEBIUS_API_KEY", "")
 BASE_URL = "https://api.tokenfactory.nebius.com/v1/chat/completions"
@@ -317,7 +323,36 @@ def validate_multi_item(raw: dict[str, Any], docs_map: dict[str, str], meta: dic
     }
 
 
+def verify_build_inputs() -> None:
+    """Raise SystemExit when an input the build cannot run without is absent, naming the remedy."""
+    corpus_path = OUT_DIR / "firecrawl_corpus.jsonl"
+    if not corpus_path.is_file():
+        raise SystemExit(
+            f"Missing scraped corpus {corpus_path}. The public dataset ships page metadata only "
+            "(data/firecrawl_corpus_meta.jsonl in queelius/groundcheck-firecrawl-2026), not the page text: scrape "
+            "those URLs again with Firecrawl v2 /v2/scrape and write one JSON object per page (`split`, `host`, "
+            "`url`, `markdown`) to that path, or point GROUNDCHECK_OUT_DIR at a directory that holds it."
+        )
+    if not API_KEY:
+        raise SystemExit("NEBIUS_API_KEY is unset: every teacher call would fail. Export it before the build.")
+    if not ULTRACHAT_SRC.is_file():
+        if not ALLOW_NO_REPLAY:
+            raise SystemExit(
+                f"Missing UltraChat replay input {ULTRACHAT_SRC}: the SFT set would be written with 0 general replay "
+                "rows instead of the ~20% blend. Point GROUNDCHECK_ULTRACHAT_JSONL at a JSONL of "
+                "HuggingFaceH4/ultrachat_200k conversations (`messages` starting with a system turn), or set "
+                "GROUNDCHECK_ALLOW_NO_REPLAY=1 to build without replay on purpose."
+            )
+        print(
+            f"WARNING: no UltraChat replay input at {ULTRACHAT_SRC}; GROUNDCHECK_ALLOW_NO_REPLAY=1, so the SFT set "
+            "is built with 0 general replay rows.",
+            file=sys.stderr,
+            flush=True,
+        )
+
+
 def main() -> None:
+    verify_build_inputs()
     t_start = time.time()
     corpus = [
         json.loads(ln)

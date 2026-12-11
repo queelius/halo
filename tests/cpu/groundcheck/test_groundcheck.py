@@ -1,10 +1,15 @@
 """Deterministic CPU unit & integration tests for the GroundCheck package."""
 from __future__ import annotations
 
+import contextlib
 import http.server
+import importlib.util
 import json
+import re
 import threading
+from collections.abc import Iterator
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -92,6 +97,72 @@ def _sample_unverifiable() -> GroundCheckItem:
             },
         }
     )
+
+
+@contextlib.contextmanager
+def _serve_mock_chat(seen_payloads: list[dict[str, Any]]) -> Iterator[int]:
+    """Serve a strict-grounded reply to every chat completion on a free local port, recording each request."""
+
+    class _MockHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            seen_payloads.append(body)
+            user_msg = body["messages"][-1]["content"]
+            if "OpenTelemetry" in user_msg:
+                content = json.dumps(
+                    {
+                        "verdict": "CONTRADICTED",
+                        "evidence": [
+                            {
+                                "doc_id": "DOC 1",
+                                "quote": "Fix OpenTelemetry 1.46 logging compatibility. PR [#16881](https://github.com/fastapi/fastapi/pull/16881).",
+                            }
+                        ],
+                        "conflict_detail": "claimed: OpenTelemetry 1.48 vs documented: OpenTelemetry 1.46",
+                        "answer": "The release note documents OpenTelemetry 1.46.",
+                    }
+                )
+            else:
+                content = json.dumps(
+                    {
+                        "verdict": "UNVERIFIABLE",
+                        "evidence": [],
+                        "conflict_detail": "",
+                        "answer": "Not stated in the document.",
+                    }
+                )
+            resp = {
+                "choices": [{"message": {"content": content, "reasoning_content": ""}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 42},
+            }
+            raw = json.dumps(resp).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield server.server_address[1]
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def _load_dataset_builder() -> ModuleType:
+    spec = importlib.util.spec_from_file_location(
+        "groundcheck_dataset_builder", REPO_ROOT / "groundcheck/scripts/build_firecrawl_nebius_dataset.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_constants_and_json_parser() -> None:
@@ -278,55 +349,7 @@ def test_eval_cli_dual_mode_and_live_firecrawl(tmp_path: Path, monkeypatch: pyte
     out_path = tmp_path / "out_both.json"
 
     seen_payloads: list[dict[str, Any]] = []
-
-    class _MockHandler(http.server.BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802
-            length = int(self.headers.get("Content-Length", "0"))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-            seen_payloads.append(body)
-            user_msg = body["messages"][-1]["content"]
-            if "OpenTelemetry" in user_msg:
-                content = json.dumps(
-                    {
-                        "verdict": "CONTRADICTED",
-                        "evidence": [
-                            {
-                                "doc_id": "DOC 1",
-                                "quote": "Fix OpenTelemetry 1.46 logging compatibility. PR [#16881](https://github.com/fastapi/fastapi/pull/16881).",
-                            }
-                        ],
-                        "conflict_detail": "claimed: OpenTelemetry 1.48 vs documented: OpenTelemetry 1.46",
-                        "answer": "The release note documents OpenTelemetry 1.46.",
-                    }
-                )
-            else:
-                content = json.dumps(
-                    {
-                        "verdict": "UNVERIFIABLE",
-                        "evidence": [],
-                        "conflict_detail": "",
-                        "answer": "Not stated in the document.",
-                    }
-                )
-            resp = {
-                "choices": [{"message": {"content": content, "reasoning_content": ""}, "finish_reason": "stop"}],
-                "usage": {"prompt_tokens": 100, "completion_tokens": 42},
-            }
-            raw = json.dumps(resp).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(raw)))
-            self.end_headers()
-            self.wfile.write(raw)
-
-        def log_message(self, format: str, *args: Any) -> None:
-            return
-
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockHandler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
+    with _serve_mock_chat(seen_payloads) as port:
         rc = gc_eval.main(
             [
                 "--api-base",
@@ -383,9 +406,6 @@ def test_eval_cli_dual_mode_and_live_firecrawl(tmp_path: Path, monkeypatch: pyte
         assert live_res["live_firecrawl"] is True
         assert live_res["any_quote_fabricated"] is False
         assert live_res["quote_audit"][0]["verbatim_in_live_doc"] is True
-    finally:
-        server.shutdown()
-        server.server_close()
 
 
 def test_portable_aws_configs() -> None:
@@ -414,11 +434,11 @@ def test_portable_aws_configs() -> None:
     assert grpo_cfg["loss_type"] == "dapo"
 
 
-def test_load_items_split_all(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[str] = []
+def test_load_items_split_all_reads_pinned_revision(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str]] = []
 
-    def _fake_fetch(hf_dataset: str, split: str) -> list[dict[str, Any]]:
-        calls.append(split)
+    def _fake_fetch(hf_dataset: str, split: str, revision: str) -> list[dict[str, Any]]:
+        calls.append((split, revision))
         if split == "eval_ood_hosts":
             return [_sample_single_doc_contradicted().to_dict()]
         if split == "eval_fresh_live":
@@ -426,7 +446,143 @@ def test_load_items_split_all(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError(f"Unexpected split: {split}")
 
     monkeypatch.setattr(gc_eval, "_fetch_hf_jsonl_tokenless", _fake_fetch)
-    items = gc_eval._load_items(dataset_path=None, hf_dataset="queelius/groundcheck-firecrawl-2026", split="all")
-    assert calls == ["eval_ood_hosts", "eval_fresh_live"]
+    pin = gc_eval.PINNED_DATASET_REVISIONS[gc_eval.DEFAULT_HF_DATASET]
+    items = gc_eval._load_items(dataset_path=None, hf_dataset=gc_eval.DEFAULT_HF_DATASET, split="all")
+    assert calls == [("eval_ood_hosts", pin), ("eval_fresh_live", pin)]
     assert len(items) == 2
     assert {it.split for it in items} == {"eval_ood", "eval_fresh"}
+
+    calls.clear()
+    gc_eval._load_items(dataset_path=None, hf_dataset=gc_eval.DEFAULT_HF_DATASET, split="eval_fresh_live", revision="abc123")
+    assert calls == [("eval_fresh_live", "abc123")]
+
+
+def test_revision_pins_and_overrides(tmp_path: Path) -> None:
+    pins = {**gc_eval.PINNED_MODEL_REVISIONS, **gc_eval.PINNED_DATASET_REVISIONS}
+    assert set(pins) == {gc_eval.DEFAULT_MODEL, gc_eval.CHAMPION_MODEL, gc_eval.DEFAULT_HF_DATASET}
+    for name, sha in pins.items():
+        assert re.fullmatch(r"[0-9a-f]{40}", sha), f"{name} is not pinned to a full commit SHA: {sha!r}"
+
+    champion_pin = gc_eval.PINNED_MODEL_REVISIONS[gc_eval.CHAMPION_MODEL]
+    assert gc_eval.resolve_model_revision(gc_eval.CHAMPION_MODEL) == champion_pin
+    assert gc_eval.resolve_model_revision(gc_eval.CHAMPION_MODEL, "deadbeef") == "deadbeef"
+    assert gc_eval.resolve_model_revision("someone/other-model") == "main"
+    assert gc_eval.resolve_model_revision(str(tmp_path), "deadbeef") == ""
+    assert gc_eval.resolve_dataset_revision(gc_eval.DEFAULT_HF_DATASET, "deadbeef") == "deadbeef"
+    assert gc_eval.resolve_dataset_revision("someone/other-dataset") == "main"
+
+
+def test_fetch_reads_the_requested_revision(monkeypatch: pytest.MonkeyPatch) -> None:
+    urls: list[str] = []
+
+    class _Resp:
+        def __enter__(self) -> _Resp:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return (json.dumps(_sample_unverifiable().to_dict()) + "\n").encode("utf-8")
+
+    def _fake_urlopen(req: Any, timeout: int = 0) -> _Resp:
+        urls.append(req.full_url)
+        return _Resp()
+
+    monkeypatch.setattr(gc_eval.urllib.request, "urlopen", _fake_urlopen)
+    rows = gc_eval._fetch_hf_jsonl_tokenless("queelius/groundcheck-firecrawl-2026", "eval_fresh_live", "0123abc")
+    assert len(rows) == 1
+    assert urls == ["https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026/resolve/0123abc/data/eval_fresh_live.jsonl"]
+
+
+def test_eval_cli_split_all_three_seeds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fetched: list[tuple[str, str]] = []
+
+    def _fake_fetch(hf_dataset: str, split: str, revision: str) -> list[dict[str, Any]]:
+        fetched.append((split, revision))
+        sample = _sample_single_doc_contradicted() if split == "eval_ood_hosts" else _sample_unverifiable()
+        return [sample.to_dict()]
+
+    monkeypatch.setattr(gc_eval, "_fetch_hf_jsonl_tokenless", _fake_fetch)
+    out_path = tmp_path / "out_3seed.json"
+    seen_payloads: list[dict[str, Any]] = []
+    with _serve_mock_chat(seen_payloads) as port:
+        rc = gc_eval.main(
+            [
+                "--api-base",
+                f"http://127.0.0.1:{port}/v1",
+                "--model",
+                gc_eval.CHAMPION_MODEL,
+                "--split",
+                "all",
+                "--mode",
+                "nothink",
+                "--seeds",
+                "42,137,2026",
+                "--concurrency",
+                "2",
+                "--output",
+                str(out_path),
+            ]
+        )
+    assert rc == 0
+    pin = gc_eval.PINNED_DATASET_REVISIONS[gc_eval.DEFAULT_HF_DATASET]
+    assert fetched == [("eval_ood_hosts", pin), ("eval_fresh_live", pin)]
+    assert sorted(p["seed"] for p in seen_payloads) == [42, 42, 137, 137, 2026, 2026]
+
+    summary = json.loads(out_path.read_text(encoding="utf-8"))
+    assert summary["seeds"] == [42, 137, 2026]
+    assert summary["total"] == 2
+    assert summary["dataset_revision"] == pin
+    assert set(summary["per_seed"]) == {"42", "137", "2026"}
+    assert all(s["strict_grounded_acc"] == 1.0 for s in summary["per_seed"].values())
+    assert summary["seed_mean"] == {
+        "nothink_1024": {
+            "strict_grounded_acc": 1.0,
+            "quote_fabrication_rate": 0.0,
+            "verdict_acc": 1.0,
+            "avg_completion_tokens": 42.0,
+        }
+    }
+
+
+def test_seed_mean_averages_per_seed_rates() -> None:
+    per_seed = [
+        {"nothink_1024": {"strict_grounded_acc": acc, "quote_fabrication_rate": fab, "verdict_acc": 0.9, "avg_completion_tokens": tok}}
+        for acc, fab, tok in ((0.7167, 0.125, 123.3), (0.7111, 0.125, 125.1), (0.7167, 0.1306, 123.7))
+    ]
+    mean = gc_eval._seed_mean(per_seed)["nothink_1024"]
+    assert mean["strict_grounded_acc"] == 0.7148
+    assert mean["quote_fabrication_rate"] == 0.1269
+    assert mean["avg_completion_tokens"] == 124.0333
+
+
+def test_dataset_builder_refuses_missing_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    builder = _load_dataset_builder()
+    replay = tmp_path / "replay.jsonl"
+    monkeypatch.setattr(builder, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(builder, "ULTRACHAT_SRC", replay)
+    monkeypatch.setattr(builder, "API_KEY", "nb-test-dummy")
+    monkeypatch.setattr(builder, "ALLOW_NO_REPLAY", False)
+
+    with pytest.raises(SystemExit, match="Missing scraped corpus"):
+        builder.verify_build_inputs()
+
+    (tmp_path / "firecrawl_corpus.jsonl").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Missing UltraChat replay input"):
+        builder.verify_build_inputs()
+
+    monkeypatch.setattr(builder, "ALLOW_NO_REPLAY", True)
+    builder.verify_build_inputs()
+    assert "0 general replay rows" in capsys.readouterr().err
+
+    monkeypatch.setattr(builder, "ALLOW_NO_REPLAY", False)
+    replay.write_text("{}\n", encoding="utf-8")
+    builder.verify_build_inputs()
+    assert capsys.readouterr().err == ""
+
+    monkeypatch.setattr(builder, "API_KEY", "")
+    with pytest.raises(SystemExit, match="NEBIUS_API_KEY is unset"):
+        builder.verify_build_inputs()
