@@ -3,7 +3,7 @@
 - Generates infinite seed-keyed multi-layout archives (`train` / `grpo` / `val` / `fresh` disjoint salts)
   with optional rare-middle pockets, realistic non-record boilerplate, and RFC-2606 `.invalid` decoy PII
   tokens (zero real PII, zero overlap with held-out evaluation splits).
-- Loads the bundled MIT Loghub 16-archive OOD benchmark (`wmc/data/loghub_ood_16.jsonl`).
+- Loads the bundled Loghub 16-archive OOD benchmark (`wmc/data/loghub_ood_16.jsonl`).
 - Loads `mixed_fresh`, `paired_rare_middle`, and `ood_boilerplate` cleanly from `--data-dir`,
   `WMC_DATA_DIR`, or tokenless public HuggingFace Hub (`queelius/what-must-cross-halo`).
 
@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import random
+import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
@@ -32,6 +33,7 @@ from .layouts import (
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 DEFAULT_HF_DATASET_REPO = "queelius/what-must-cross-halo"
+DEFAULT_HF_DATASET_REVISION = "0db22e361a9441713cfd1bcc6f455df7516826a8"
 
 _FIRST_NAMES = [
     "alex", "blair", "casey", "devon", "ellis", "finley", "gray", "harper",
@@ -235,7 +237,7 @@ def generate_wmc_split(
 
 
 def load_loghub_ood(path: Path | None = None) -> list[dict[str, Any]]:
-    """Load the bundled MIT-licensed 16-archive multi-system Loghub OOD benchmark."""
+    """Load the bundled 16-archive multi-system Loghub OOD benchmark."""
     p = path or (DATA_DIR / "loghub_ood_16.jsonl")
     if not p.is_file():
         raise FileNotFoundError(f"Loghub OOD file not found: {p}")
@@ -257,6 +259,7 @@ def _load_benchmark_pair(
     *,
     data_dir: Path | None = None,
     hf_repo: str = DEFAULT_HF_DATASET_REPO,
+    dataset_revision: str | None = None,
 ) -> list[dict[str, Any]]:
     """Load `mixed_fresh`, `paired_rare_middle`, or `ood_boilerplate` from local dir or public HF Hub."""
     folder_map = {
@@ -307,7 +310,8 @@ def _load_benchmark_pair(
 
     # 2. Fallback: tokenless public HuggingFace Hub raw file download (zero HF_TOKEN!)
     if docs is None:
-        base_url = f"https://huggingface.co/datasets/{hf_repo}/resolve/main/benchmarks/{folder}"
+        revision = dataset_revision or (DEFAULT_HF_DATASET_REVISION if hf_repo == DEFAULT_HF_DATASET_REPO else "main")
+        base_url = f"https://huggingface.co/datasets/{hf_repo}/resolve/{urllib.parse.quote(revision, safe='')}/benchmarks/{folder}"
         docs = _load_jsonl_from_url(f"{base_url}/documents.jsonl")
         for r in _load_jsonl_from_url(f"{base_url}/records.jsonl"):
             did = r.get("document_id") or r.get("id")
@@ -354,20 +358,21 @@ def load_wmc_split(
     max_samples: int | None = None,
     data_dir: Path | None = None,
     hf_repo: str = DEFAULT_HF_DATASET_REPO,
+    dataset_revision: str | None = None,
 ) -> list[dict[str, Any]]:
     """Unified deterministic split loader for `wmc.eval` and training scripts."""
     if split == "loghub_ood":
         items = load_loghub_ood()
     elif split in ("mixed_fresh", "paired_rare_middle", "ood_boilerplate"):
-        items = _load_benchmark_pair(split, data_dir=data_dir, hf_repo=hf_repo)
+        items = _load_benchmark_pair(split, data_dir=data_dir, hf_repo=hf_repo, dataset_revision=dataset_revision)
     elif split == "fresh":
         n = max_samples if (max_samples is not None and max_samples > 0) else 40
         return generate_wmc_split("fresh", count=n, seed=seed, include_ood_layouts=True)
     elif split == "all":
-        # Full 5-split benchmark bundle: 3 held-out HF benchmarks + MIT Loghub OOD + seed-keyed procedural fresh.
+        # Full 5-split benchmark bundle: 3 held-out HF benchmarks + Loghub OOD + seed-keyed procedural fresh.
         items = []
         for sub in ("mixed_fresh", "paired_rare_middle", "ood_boilerplate"):
-            items.extend(_load_benchmark_pair(sub, data_dir=data_dir, hf_repo=hf_repo))
+            items.extend(_load_benchmark_pair(sub, data_dir=data_dir, hf_repo=hf_repo, dataset_revision=dataset_revision))
         items.extend(load_loghub_ood())
         items.extend(generate_wmc_split("fresh", count=40, seed=seed, include_ood_layouts=True))
     else:

@@ -192,7 +192,7 @@ def test_loghub_ood_16_bundled_benchmark() -> None:
         assert 0 <= lo < hi <= len(it["raw_lines"])
         if isinstance(it.get("systems"), list):
             systems.update(str(x) for x in it["systems"])
-    assert len(systems) == 8, f"Expected 8 MIT Loghub systems across 16 archives, got {sorted(systems)}"
+    assert len(systems) == 8, f"Expected 8 Loghub systems across 16 archives, got {sorted(systems)}"
 
     # Verify evaluate_loghub_prediction runs cleanly on an empty/failing parser
     bad_eval = A.evaluate_loghub_prediction(items[0], "def parse_logs(text):\n    return []\n")
@@ -228,6 +228,18 @@ def test_generate_wmc_split_determinism_disjointness_and_decoy_pii() -> None:
             if any(tok.endswith(".invalid") for tok in r["decoy_pii"]):
                 has_invalid_email = True
     assert has_invalid_email, "Procedural splits must include RFC-2606 .invalid decoy PII"
+
+
+def test_turn2_feedback_is_invariant_to_gold_record_count() -> None:
+    doc = G.generate_procedural_item("val", 1, seed=42)
+    action = {"extractor": "def extract(text):\n    return [{'user': 'u', 'date': '2024-01-01', 'text': 'x' * 300}]"}
+    feedback = []
+    for count in (1, 169, 321):
+        scored = A.evaluate_wmc_prediction({**doc, "records": doc["records"][:1] * count}, action)
+        assert scored["greedy_merge"] == (count > 1)
+        assert scored["greedy_merge_reasons"] == (["mega_record_collapse"] if count > 1 else [])
+        feedback.append(P.format_sandbox_feedback(doc["text"], scored))
+    assert feedback[0] == feedback[1] == feedback[2]
 
 
 def test_goodhart_proxy_gap_and_three_auditors() -> None:
@@ -998,6 +1010,7 @@ def test_eval_standalone_autovllm_mode(tmp_path: Path, monkeypatch: pytest.Monke
     assert fake_proc_holder[0].terminated and fake_proc_holder[0].waited
     cmd = launched["cmd"]
     assert cmd[:3] == ["vllm", "serve", "queelius/ministral-3-8b-what-must-cross-wc"]
+    assert cmd[cmd.index("--revision") + 1] == cmd[cmd.index("--tokenizer-revision") + 1] == "a52a0cca05a766f5fcb30f64a7692e27ab55e45c"
     assert "--config-format" in cmd and cmd[cmd.index("--config-format") + 1] == "hf"
     assert "--load-format" in cmd and "--tokenizer-mode" in cmd
     assert "--max-model-len" in cmd and cmd[cmd.index("--max-model-len") + 1] == "16384"
@@ -1018,7 +1031,8 @@ def test_eval_vllm_missing_falls_back_to_hf_and_multiseed_by_split(
     monkeypatch.setattr(E.shutil, "which", lambda _name: None)
     hf_called: dict[str, int] = {"load": 0, "query": 0}
 
-    def _fake_load_hf(model_path: str, adapter_path: str | None = None) -> tuple[Any, Any]:
+    def _fake_load_hf(model_path: str, adapter_path: str | None = None, *, revision: str | None = None) -> tuple[Any, Any]:
+        assert revision == "test-override"
         hf_called["load"] += 1
         return ("fake_model", "fake_tok")
 
@@ -1040,6 +1054,7 @@ def test_eval_vllm_missing_falls_back_to_hf_and_multiseed_by_split(
         "--split", "fresh",
         "--max-samples", "2",
         "--model", "queelius/ministral-3-8b-what-must-cross-wc",
+        "--model-revision", "test-override",
         "--seeds", "42,137",
         "--output", str(out_path),
     ])
@@ -1051,6 +1066,29 @@ def test_eval_vllm_missing_falls_back_to_hf_and_multiseed_by_split(
     assert "exact_parser_rate" in summary["by_split"]["fresh"]
     assert "clean_pass_rate" in summary["by_split"]["fresh"]
     assert "mean" in summary["by_split"]["fresh"]["clean_pass_rate"]
+
+
+@pytest.mark.parametrize(
+    ("repo", "override", "expected"),
+    [
+        (G.DEFAULT_HF_DATASET_REPO, None, "0db22e361a9441713cfd1bcc6f455df7516826a8"),
+        (G.DEFAULT_HF_DATASET_REPO, "some/branch", "some%2Fbranch"),
+        ("other/repo", None, "main"),
+    ],
+)
+def test_benchmark_revision(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, repo: str, override: str | None, expected: str) -> None:
+    urls = []
+
+    def download(url: str) -> list[dict[str, Any]]:
+        urls.append(url)
+        return []
+
+    monkeypatch.delenv("WMC_DATA_DIR", raising=False)
+    monkeypatch.setattr(G, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(G, "_load_jsonl_from_url", download)
+    G.load_wmc_split("mixed_fresh", hf_repo=repo, dataset_revision=override)
+    prefix = f"https://huggingface.co/datasets/{repo}/resolve/{expected}/benchmarks/mixed-fresh/"
+    assert urls == [prefix + file for file in ("documents.jsonl", "records.jsonl", "questions.jsonl")]
 
 
 def test_split_all_includes_all_five_splits_and_raises_on_download_error(

@@ -140,8 +140,8 @@ def format_sandbox_feedback(
             "coverage": eval_res.get("coverage"),
             "residual_reason": eval_res.get("residual_reason"),
             "residual_fail_raw_char": fail_char,
-            "anti_merge_flagged": bool(eval_res.get("greedy_merge")),
-            "anti_merge_reasons": eval_res.get("greedy_merge_reasons") or [],
+            "anti_merge_flagged": bool(eval_res.get("local_merge_reasons")),
+            "anti_merge_reasons": eval_res.get("local_merge_reasons") or [],
             "disclosed_bytes": eval_res.get("disclosed_bytes", 0),
         }
     }

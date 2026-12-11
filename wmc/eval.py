@@ -8,7 +8,7 @@ Usage examples:
   python -m wmc.eval --split all --api-base http://127.0.0.1:8000/v1 \
       --model mistralai/Ministral-3-8B-Instruct-2512-BF16 --seeds 42,137,2026 --output eval_summary.json
 
-  # 3. Evaluate on infinite fresh procedural unseen archives + MIT Loghub OOD:
+  # 3. Evaluate on infinite fresh procedural unseen archives + Loghub OOD:
   python -m wmc.eval --split fresh --seed 999 --api-base http://127.0.0.1:8000/v1 \
       --model queelius/ministral-3-8b-what-must-cross-wc --max-samples 40
 """
@@ -214,10 +214,13 @@ def score_predictions_file(
     max_samples: int | None = None,
     data_dir: Path | None = None,
     hf_repo: str = DEFAULT_HF_DATASET_REPO,
+    dataset_revision: str | None = None,
 ) -> dict[str, Any]:
     """Offline deterministic scorer for a JSONL of saved predictions (0 GPU, 0 API tokens)."""
     preds = [json.loads(ln) for ln in Path(pred_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
-    ref_items = load_wmc_split(split, seed=seed, max_samples=max_samples, data_dir=data_dir, hf_repo=hf_repo)
+    ref_items = load_wmc_split(
+        split, seed=seed, max_samples=max_samples, data_dir=data_dir, hf_repo=hf_repo, dataset_revision=dataset_revision
+    )
     ref_by_id = {it["problem_id"]: it for it in ref_items}
 
     scored: list[dict[str, Any]] = []
@@ -346,6 +349,10 @@ def _eval_item_via_api(
 
 
 MAX_MODEL_LEN_CAP = 16384
+_published_model_revisions = {
+    "queelius/ministral-3-8b-what-must-cross-wc": "a52a0cca05a766f5fcb30f64a7692e27ab55e45c",
+    "mistralai/Ministral-3-8B-Instruct-2512-BF16": "fb3313d27dd71163eb24636a1845883489b542f2",
+}
 
 
 def _pick_free_port() -> int:
@@ -375,6 +382,7 @@ def _build_vllm_serve_cmd(
     model: str,
     *,
     port: int,
+    revision: str | None = None,
     adapter: str | None = None,
     config_format: str = "auto",
     max_model_len: int = MAX_MODEL_LEN_CAP,
@@ -396,6 +404,8 @@ def _build_vllm_serve_cmd(
         resolved_fmt,
         "--enable-prefix-caching",
     ]
+    if revision:
+        cmd.extend(["--revision", revision, "--tokenizer-revision", revision])
     if resolved_fmt == "hf":
         cmd.extend(["--load-format", "hf", "--tokenizer-mode", "hf"])
     served_model = model
@@ -440,7 +450,7 @@ def _stop_vllm(proc: subprocess.Popen[Any]) -> None:
         proc.wait(timeout=10)
 
 
-def _load_hf_runner(model_path: str, adapter_path: str | None = None) -> tuple[Any, Any]:
+def _load_hf_runner(model_path: str, adapter_path: str | None = None, *, revision: str | None = None) -> tuple[Any, Any]:
     """Load local HF transformers model + tokenizer/processor when vLLM is unavailable."""
     try:
         import torch
@@ -453,14 +463,18 @@ def _load_hf_runner(model_path: str, adapter_path: str | None = None) -> tuple[A
 
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     device_map = "auto" if torch.cuda.is_available() else None
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    tokenizer = AutoTokenizer.from_pretrained(model_path, revision=revision)
     model = None
     try:
         from transformers import AutoModelForImageTextToText
 
-        model = AutoModelForImageTextToText.from_pretrained(model_path, torch_dtype=dtype, device_map=device_map)
+        model = AutoModelForImageTextToText.from_pretrained(
+            model_path, revision=revision, torch_dtype=dtype, device_map=device_map
+        )
     except Exception:
-        model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=dtype, device_map=device_map)
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path, revision=revision, torch_dtype=dtype, device_map=device_map
+        )
     if adapter_path:
         from peft import PeftModel
 
@@ -571,6 +585,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seeds", type=str, default=None, help="Comma-separated seeds (e.g. 42,137,2026).")
     parser.add_argument("--score-predictions", type=Path, default=None, help="Score saved predictions JSONL (0 GPU).")
     parser.add_argument("--model", type=str, default=None)
+    parser.add_argument("--model-revision", help="Override the published model and tokenizer revision for local loading.")
     parser.add_argument("--adapter", type=str, default=None)
     parser.add_argument(
         "--api-base",
@@ -584,6 +599,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--vllm-startup-timeout", type=int, default=900)
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--hf-repo", type=str, default=DEFAULT_HF_DATASET_REPO)
+    parser.add_argument("--dataset-revision", help="Override the published benchmark dataset revision for Hub downloads.")
     parser.add_argument("--turns", type=int, default=2, choices=[1, 2])
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--max-tokens", type=int, default=2048)
@@ -602,6 +618,7 @@ def main(argv: list[str] | None = None) -> None:
             max_samples=args.max_samples,
             data_dir=args.data_dir,
             hf_repo=args.hf_repo,
+            dataset_revision=args.dataset_revision,
         )
         summary["elapsed_sec"] = round(time.time() - t0, 2)
     else:
@@ -615,12 +632,16 @@ def main(argv: list[str] | None = None) -> None:
         hf_runner: tuple[Any, Any] | None = None
         api_base = args.api_base
         served_model = args.model
+        if api_base and args.model_revision:
+            parser.error("--model-revision requires local loading. Set the revision on the external server instead.")
         if not api_base:
+            revision = args.model_revision or _published_model_revisions.get(args.model)
             if shutil.which("vllm") is not None:
                 port = _pick_free_port()
                 cmd, served_model = _build_vllm_serve_cmd(
                     args.model,
                     port=port,
+                    revision=revision,
                     adapter=args.adapter,
                     config_format=args.config_format,
                     max_model_len=args.max_model_len,
@@ -639,7 +660,7 @@ def main(argv: list[str] | None = None) -> None:
                     file=sys.stderr,
                     flush=True,
                 )
-                hf_runner = _load_hf_runner(args.model, adapter_path=args.adapter)
+                hf_runner = _load_hf_runner(args.model, adapter_path=args.adapter, revision=revision)
 
         try:
             if vllm_proc is not None:
@@ -652,6 +673,7 @@ def main(argv: list[str] | None = None) -> None:
                     max_samples=args.max_samples,
                     data_dir=args.data_dir,
                     hf_repo=args.hf_repo,
+                    dataset_revision=args.dataset_revision,
                 )
                 if hf_runner is not None:
                     hf_model, hf_tokenizer = hf_runner

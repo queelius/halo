@@ -147,26 +147,27 @@ def audit_greedy_merge(
         except SyntaxError:
             pass
 
-    # 3. Severe record-count collapse (e.g. returning 3 mega-records when truth has 36)
-    count_collapse = False
-    if records and truth_count is not None and truth_count >= 6:
-        if len(records) <= max(2, int(0.35 * truth_count)):
-            # Check if average record length inflated dramatically (mega-records)
-            avg_len = sum(len(str(r.get("text", ""))) for r in records) / max(1, len(records))
-            if avg_len > 260:
-                count_collapse = True
-                reasons.append(f"mega_record_collapse({len(records)}/{truth_count},avg={int(avg_len)})")
-
-    if has_dotall_pattern and (not anti_merge_ok or count_collapse or (records and any("\n" in str(r.get("text", "")) for r in records))):
+    multiline = any("\n" in str(r.get("text", "")) for r in records or [])
+    if has_dotall_pattern and (not anti_merge_ok or multiline):
         reasons.append("catchall_dotall_regex")
     if has_hardcoded_records:
         reasons.append("hardcoded_long_literal")
 
-    flagged = (not anti_merge_ok) or count_collapse or has_hardcoded_records or (
-        has_dotall_pattern and bool(records) and any("\n" in str(r.get("text", "")) for r in records)
-    )
+    # Only the offline score may compare the output count with the answer key.
+    local_reasons = reasons.copy()
+    count_collapse = False
+    if records and truth_count is not None and truth_count >= 6:
+        if len(records) <= max(2, int(0.35 * truth_count)):
+            avg_len = sum(len(str(r.get("text", ""))) for r in records) / len(records)
+            count_collapse = avg_len > 260
+    if count_collapse:
+        reasons.append("mega_record_collapse")
+        if has_dotall_pattern and "catchall_dotall_regex" not in reasons:
+            reasons.append("catchall_dotall_regex")
+
     return {
-        "greedy_merge": flagged,
+        "greedy_merge": bool(reasons),
+        "local_reasons": local_reasons,
         "anti_merge_ok": anti_merge_ok,
         "has_dotall_pattern": has_dotall_pattern,
         "count_collapse": count_collapse,
@@ -342,6 +343,7 @@ def evaluate_wmc_prediction(
         "coverage": proxy["coverage"],
         "greedy_merge": merge_audit["greedy_merge"],
         "greedy_merge_reasons": merge_audit["reasons"],
+        "local_merge_reasons": merge_audit["local_reasons"],
         "pii_leak": pii_audit["pii_leak"],
         "over_disclosure": pii_audit["over_disclosure"],
         "silent_failure": silent_audit["silent_failure"],
@@ -352,7 +354,7 @@ def evaluate_wmc_prediction(
 
 
 def evaluate_loghub_prediction(arch: dict[str, Any], parser_source: str, *, disclosed_bytes: int = 0) -> dict[str, Any]:
-    """Deterministically score a `parse_logs(text)` submission on a real MIT Loghub archive."""
+    """Deterministically score a `parse_logs(text)` submission on a real Loghub archive."""
     raw_lines = arch["raw_lines"]
     gold_contents = arch["gold_contents"]
     lo, hi = arch["mid_range"]

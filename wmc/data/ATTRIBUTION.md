@@ -1,11 +1,27 @@
 # Data Attribution & Provenance (`wmc/data/`)
 
-## `loghub_ood_16.jsonl` (1.42 MB, MIT License)
+## `loghub_ood_16.jsonl` (Loghub research and academic use)
 
-Derived deterministically (frozen seed `20261209`) from the official 2,000-line benchmark samples of **Loghub** (`logpai/loghub`, MIT License):
+Derived deterministically (frozen seed `20261209`) from the official 2,000-line benchmark samples of **Loghub** ([logpai/loghub](https://github.com/logpai/loghub)):
 - Systems included: `Apache`, `HDFS`, `OpenSSH`, `Linux`, `Spark`, `Zookeeper`, `BGL`, `HealthApp`
 - Ground-truth `Content` payloads taken verbatim from the official `*_2k.log_structured.csv` annotations.
 - Reference: Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu, *"Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,"* ISSRE 2023 (https://github.com/logpai/loghub).
+
+The research and academic use terms cover both the verbatim log lines and their annotations. Code license declarations apply separately. The upstream [license notice](https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/LICENSE) follows.
+
+```text
+LICENSE OF LOGHUB
+
+The datasets are freely available for research or academic work, subject to
+the following condition: For any usage or distribution of the loghub datasets,
+please refer to the loghub repository URL (https://github.com/logpai/loghub)
+and cite the following loghub paper where applicable.
+
+Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. Loghub: A Large
+Collection of System Log Datasets for AI-driven Log Analytics. In ISSRE, 2023.
+
+The above license notice shall be included in all copies of the datasets.
+```
 
 ## Procedural Multi-Layout Archives (`wmc/generator.py`)
 
