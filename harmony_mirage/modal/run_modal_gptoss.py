@@ -89,13 +89,13 @@ def _checkpoint(output):
 def _output(run, arm, init_arm, matching):
     if (
         arm not in RECIPES
-        or init_arm not in {"base", "frontier_harmony"}
+        or init_arm not in {"base", "frontier_harmony", "self_harmony"}
         or matching not in {"intersection", "stratified", "full"}
     ):
         raise ValueError("Invalid arm, initialization or dataset match")
     grpo = RECIPES[arm].name.startswith("grpo_")
     if init_arm != "base" and not grpo:
-        raise ValueError("--init-arm frontier_harmony applies to offline GRPO")
+        raise ValueError("--init-arm applies to offline GRPO")
     # A base-initialized GRPO arm always uses the same four-draw groups.
     if grpo and init_arm == "base":
         matching = "intersection"
