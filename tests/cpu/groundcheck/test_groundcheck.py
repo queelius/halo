@@ -586,3 +586,7 @@ def test_dataset_builder_refuses_missing_inputs(
     monkeypatch.setattr(builder, "API_KEY", "")
     with pytest.raises(SystemExit, match="NEBIUS_API_KEY is unset"):
         builder.verify_build_inputs()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

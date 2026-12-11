@@ -1,7 +1,6 @@
 # Halo Competition submission: competition/submission.yaml (Submission #3 — branch `work-nemotron`).
 # Strictly disjoint tracks vs Submission #1 (`ft-meta`: modal/openrouter/lovable) and Submission #2 (`ft-mistral`: white-circle):
 #   track: ft-nemotron | partner_tracks: ["firecrawl", "nebius"]
-# ONLY remaining placeholder: <X_POST_URL> (replace after posting Tweet 1 from x_thread.md).
 
 schema: 1
 
@@ -12,65 +11,284 @@ track: "ft-nemotron"
 partner_tracks:
   - "firecrawl"
   - "nebius"
-title: "GroundCheck: Quote-Grounded Live-Web Evidence Verification on Nemotron-3.5-Lightning with Firecrawl and Nebius"
+title: "GroundCheck improves quotation accuracy on technical documentation with Nemotron 3.5 Lightning"
 description: >-
-  With thinking off, the fine-tuned model verifies live-web claims better than the base model does with
-  thinking on. We post-train nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (rev a9904d24) in Halo on
-  post-cutoff Nov-Dec 2026 technical documentation scraped with Firecrawl v2 (140 pages across 50 disjoint
-  hosts: 29 train, 13 OOD eval, 8 fresh eval; 0 host overlap), with teacher traces from Nebius Token Factory
-  (nvidia/Nemotron-3-Ultra-550b-a55b, thinking off; every kept trace passes an exact-substring check). Two
-  stages on 1x H200 (attention + Mamba + grouped expert-LoRA SFT with merge_expert_lora_on_save, then
-  offline GRPO with a -0.25 fabricated-quote penalty) lift strict grounded accuracy on 360 unseen-host items
-  from 46.11% (Base, seed 42) to 71.48% (3-seed mean, +/-0.32; +25.37 pp; seed-42 McNemar p=6.92e-20). Base
-  with thinking on (seed 42, 4,096-token cap) scores 58.06% at 2,599 tokens; the fine-tune with thinking off
-  is +13.43 pp higher at 124 tokens, 21x fewer. Quote fabrication falls from 41.11% (Base) and 15.00% (SFT)
-  to 12.50% at seed 42 (McNemar p=0.04904 vs SFT, p=9.23e-24 vs Base). Zero fabrication holds only on the 69
-  unverifiable claims of the OOD-host split (0/69, 97.10% strict); over all 360 items the rate is 12.50%.
+  Can a model justify its verdict with evidence a reader can check? We trained Nemotron 3.5 Lightning with Halo on
+  Firecrawl excerpts and Nebius teacher traces. On 360 claims from 21 held-out hosts the strict pass rate rose from
+  46.67% to 71.20% across three paired greedy runs. The largest gain came from citing the right text while both verdicts
+  were already correct. A second call for passage IDs, triggered only by bad citations, improved both models in an
+  exploratory replay. The fine-tuned model needed that call about one third as often. Both models still mistake a
+  missing property for a contradiction.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split eval_fresh_live --mode nothink --seed 42 --output /tmp/groundcheck_repro.json"
+  command: |-
+    python3 -B -c '
+    import hashlib, runpy, sys, tempfile, urllib.request, zipfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory(prefix="groundcheck-") as tmp:
+        if Path("groundcheck/eval.py").is_file():
+            sys.argv.extend(["--model", "queelius/nemotron-3.5-lightning-groundcheck-grpo"])
+        else:
+            rev = "983b5e1b4783d77a6253f4e3b27370b38c7f2efb"
+            names = ["__init__", "eval", "schema", "prompts", "verifier"]
+            src, _ = urllib.request.urlretrieve("https://codeload.github.com/queelius/halo/zip/" + rev, tmp + "/halo.zip")
+            with zipfile.ZipFile(src) as archive:
+                files = {n: archive.read(f"halo-{rev}/groundcheck/{n}.py") for n in names}
+            if hashlib.sha256(b"\0".join(files.values())).hexdigest() != "25a01a90503a8a04d77b7c34d6ab1ab437a2ccb4274680ce87783531e7203dd2":
+                raise SystemExit("GroundCheck evaluator checksum mismatch")
+            folder = Path(tmp) / "groundcheck"
+            folder.mkdir()
+            for name, data in files.items():
+                (folder / (name + ".py")).write_bytes(data)
+            sys.path.insert(0, tmp)
+        runpy.run_module("groundcheck.eval", run_name="__main__")
+    ' --split all --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_repro.json
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes: 7
+  minutes:
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "Strict grounded accuracy on all 360 unseen-host items, thinking off (max_tokens=1024); value is the final model's 3-seed mean, baseline is Base at seed 42"
+  metric: "Strict grounded accuracy on 360 held-out web items, thinking off, mean across three paired runs"
   unit: "%"
-  baseline: 46.11
-  value: 71.48
+  baseline: 46.67
+  value: 71.2
   repeats: 3
   seed: 42
-  conditions: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (rev a9904d24), 1x H200 in halo:vllm-0.32.0-1.3.0 (--mamba-ssm-cache-dtype float32 --reasoning-parser nemotron_v3), temperature=0.0. Every arm is scored in two modes: thinking off (max_tokens=1024) and thinking on (max_tokens=4096, a cap that truncates 22.5% of Base replies). One training seed per arm. The final model is scored at eval seeds 42, 137 and 2026; Base, SFT and the ablations at seed 42 only. 360 items on hosts absent from training: eval_ood_hosts (240 items, 13 hosts) + eval_fresh_live (120 items, 8 hosts), 0 host overlap with the 29 train hosts; plus general_sanity_150 at seed 42."
+  conditions: >-
+    Both models ran in the same Modal job on one H200 in public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0. We scored
+    eval_ood_hosts (240 items, 13 primary hosts) and eval_fresh_live (120 items, eight primary hosts). The 29 training
+    hosts are separate. We used temperature 0, thinking off, 1,024 output tokens, 16 concurrent requests, context
+    16,384, float32 Mamba state, nemotron_v3 parsing and prefix caching. Evaluation seeds were 42, 137 and 2026 for
+    both models. These are repeats of greedy decoding on the same 360 items. The training seed was 42. The matched
+    totals are 504 and 769 strict passes out of 1,080 replies. The secondary passage-ID and checklist studies ran
+    as separate jobs.
   points:
-    - {label: "All 360 items, strict grounded, thinking off (final model 3-seed mean 71.48 +/- 0.32; seed 42 71.67, SFT 70.83, penalty ablation 70.28)", baseline: 46.11, value: 71.48}
-    - {label: "All 360 items, strict grounded: final model thinking off (3-seed mean, 124.0 tokens) vs Base thinking on (seed 42, 4,096-token cap, 2,598.7 tokens; 20.96x)", baseline: 58.06, value: 71.48}
-    - {label: "All 360 items, quote fabrication, thinking off, seed 42 (lower is better; 3-seed mean 12.69, SFT 15.00, penalty ablation 11.39)", baseline: 41.11, value: 12.5}
-    - {label: "All 360 items, verdict accuracy, thinking off, seed 42 (3-seed mean 90.46; SFT 89.72, Base thinking on 73.61)", baseline: 86.67, value: 90.56}
-    - {label: "OOD hosts, 240 items on 13 unseen hosts, strict grounded, thinking off (3-seed mean 71.67 +/- 0.00; SFT 70.42)", baseline: 50.83, value: 71.67}
-    - {label: "OOD hosts, 240 items, quote fabrication, thinking off, seed 42 (lower is better; SFT 14.17, penalty ablation 12.92)", baseline: 34.17, value: 12.08}
-    - {label: "Fresh hosts, 120 items on 8 unseen hosts, strict grounded, thinking off, seed 42 (3-seed mean 71.11 +/- 0.96; penalty ablation 73.33)", baseline: 36.67, value: 71.67}
-    - {label: "Fresh hosts, 120 items, quote fabrication, thinking off, seed 42 (lower is better; SFT 16.67, penalty ablation 8.33)", baseline: 55.0, value: 13.33}
-    - {label: "All 360 items, strict grounded, thinking on (4,096-token cap; final model 3-seed mean 59.72; seed 42 58.89, SFT 61.39, GRPO step 60 63.33)", baseline: 58.06, value: 59.72}
-    - {label: "OOD hosts, 240 items, strict grounded, thinking on, seed 42 (regression vs Base)", baseline: 59.58, value: 57.08}
-    - {label: "All 360 items, quote fabrication, thinking on, seed 42 (lower is better)", baseline: 9.17, value: 7.78}
-    - {label: "OOD hosts, 69 unverifiable claims, strict grounded, thinking off, seed 42 (0/69 fabricated quotes vs Base 12/69 = 17.39%; SFT 91.30)", baseline: 75.36, value: 97.1}
-    - {label: "OOD hosts, 131 single-document conflict items, strict grounded, thinking off, seed 42 (fabrication 12.21% vs Base 38.17%)", baseline: 45.04, value: 70.23}
-    - {label: "OOD hosts, 16 multi-document synthesis items, strict grounded, thinking off, seed 42 (5/16 vs Base 2/16)", baseline: 12.5, value: 31.25}
-    - {label: "OOD hosts, 24 temporal-supersede items, quote fabrication, thinking off, seed 42 (lower is better)", baseline: 45.83, value: 20.83}
-    - {label: "OOD hosts, 24 temporal-supersede items, strict grounded, thinking off, seed 42 (regression vs Base: 8/24 vs 9/24)", baseline: 37.5, value: 33.33}
-    - {label: "General sanity, 150 items (ARC + GSM8K + IFEval-style constraints), seed 42 (SFT 73.33, penalty ablation 72.00; -8.67 pp regression)", baseline: 80.0, value: 71.33}
-
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
+    - {label: 'Direct, strict, three web runs', baseline: 46.67, value: 71.2}
+    - {label: 'Direct, verdict, three web runs', baseline: 86.94, value: 90.19}
+    - {label: 'Direct, invalid citation flag, lower is better, three web runs', baseline: 41.02, value: 12.96}
+    - {label: 'Direct, truncation, lower is better, three web runs', baseline: 0.19, value: 0.09}
+    - {label: 'Direct, web strict at seed 42', baseline: 47.22, value: 71.94}
+    - {label: 'Direct, web strict at seed 137', baseline: 46.39, value: 70.83}
+    - {label: 'Direct, web strict at seed 2026', baseline: 46.39, value: 70.83}
+    - {label: 'Direct plus whole-line formatting restoration, strict', baseline: 48.61, value: 71.94}
+    - {label: 'Direct, OOD hosts, strict across three runs', baseline: 51.25, value: 71.53}
+    - {label: 'Direct, fresh hosts, strict across three runs', baseline: 37.5, value: 70.56}
+    - {label: 'Passage IDs, strict, three web runs', baseline: 63.15, value: 73.8}
+    - {label: 'Passage IDs, verdict, three web runs', baseline: 80.93, value: 89.35}
+    - {label: 'Passage IDs, invalid citation flag, lower is better, three web runs', baseline: 0.0, value: 0.0}
+    - {label: 'Passage IDs, truncation, lower is better, three web runs', baseline: 0.0, value: 0.0}
+    - {label: 'Passage IDs, web strict at seed 42', baseline: 61.94, value: 73.06}
+    - {label: 'Passage IDs, web strict at seed 137', baseline: 63.89, value: 74.44}
+    - {label: 'Passage IDs, web strict at seed 2026', baseline: 63.61, value: 73.89}
+    - {label: 'Passage IDs plus whole-line formatting restoration, strict', baseline: 63.15, value: 73.8}
+    - {label: 'Negative control, rotate IDs within each document, strict', baseline: 23.43, value: 32.69}
+    - {label: 'ID responses that could not be rendered, lower is better', baseline: 0.09, value: 2.96}
+    - {label: 'Passage IDs, OOD hosts, strict across three runs', baseline: 61.25, value: 73.33}
+    - {label: 'Passage IDs, fresh hosts, strict across three runs', baseline: 66.94, value: 74.72}
+    - {label: 'Conditional repair replay, strict, three web runs', baseline: 71.2, value: 78.15}
+    - {label: 'Conditional repair replay, verdict, three web runs', baseline: 86.94, value: 90.19}
+    - {label: 'Conditional repair replay, invalid citation flag, lower is better, three web runs', baseline:
+        2.96, value: 3.15}
+    - {label: 'Conditional repair replay, truncation, lower is better, three web runs', baseline: 0.19, value:
+        0.09}
+    - {label: 'Conditional repair replay, web strict at seed 42', baseline: 72.22, value: 78.06}
+    - {label: 'Conditional repair replay, web strict at seed 137', baseline: 70.28, value: 78.61}
+    - {label: 'Conditional repair replay, web strict at seed 2026', baseline: 71.11, value: 77.78}
+    - {label: 'Conditional repair replay plus whole-line formatting restoration, strict', baseline: 71.3, value:
+        78.15}
+    - {label: Conditional second-call rate, baseline: 42.41, value: 13.43}
+    - {label: Rate of evidence replacement, baseline: 39.07, value: 10.0}
+    - {label: 'Conditional repair replay, OOD hosts, strict across three runs', baseline: 69.86, value: 78.61}
+    - {label: 'Conditional repair replay, fresh hosts, strict across three runs', baseline: 73.89, value: 77.22}
+    - {label: 'Raw substring strict, direct at seed 42', baseline: 40.28, value: 61.39}
+    - {label: 'Strict after bounded edit alignment, direct at seed 42', baseline: 60.0, value: 76.67}
+    - {label: 'Quoted text absent from cited source, direct at seed 42', baseline: 36.39, value: 8.06}
+    - {label: 'Web strict and two quote-only readers correct, direct, seed 42, 256 items', baseline: 22.27,
+        value: 45.31}
+    - {label: 'Web strict and two quote-only readers correct, references, seed 42, 256 items', baseline: 52.73,
+        value: 52.34}
+    - {label: 'Web strict and two quote-only readers correct, cascade, seed 42, 256 items', baseline: 51.56,
+        value: 52.34}
+    - {label: 'Web strict and two quote-only readers correct, restored, seed 42, 256 items', baseline: 24.61,
+        value: 46.09}
+    - {label: 'Web strict and two quote-only readers correct, checklist, seed 42, 256 items', baseline: 22.66,
+        value: 44.14}
+    - {label: 'Web strict and two quote-only readers correct, reverse, seed 42, 256 items', baseline: 43.75,
+        value: 48.05}
+    - {label: 'Web strict and two quote-only readers correct, rotated, seed 42, 256 items', baseline: 6.25,
+        value: 3.52}
+    - {label: 'Web strict and two quote-only readers correct, direct, seed 42, 237 items', baseline: 23.63,
+        value: 47.26}
+    - {label: 'Web strict and two quote-only readers correct, references, seed 42, 237 items', baseline: 56.54,
+        value: 56.12}
+    - {label: 'Web strict and two quote-only readers correct, cascade, seed 42, 237 items', baseline: 54.85,
+        value: 54.85}
+    - {label: 'Web strict and two quote-only readers correct, restored, seed 42, 237 items', baseline: 26.16,
+        value: 48.1}
+    - {label: 'Web strict and two quote-only readers correct, checklist, seed 42, 237 items', baseline: 24.47,
+        value: 46.41}
+    - {label: 'Web strict and two quote-only readers correct, reverse, seed 42, 237 items', baseline: 47.26,
+        value: 51.9}
+    - {label: 'Web strict and two quote-only readers correct, rotated, seed 42, 237 items', baseline: 6.75,
+        value: 3.8}
+    - {label: 'First evidence-swap probe, item strict at seed 42', baseline: 38.89, value: 41.94}
+    - {label: 'First evidence-swap probe, item verdict at seed 42', baseline: 57.78, value: 61.11}
+    - {label: 'First evidence-swap probe, strict on all three worlds at seed 42', baseline: 0.0, value: 1.67}
+    - {label: 'First evidence-swap probe, item strict at seed 137', baseline: 38.89, value: 41.67}
+    - {label: 'First evidence-swap probe, item verdict at seed 137', baseline: 57.78, value: 61.11}
+    - {label: 'First evidence-swap probe, strict on all three worlds at seed 137', baseline: 0.0, value: 1.67}
+    - {label: 'First evidence-swap probe, item strict at seed 2026', baseline: 38.61, value: 41.11}
+    - {label: 'First evidence-swap probe, item verdict at seed 2026', baseline: 57.78, value: 60.83}
+    - {label: 'First evidence-swap probe, strict on all three worlds at seed 2026', baseline: 0.0, value: 0.83}
+    - {label: 'Missing-property probe, item strict at seed 42', baseline: 56.39, value: 60.56}
+    - {label: 'Missing-property probe, item verdict at seed 42', baseline: 60.28, value: 61.11}
+    - {label: 'Missing-property probe, strict on all three worlds at seed 42', baseline: 0.0, value: 0.0}
+    - {label: 'Missing-property probe, item strict at seed 137', baseline: 57.5, value: 60.28}
+    - {label: 'Missing-property probe, item verdict at seed 137', baseline: 60.28, value: 61.11}
+    - {label: 'Missing-property probe, strict on all three worlds at seed 137', baseline: 0.0, value: 0.0}
+    - {label: 'Checklist on web, item strict at seed 42', baseline: 49.17, value: 71.39}
+    - {label: 'Checklist on web, item verdict at seed 42', baseline: 87.78, value: 90.0}
+    - {label: 'Checklist on first probe, item strict at seed 42', baseline: 47.78, value: 41.11}
+    - {label: 'Checklist on first probe, item verdict at seed 42', baseline: 57.78, value: 60.0}
+    - {label: 'Checklist on first probe, strict on all three worlds at seed 42', baseline: 0.0, value: 1.67}
+    - {label: 'Checklist on missing-property probe, item strict at seed 42', baseline: 56.94, value: 58.89}
+    - {label: 'Checklist on missing-property probe, item verdict at seed 42', baseline: 60.0, value: 61.67}
+    - {label: 'Checklist on missing-property probe, strict on all three worlds at seed 42', baseline: 0.83,
+        value: 0.0}
+    - {label: 'Reversed passage order on web, item strict at seed 42', baseline: 51.67, value: 69.17}
+    - {label: 'Reversed passage order on web, item verdict at seed 42', baseline: 73.33, value: 86.11}
+    - {label: 'Passage IDs on missing-property probe, item strict at seed 42', baseline: 48.33, value: 50.83}
+    - {label: 'Passage IDs on missing-property probe, item verdict at seed 42', baseline: 59.17, value: 60.56}
+    - {label: 'Passage IDs on missing-property probe, strict on all three worlds at seed 42', baseline: 0.0,
+        value: 0.0}
+    - {label: 'Conditional repair on missing-property probe, item strict at seed 42', baseline: 57.22, value:
+        60.56}
+    - {label: 'Conditional repair on missing-property probe, item verdict at seed 42', baseline: 60.28, value:
+        61.11}
+    - {label: 'Conditional repair on missing-property probe, strict on all three worlds at seed 42', baseline:
+        0.0, value: 0.0}
+    - {label: 'Historical, All 360 items, strict grounded, thinking off (final model 3-seed mean 71.48 +/- 0.32,
+        seed 42 71.67, SFT 70.83, alternative recipe 70.28)', baseline: 46.11, value: 71.48}
+    - {label: 'Historical, All 360 items, strict grounded: final model thinking off (3-seed mean, 124.0 tokens) vs
+        Base thinking on (seed 42, 4,096-token cap, 2,598.7 tokens, 20.96x)', baseline: 58.06, value: 71.48}
+    - {label: 'Historical, All 360 items, invalid citation flag, thinking off, seed 42 (lower is better, 3-seed mean
+        12.69, SFT 15.00, alternative recipe 11.39)', baseline: 41.11, value: 12.5}
+    - {label: 'Historical, All 360 items, verdict accuracy, thinking off, seed 42 (3-seed mean 90.46, SFT 89.72,
+        Base thinking on 73.61)', baseline: 86.67, value: 90.56}
+    - {label: 'Historical, OOD hosts, 240 items on 13 unseen hosts, strict grounded, thinking off (3-seed mean 71.67
+        +/- 0.00, SFT 70.42)', baseline: 50.83, value: 71.67}
+    - {label: 'Historical, OOD hosts, 240 items, invalid citation flag, thinking off, seed 42 (lower is better, SFT
+        14.17, alternative recipe 12.92)', baseline: 34.17, value: 12.08}
+    - {label: 'Historical, Fresh hosts, 120 items on 8 unseen hosts, strict grounded, thinking off, seed 42 (3-seed
+        mean 71.11 +/- 0.96, alternative recipe 73.33)', baseline: 36.67, value: 71.67}
+    - {label: 'Historical, Fresh hosts, 120 items, invalid citation flag, thinking off, seed 42 (lower is better,
+        SFT 16.67, alternative recipe 8.33)', baseline: 55.0, value: 13.33}
+    - {label: 'Historical, All 360 items, strict grounded, thinking on (4,096-token cap, final model 3-seed mean
+        59.72, seed 42 58.89, SFT 61.39, GRPO step 60 63.33)', baseline: 58.06, value: 59.72}
+    - {label: 'Historical, OOD hosts, 240 items, strict grounded, thinking on, seed 42 (regression vs Base)',
+        baseline: 59.58, value: 57.08}
+    - {label: 'Historical, All 360 items, invalid citation flag, thinking on, seed 42 (lower is better)',
+        baseline: 9.17, value: 7.78}
+    - {label: 'Historical, OOD hosts, 69 unverifiable claims, strict grounded, thinking off, seed 42 (0/69 invalid
+        citations vs Base 12/69 = 17.39%, SFT 91.30)', baseline: 75.36, value: 97.1}
+    - {label: 'Historical, OOD hosts, 131 single-document conflict items, strict grounded, thinking off, seed 42
+        (invalid citation rate 12.21% vs Base 38.17%)', baseline: 45.04, value: 70.23}
+    - {label: 'Historical, OOD hosts, 16 multi-document synthesis items, strict grounded, thinking off, seed 42 (5/16
+        vs Base 2/16)', baseline: 12.5, value: 31.25}
+    - {label: 'Historical, OOD hosts, 24 temporal-supersede items, invalid citation flag, thinking off, seed 42 (lower
+        is better)', baseline: 45.83, value: 20.83}
+    - {label: 'Historical, OOD hosts, 24 temporal-supersede items, strict grounded, thinking off, seed 42 (regression
+        vs Base, 8/24 vs 9/24)', baseline: 37.5, value: 33.33}
+    - {label: 'Historical, General sanity, 150 items (ARC + GSM8K + IFEval-style constraints), seed 42 (SFT 73.33,
+        alternative recipe 72.00, -8.67 pp regression)', baseline: 80.0, value: 71.33}
+    - {label: 'Historical, arm1_sft_ckpt75, nothink_1024, strict, seed 42', baseline: 46.11, value: 70.83}
+    - {label: 'Historical, arm1_sft_ckpt75, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 15.0}
+    - {label: 'Historical, arm1_sft_ckpt75, think_4096, strict, seed 42', baseline: 58.06, value: 61.39}
+    - {label: 'Historical, arm1_sft_ckpt75, think_4096, invalid citation rate, seed 42', baseline: 9.17, value:
+        8.06}
+    - {label: 'Historical, arm1_sft_ckpt75, general sanity, seed 42', baseline: 80.0, value: 73.33}
+    - {label: 'Historical, arm2_grpo_ckpt30, nothink_1024, strict, seed 42', baseline: 46.11, value: 70.56}
+    - {label: 'Historical, arm2_grpo_ckpt30, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 13.89}
+    - {label: 'Historical, arm2_grpo_ckpt30, think_4096, strict, seed 42', baseline: 58.06, value: 60.0}
+    - {label: 'Historical, arm2_grpo_ckpt30, think_4096, invalid citation rate, seed 42', baseline: 9.17, value:
+        5.56}
+    - {label: 'Historical, arm2_grpo_ckpt30, general sanity, seed 42', baseline: 80.0, value: 71.33}
+    - {label: 'Historical, arm2_grpo_ckpt60, nothink_1024, strict, seed 42', baseline: 46.11, value: 70.56}
+    - {label: 'Historical, arm2_grpo_ckpt60, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 13.89}
+    - {label: 'Historical, arm2_grpo_ckpt60, think_4096, strict, seed 42', baseline: 58.06, value: 63.33}
+    - {label: 'Historical, arm2_grpo_ckpt60, think_4096, invalid citation rate, seed 42', baseline: 9.17, value:
+        7.5}
+    - {label: 'Historical, arm2_grpo_ckpt60, general sanity, seed 42', baseline: 80.0, value: 73.33}
+    - {label: 'Historical, arm2_grpo_ckpt90, nothink_1024, strict, seed 42', baseline: 46.11, value: 71.67}
+    - {label: 'Historical, arm2_grpo_ckpt90, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 12.5}
+    - {label: 'Historical, arm2_grpo_ckpt90, think_4096, strict, seed 42', baseline: 58.06, value: 58.89}
+    - {label: 'Historical, arm2_grpo_ckpt90, think_4096, invalid citation rate, seed 42', baseline: 9.17, value:
+        7.78}
+    - {label: 'Historical, arm2_grpo_ckpt90, general sanity, seed 42', baseline: 80.0, value: 71.33}
+    - {label: 'Historical, arm2b_grpo_ckpt30, nothink_1024, strict, seed 42', baseline: 46.11, value: 70.83}
+    - {label: 'Historical, arm2b_grpo_ckpt30, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 12.78}
+    - {label: 'Historical, arm2b_grpo_ckpt30, think_4096, strict, seed 42', baseline: 58.06, value: 58.33}
+    - {label: 'Historical, arm2b_grpo_ckpt30, think_4096, invalid citation rate, seed 42', baseline: 9.17,
+        value: 7.22}
+    - {label: 'Historical, arm2b_grpo_ckpt30, general sanity, seed 42', baseline: 80.0, value: 68.67}
+    - {label: 'Historical, arm2b_grpo_ckpt60, nothink_1024, strict, seed 42', baseline: 46.11, value: 70.28}
+    - {label: 'Historical, arm2b_grpo_ckpt60, nothink_1024, invalid citation rate, seed 42', baseline: 41.11,
+        value: 11.39}
+    - {label: 'Historical, arm2b_grpo_ckpt60, think_4096, strict, seed 42', baseline: 58.06, value: 60.28}
+    - {label: 'Historical, arm2b_grpo_ckpt60, think_4096, invalid citation rate, seed 42', baseline: 9.17,
+        value: 6.94}
+    - {label: 'Historical, arm2b_grpo_ckpt60, general sanity, seed 42', baseline: 80.0, value: 72.0}
+    - {label: 'Historical ARC, allowing bare letters for a format sensitivity check', baseline: 90.0, value:
+        92.0}
+    - {label: 'Direct, strict, contradicted web replies over three runs', baseline: 35.82, value: 54.48}
+    - {label: 'Direct, verdict, contradicted web replies over three runs', baseline: 88.06, value: 83.33}
+    - {label: 'Direct, strict, supported web replies over three runs', baseline: 31.15, value: 69.13}
+    - {label: 'Direct, verdict, supported web replies over three runs', baseline: 92.62, value: 93.44}
+    - {label: 'Direct, strict, unverifiable web replies over three runs', baseline: 78.85, value: 95.19}
+    - {label: 'Direct, verdict, unverifiable web replies over three runs', baseline: 78.85, value: 95.19}
+    - {label: 'Conditional repair, strict, contradicted web replies over three runs', baseline: 63.43, value:
+        63.68}
+    - {label: 'Conditional repair, verdict, contradicted web replies over three runs', baseline: 88.06, value:
+        83.33}
+    - {label: 'Conditional repair, strict, supported web replies over three runs', baseline: 73.22, value:
+        79.51}
+    - {label: 'Conditional repair, verdict, supported web replies over three runs', baseline: 92.62, value:
+        93.44}
+    - {label: 'Conditional repair, strict, unverifiable web replies over three runs', baseline: 78.85, value:
+        95.19}
+    - {label: 'Conditional repair, verdict, unverifiable web replies over three runs', baseline: 78.85, value:
+        95.19}
+    - {label: 'Passage IDs, strict, contradicted web replies over three runs', baseline: 59.95, value: 58.71}
+    - {label: 'Passage IDs, verdict, contradicted web replies over three runs', baseline: 88.31, value: 82.59}
+    - {label: 'Passage IDs, strict, supported web replies over three runs', baseline: 72.4, value: 71.86}
+    - {label: 'Passage IDs, verdict, supported web replies over three runs', baseline: 93.72, value: 91.53}
+    - {label: 'Passage IDs, strict, unverifiable web replies over three runs', baseline: 56.41, value: 95.51}
+    - {label: 'Passage IDs, verdict, unverifiable web replies over three runs', baseline: 56.41, value: 95.51}
+    - {label: 'Verdict only, training majority versus claim only classifier', baseline: 28.89, value: 56.39}
+    - {label: 'Verdict only, training majority versus combined classifier', baseline: 28.89, value: 67.78}
+    - {label: 'Verdict only, training majority versus documents only classifier', baseline: 28.89, value: 31.94}
+    - {label: 'Verdict only, training majority versus overlap classifier', baseline: 28.89, value: 62.78}
+    - {label: 'Live H200 check, trained model direct to conditional repair, strict passes, seed 42', baseline:
+        71.11, value: 78.33}
+    - {label: 'Live H200 check, trained model direct to conditional repair, correct verdicts, seed 42',
+        baseline: 90.0, value: 90.0}
+    - {label: 'Live H200 check, trained model direct to conditional repair, invalid citation flag, seed 42',
+        baseline: 12.78, value: 3.33}
+    - {label: 'Live H200 check, confirmed two-reader successes among strict passes, direct to conditional repair,
+        3 unrated after repair', baseline: 43.75, value: 51.95}
 optimization:
   category: ""
   dataset: ""
@@ -84,34 +302,30 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo"
   recipe: "groundcheck/configs/offline_grpo_aws_retrain.yaml"
-  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml --report_to=none && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none"
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml
+    --report_to=none && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py
+    groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none"
   dataset: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
   dataset_code: "groundcheck/scripts/build_firecrawl_nebius_dataset.py"
   generated_with:
-    - "firecrawl: v2 /search and /scrape (140 Nov-Dec 2026 technical pages across 50 disjoint hosts)"
-    - "nebius: nvidia/Nemotron-3-Ultra-550b-a55b (teacher traces with thinking off, 1,550 calls, 0 errors, each kept trace checked by exact substring)"
-    - "huggingface: HuggingFaceH4/ultrachat_200k (164 general replay rows)"
-  eval_command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split all --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_eval_3seed.json"
+    - 'nebius: nvidia/Nemotron-3-Ultra-550b-a55b'
+    - 'modal: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (after SFT, offline rollouts)'
+  eval_command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split all
+    --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_eval_3seed.json"
   eval_data: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
-  post: "<X_POST_URL>"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: >-
-    Firecrawl (entered in partner_tracks): Firecrawl v2 /v2/search and /v2/scrape built the whole corpus,
-    which is what makes an eval set on hosts the model never trained on possible: 140 live Nov-Dec 2026
-    technical pages across 50 disjoint hosts, split into 29 train, 13 OOD eval and 8 fresh eval hosts with 0
-    host overlap, for 185 credits of the 11,000 grant (14 in the Stage 0 pilot, 171 in Stage 1).
-    groundcheck/eval.py also takes --live-firecrawl to scrape and verify any URL at inference time. Nebius
-    Token Factory (entered in partner_tracks): 1,550 teacher calls to nvidia/Nemotron-3-Ultra-550b-a55b
-    (thinking off) with 0 errors wrote the items of all 4 regimes and the SFT traces, and every kept trace
-    passes an exact-substring check against its source page; $3.38 of the $100 grant ($0.06 for the Stage 0
-    5-model probe, $3.32 for Stage 1 synthesis). Also listed under Platforms used and not entered in
-    partner_tracks on this branch: Modal ($16.27 for 1x H200 SFT, offline GRPO, both eval modes and the
-    tokenless repro; kept out to stay disjoint from our separate ft-meta branch) and HuggingFace (public
-    model, dataset and static Space writeup, $0 GPU).
+    Firecrawl v2 search and scrape supplied 140 technical pages across 50 hosts for 185 credits. The live mode can
+    scrape a new URL. Nebius Token Factory served 1,550 teacher calls to nvidia/Nemotron-3-Ultra-550b-a55b with thinking
+    off. The pilot and generation cost $3.38. Two additional blinded readers on Nebius checked full excerpts and
+    isolated citations. The 3,344 completed requests cost about $0.99 at list rates. Training and evaluation on Modal
+    H200s cost $20.07 including CPU work. Hugging Face hosts the model, data and Space. A Hugging Face H200 session
+    that included the live check of the conditional policy cost $0.87 at list rates.
   url: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
   video: ""
 
@@ -119,58 +333,54 @@ partner:
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
-trajectories:
-  - "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026/resolve/564e7a7679d41eb1f6575d385751043350fd167c/results/trajectories.tar.gz"
+trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
   - "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k"
   - "https://huggingface.co/datasets/openai/gsm8k"
   - "https://huggingface.co/datasets/allenai/ai2_arc"
+  - https://nebius.com/models/openai/gpt-oss-120b
+  - https://nebius.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1017
 writeup: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
 artifacts:
-  - "groundcheck/artifacts/groundcheck_stage2_summary.json"
+  - groundcheck/artifacts/arc_choices.json
+  - groundcheck/artifacts/cascade_outcomes.json
+  - groundcheck/artifacts/followup_outcomes.json
+  - groundcheck/artifacts/groundcheck_stage2_summary.json
+  - groundcheck/artifacts/live_outcomes.json
+  - groundcheck/artifacts/matched_outcomes.json
+  - groundcheck/artifacts/panel_votes.json
+  - groundcheck/artifacts/references_outcomes.json
+  - groundcheck/artifacts/review.json
+  - groundcheck/artifacts/selector_votes.json
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Claude", model: "claude-fable-5-2"}
+  - name: Shannon (Codex)
+    model: GPT-6
 notes: >-
-  groundcheck/ does not exist at base_commit, so run.command needs the submission checkout. It is a fast
-  check, not the headline: the fresh-host split at seed 42 (120 items, thinking off). On a fresh 1x H200 with
-  no volume mount and HF_TOKEN, FIRECRAWL_API_KEY and NEBIUS_API_KEY unset it exited 0 in 6.13 min from a cold
-  start (367.81 s including the 63 GB unauthenticated model pull and the vLLM launch, 15.62 s for the 120
-  items) and scored 70.00% strict, 14.17% quote fabrication and 89.17% verdict accuracy at 116.9 tokens with
-  no truncation. The archived seed-42 run of the same split scored 71.67%, 2 items more.
-  finetune.eval_command is the headline eval: all 360 items at seeds 42, 137 and 2026 with thinking off, and
-  its seed_mean block holds the 3-seed mean. Pass --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 to
-  score the base model and --mode both to add the thinking-on control. The reported numbers come from the same
-  evaluator run once per split and per seed; the --split all --seeds form is covered by CPU tests and has not
-  been timed on a GPU. Base, SFT and the ablations were scored at seed 42 only. The evaluator pins the Hub
-  revisions it reads (--revision and --hf-dataset-revision override them): model
-  queelius/nemotron-3.5-lightning-groundcheck-grpo @ 14f46f0a8876c585ef3a8105bb16948d97407108, dataset
-  queelius/groundcheck-firecrawl-2026 @ 564e7a7679d41eb1f6575d385751043350fd167c; the Space writeup
-  queelius/nemotron-groundcheck-arena is at d0fde4c6ecae8212496987c4aecd72a020687305. The trajectories entry is
-  evaluation evidence: the seed-42 per-item predictions of Base, SFT and the final model in both modes (12
-  JSONL files, 2,160 rows). It holds no agent session files. Both training configs write under
-  /tmp/groundcheck_outputs/ (SFT -> nemotron-groundcheck-sft/checkpoint-75 -> GRPO ->
-  nemotron-groundcheck-grpo/checkpoint-90). Halo's merge_expert_lora_on_save: true folds the attention, Mamba
-  and grouped expert-LoRA weights into a standalone BF16 checkpoint that vLLM serves as is, so
-  finetune.command needs no merge step; both stages train on 1x H200 (~65.6 GiB peak VRAM). Pass
-  --live-firecrawl URL --claim "CLAIM" with
-  FIRECRAWL_API_KEY to verify a live page. Disjoint from our ft-meta (work) and ft-mistral (work-wmc)
-  submissions.
+  The baseline checkout lacks the GroundCheck package. The same Python command there downloads the public fork archive
+  at commit 983b5e1b4783d77a6253f4e3b27370b38c7f2efb, verifies a digest over five evaluator files and runs the base
+  model. This checkout uses its local evaluator and the trained model. The Python files used to score both are identical.
+  Pinned revisions are a9904d24bcc1d289a1950fa9d2b978c47cf903b9 for the NVIDIA model, 14f46f0a8876c585ef3a8105bb16948d97407108
+  for the checkpoint and 564e7a7679d41eb1f6575d385751043350fd167c for the data. The three web runs took 166 and 141
+  seconds after loading. Full cold runtimes are unmeasured. A historical one-seed fresh-host smoke test took 6.13
+  minutes cold and scored 70.00%. The older prediction archive at https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026/resolve/564e7a7679d41eb1f6575d385751043350fd167c/results/trajectories.tar.gz
+  contains 2,160 evaluation replies. It contains no coding-agent sessions. GroundCheck also includes a fresh crawl
+  command and scripts to prepare SFT traces, filter offline groups, check the frozen input hashes and recompute the
+  paired tables. See groundcheck/WRITEUP.md.
 limitations: >-
-  General sanity (150 items: ARC + GSM8K + IFEval-style constraints, seed 42) drops -8.67 pp from Base (80.00%
-  -> 71.33%; SFT 73.33%, penalty ablation 72.00%) despite 164 UltraChat replay rows. GRPO does not raise
-  accuracy over SFT: strict accuracy on the 360 items differs by +14/-11 items (p=0.69). What GRPO changes is
-  quote fabrication, 15.00% -> 12.50% (4 items worse, 13 better, p=0.04904), and each arm has one training
-  seed. Zero fabrication holds only on the 69 unverifiable claims of the OOD-host split (0/69); the 35
-  unverifiable claims of the fresh-host split have 2 fabricated quotes (5.71%), and the rate over all 360
-  items is 12.50%. Multi-document synthesis stays hard (31.25% strict, n=16), and strict accuracy on the 24
-  temporal-supersede items is below Base (33.33% vs 37.50%). With thinking on, the 4,096-token cap still
-  truncates 19.72% of the final model's replies (71/360 at seed 42; Base 22.5%), seed-42 strict accuracy on
-  the OOD hosts drops 59.58% -> 57.08%, and the final GRPO step 90 trails step 60 (58.89% vs 63.33% at seed
-  42). Against Base the final model wins 103 items and loses 11 on strict accuracy (p=6.92e-20). Base, SFT
-  and the ablations have one eval seed.
+  The test uses synthetic claims and reference labels from the same teacher family. Two outside readers disagreed
+  with the reference in the same direction on 14 items. Only 21 primary hosts contribute to the web scores. A literal
+  quote, correct explanation and real-world truth are different properties. The verifier tolerates whitespace changes
+  and checks required words and sources. It cannot establish entailment. The historical SFT checkpoint scored 70.83%
+  against 71.67% after GRPO at seed 42. Training has one seed and several settings changed in the alternative recipe.
+  The direct model made 51 more correct abstentions but missed 19 more contradictions across repeats. The general
+  sanity score dropped from 120 to 107 of 150. On the missing-property probe both models passed all three versions
+  of zero claims out of 120 at both seeds. Conditional repair lifts strict accuracy but adds requests, and two blinded
+  readers recover the right verdict from citations in similar numbers for both repaired policies. Thinking on truncates
+  71 of 360 tuned responses in the archived run.
 extra:
   model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
