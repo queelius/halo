@@ -11,6 +11,7 @@ import time
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
@@ -250,22 +251,18 @@ def _counts(tokenizer, messages):
     )
 
 
-def _eligible(tasks, records, tokenizer):
-    selected = {"frontier": {}, "self": {}}
+def _eligible(tasks, candidates, sources, tokenizer):
+    selected = {source: {} for source in sources}
     exclusions = Counter()
     for task in tasks:
-        teacher, student = records[task.task_id]
-        for source, candidates in (
-            ("frontier", [teacher["verified_message"]] if teacher.get("verified_message") else []),
-            ("self", [sample["message"] for sample in student["samples"] if sample["eligible"]]),
-        ):
-            for candidate in candidates:
+        for source, messages in candidates[task.task_id].items():
+            for candidate in messages:
                 counts = _counts(tokenizer, [*task.messages, candidate])
                 if counts.row <= SFT_MAX_LENGTH:
                     selected[source][task.task_id] = candidate
                     break
             else:
-                reason = "over_length" if candidates else "no_verified_two_channel_solution"
+                reason = "over_length" if messages else "no_verified_two_channel_solution"
                 exclusions[f"{source}/{reason}"] += 1
     return selected, exclusions
 
@@ -298,56 +295,114 @@ def _write_rows(path, rows):
             file.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
 
 
+def _sft_dataset(folder, arm, ids, tasks, messages, tokenizer):
+    rows = []
+    sizes = []
+    for task_id in ids:
+        assistant = messages[task_id].copy()
+        if arm == SFT_ARMS[0]:
+            assistant["thinking"] = ""
+        conversation = [*tasks[task_id].messages, assistant]
+        rows.append({"messages": conversation})
+        sizes.append(asdict(_counts(tokenizer, conversation)))
+    _write_rows(folder / (arm + ".jsonl"), rows)
+    return {
+        "n": len(ids),
+        "by_family": dict(Counter(tasks[i].family for i in ids)),
+        "task_ids": ids,
+        "tokens_per_row": sizes,
+        "total_tokens": {k: sum(s[k] for s in sizes) for k in ("row", "thinking", "content")},
+    }
+
+
 def _sft_datasets(folder, matching, tasks, selected, tokenizer):
     frontier, student = matching
     stats = {"shared_task_ids": sorted(set(frontier) & set(student)), "arms": {}}
     for arm, source, ids in zip(
         SFT_ARMS, ("frontier", "self", "frontier"), (frontier, student, frontier), strict=True
     ):
-        rows = []
-        sizes = []
-        for task_id in ids:
-            assistant = selected[source][task_id].copy()
-            if arm == SFT_ARMS[0]:
-                assistant["thinking"] = ""
-            messages = [*tasks[task_id].messages, assistant]
-            rows.append({"messages": messages})
-            sizes.append(asdict(_counts(tokenizer, messages)))
-        _write_rows(folder / (arm + ".jsonl"), rows)
-        stats["arms"][arm] = {
-            "n": len(ids),
-            "by_family": dict(Counter(tasks[i].family for i in ids)),
-            "task_ids": ids,
-            "tokens_per_row": sizes,
-            "total_tokens": {k: sum(s[k] for s in sizes) for k in ("row", "thinking", "content")},
-        }
+        stats["arms"][arm] = _sft_dataset(folder, arm, ids, tasks, selected[source], tokenizer)
     return stats
 
 
-def build_datasets(cache_dir: Path, output_dir: Path, *, tokenizer=None, limit: int | None = None):
-    """Publish both SFT matching schemes, one complete GRPO pool and a token/overlap audit as a unit."""
+@contextmanager
+def _stage_datasets(output_dir):
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_dir.parent) as tmp:
+        staged = Path(tmp) / "datasets"
+        yield staged
+        if output_dir.exists() and any(output_dir.iterdir()):
+            for path in staged.rglob("*"):
+                target = output_dir / path.relative_to(staged)
+                if path.is_file() and (not target.is_file() or target.read_bytes() != path.read_bytes()):
+                    raise FileExistsError(f"Dataset contents changed. Choose a fresh output directory: {output_dir}")
+        else:
+            staged.replace(output_dir)
+
+
+def _student_samples(folder, task, config):
+    _, student = _record(folder, task, config)
+    samples = student["samples"]
+    if len(samples) != SELF_ROLLOUTS:
+        raise ValueError(f"Incomplete student group for {task.task_id}")
+    return samples
+
+
+def _self_candidates(samples):
+    return [sample["message"] for sample in samples if sample["eligible"]]
+
+
+def _build_self_dataset(folder, output_dir, tasks, config, tokenizer):
+    candidates = {task.task_id: {"self": _self_candidates(_student_samples(folder, task, config))} for task in tasks}
+    selected, exclusions = _eligible(tasks, candidates, ("self",), tokenizer)
+    messages = selected["self"]
+    if not messages:
+        raise ValueError("No verified student trace fits the training context")
+    with _stage_datasets(output_dir) as staged:
+        arm = SFT_ARMS[1]
+        audit = _sft_dataset(staged, arm, list(messages), {t.task_id: t for t in tasks}, messages, tokenizer)
+        stats = {
+            "sources": {"self": config},
+            "tokenizer": {"model": MODEL_ID, "revision": MODEL_REVISION},
+            "sft_max_length": SFT_MAX_LENGTH,
+            "excluded_tasks": dict(exclusions),
+            "full": {"arms": {arm: audit}},
+        }
+        _atomic_json(staged / "dataset_stats.json", stats)
+    return stats
+
+
+def build_datasets(
+    cache_dir: Path, output_dir: Path, *, tokenizer=None, limit: int | None = None, self_only: bool = False
+):
+    """Publish the full self SFT arm alone or all matched SFT and offline GRPO datasets with their audit."""
     tokenizer = tokenizer or load_tokenizer()
     tasks = _train(limit)
-    configs = {
-        source: json.loads((cache_dir / source / "harvest.json").read_text()) for source in ("frontier", "self")
-    }
-    if configs["self"]["template_sha256"] != hashlib.sha256(CHAT_TEMPLATE.read_bytes()).hexdigest():
+    self_folder = cache_dir / "self"
+    self_config = json.loads((self_folder / "harvest.json").read_text())
+    if self_config["template_sha256"] != hashlib.sha256(CHAT_TEMPLATE.read_bytes()).hexdigest():
         raise ValueError("The chat template changed since student sampling; start a new harvest.")
-    attempts = json.loads((cache_dir / "frontier/attempts.json").read_text())
-    records = {}
+    if self_only:
+        return _build_self_dataset(self_folder, output_dir, tasks, self_config, tokenizer)
+    frontier_folder = cache_dir / "frontier"
+    frontier_config = json.loads((frontier_folder / "harvest.json").read_text())
+    attempts = json.loads((frontier_folder / "attempts.json").read_text())
+    candidates = {}
     grpo = []
     group_passes = Counter()
     replay_counts = Counter(draws=0, different_tokenization=0, length_stops_retokenized_shorter=0)
     for task in tasks:
-        pair = [_record(cache_dir / src, task, config)[1] for src, config in configs.items()]
-        frontier, student = pair
-        if not frontier.get("verified_message") and len(frontier["samples"]) < attempts:
+        _, frontier = _record(frontier_folder, task, frontier_config)
+        teacher_message = frontier.get("verified_message")
+        if not teacher_message and len(frontier["samples"]) < attempts:
             raise ValueError(f"Incomplete frontier harvest for {task.task_id}")
-        if len(student["samples"]) != SELF_ROLLOUTS:
-            raise ValueError(f"Incomplete student group for {task.task_id}")
-        records[task.task_id] = pair
-        completions = [[{**s["message"], "raw_completion": s["raw_completion"]}] for s in student["samples"]]
-        for sample in student["samples"]:
+        samples = _student_samples(self_folder, task, self_config)
+        candidates[task.task_id] = {
+            "frontier": [teacher_message] if teacher_message else [],
+            "self": _self_candidates(samples),
+        }
+        completions = [[{**s["message"], "raw_completion": s["raw_completion"]}] for s in samples]
+        for sample in samples:
             # Halo tokenizes stored completion text again. A noncanonical sampled
             # BPE segmentation can decode to the same text with different IDs.
             ids = tokenizer.encode(sample["raw_completion"], add_special_tokens=False)
@@ -357,14 +412,14 @@ def build_datasets(cache_dir: Path, output_dir: Path, *, tokenizer=None, limit: 
             replay_counts["length_stops_retokenized_shorter"] += sample["finish_reason"] == "length" and len(
                 ids
             ) < len(sampled)
-        rewards = [s["reward"] for s in student["samples"]]
+        rewards = [s["reward"] for s in samples]
         if not all(r in (0.0, 1.0) for r in rewards):
             raise ValueError(f"Non-binary reward for {task.task_id}")
         grpo.append({"prompt": task.messages, "completions": completions, "rewards": rewards})
         group_passes[int(sum(rewards))] += 1
-    selected, exclusions = _eligible(tasks, records, tokenizer)
+    selected, exclusions = _eligible(tasks, candidates, ("frontier", "self"), tokenizer)
     stats = {
-        "sources": {**configs, "frontier": {**configs["frontier"], "attempts": attempts}},
+        "sources": {"frontier": {**frontier_config, "attempts": attempts}, "self": self_config},
         "tokenizer": {"model": MODEL_ID, "revision": MODEL_REVISION},
         "sft_max_length": SFT_MAX_LENGTH,
         "excluded_tasks": dict(exclusions),
@@ -376,21 +431,12 @@ def build_datasets(cache_dir: Path, output_dir: Path, *, tokenizer=None, limit: 
         },
     }
     by_id = {t.task_id: t for t in tasks}
-    output_dir.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output_dir.parent) as tmp:
-        staged = Path(tmp) / "datasets"
+    with _stage_datasets(output_dir) as staged:
         for scheme, matching in _matching(tasks, selected).items():
             folder = staged if scheme == "intersection" else staged / scheme
             stats[scheme] = _sft_datasets(folder, matching, by_id, selected, tokenizer)
         _write_rows(staged / (GRPO_ARM + ".jsonl"), grpo)
         _atomic_json(staged / "dataset_stats.json", stats)
-        if output_dir.exists() and any(output_dir.iterdir()):
-            for path in staged.rglob("*"):
-                target = output_dir / path.relative_to(staged)
-                if path.is_file() and (not target.is_file() or target.read_bytes() != path.read_bytes()):
-                    raise FileExistsError(f"Dataset contents changed. Choose a fresh output directory: {output_dir}")
-        else:
-            staged.replace(output_dir)
     return stats
 
 
@@ -410,9 +456,12 @@ def main(argv=None):
     teacher.add_argument("--attempts", type=int, default=2)
     student.add_argument("--api-base", help="Existing vLLM server URL ending in /v1")
     build.add_argument("--output-dir", type=Path, required=True)
+    build.add_argument(
+        "--self-only", action="store_true", help="Build the full self SFT arm from student rollouts alone"
+    )
     args = parser.parse_args(argv)
     if args.action == "build_datasets":
-        build_datasets(args.cache_dir, args.output_dir, limit=args.limit)
+        build_datasets(args.cache_dir, args.output_dir, limit=args.limit, self_only=args.self_only)
     elif args.action == "harvest_frontier":
         harvest_frontier(
             args.cache_dir,

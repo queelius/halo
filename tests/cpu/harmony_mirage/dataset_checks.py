@@ -1,6 +1,7 @@
 """Offline, deterministic fixtures for the four-arm dataset pipeline."""
 
 import json
+import shutil
 from collections import Counter
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -81,6 +82,8 @@ def check_dataset_pipeline(tmp_path, monkeypatch):
         datasets.harvest_self(cache, interrupted, workers=1, limit=1)
     with pytest.raises(ValueError, match="Incomplete student group"):
         datasets.build_datasets(cache, output, tokenizer=_FixtureTokenizer())
+    with pytest.raises(ValueError, match="Incomplete student group"):
+        datasets.build_datasets(cache, output, tokenizer=_FixtureTokenizer(), self_only=True)
     assert not output.exists()
     datasets.harvest_self(cache, student, workers=1)
     datasets.harvest_frontier(cache, generate=teacher, workers=1)
@@ -122,6 +125,30 @@ def check_dataset_pipeline(tmp_path, monkeypatch):
         assert row["completions"][0][0]["raw_completion"].endswith("<|message|>x")
         assert row["completions"][1][0]["raw_completion"].endswith("<|return|>")
     assert datasets.build_datasets(cache, output, tokenizer=_FixtureTokenizer()) == stats
+
+    self_cache = tmp_path / "self_cache"
+    shutil.copytree(cache / "self", self_cache / "self")
+    self_output = tmp_path / "self_datasets"
+    monkeypatch.setattr(datasets, "load_tokenizer", _FixtureTokenizer)
+    self_command = ["build_datasets", "--self-only", "--cache-dir", str(self_cache), "--output-dir", str(self_output)]
+    datasets.main(self_command)
+    self_arm = datasets.SFT_ARMS[1]
+    filename = self_arm + ".jsonl"
+    assert (self_output / filename).read_bytes() == (output / "full" / filename).read_bytes()
+    self_stats = json.loads((self_output / "dataset_stats.json").read_text())
+    assert self_stats["full"]["arms"][self_arm] == stats["full"]["arms"][self_arm]
+    assert set(self_stats["sources"]) == {"self"}
+    assert {f.name for f in self_output.iterdir()} == {filename, "dataset_stats.json"}
+    datasets.main(self_command)
+    with pytest.raises(FileExistsError, match="Dataset contents changed"):
+        datasets.main([*self_command, "--limit", "1"])
+    assert (self_output / filename).read_bytes() == (output / "full" / filename).read_bytes()
+    with monkeypatch.context() as subset:
+        subset.setattr(datasets, "get_split", lambda name: [tasks[1]])
+        empty = tmp_path / "empty_self_datasets"
+        with pytest.raises(ValueError, match="No verified student trace"):
+            datasets.build_datasets(self_cache, empty, self_only=True)
+        assert not empty.exists()
 
     drafts = [{"reasoning_content": "x"}, {"reasoning": "y"}]
     for fields in drafts:
