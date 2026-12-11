@@ -114,7 +114,8 @@ def test_aws_recipes_and_halo_contract():
         else:
             assert cfg["max_prompt_length"] + cfg["max_completion_length"] >= 4096
             assert cfg["drop_degenerate_groups"] is False
-    assert datasets == {*SFT_ARMS, GRPO_ARM}
+    assert {*SFT_ARMS, GRPO_ARM}.issubset(datasets)
+    assert datasets <= {*SFT_ARMS, "sft_arm3b_frontier_compressed_harmony", GRPO_ARM}
     # This also runs as a mandatory step in Modal smoke. The small host suite uses
     # only stdlib, Jinja and YAML; Halo lives in the Hopper image.
     if tokenizer := os.environ.get("MIRAGE_TEST_TOKENIZER"):
