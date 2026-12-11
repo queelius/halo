@@ -6,6 +6,7 @@ Designed for stock Halo 1.3.0 environments using ONLY Python stdlib + sympy + nu
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import math
@@ -447,20 +448,25 @@ def _insert_implicit_mul(s: str) -> str:
             i += 2
             continue
         if ch.isdigit() or (ch == "." and i + 1 < n and s[i + 1].isdigit()):
-            m = re.match(r"\d+(?:\.\d+)?", s[i:])
-            assert m is not None
+            m = re.match(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", s[i:])
+            if m is None:
+                raise ValueError("Unsupported numeral")
             tokens.append(("NUM", m.group(0)))
             i += len(m.group(0))
             continue
         if ch.isalpha():
             m = re.match(r"[A-Za-z]+", s[i:])
-            assert m is not None
+            if m is None:
+                raise ValueError("Unsupported identifier")
             word = m.group(0)
             if word in ident_set:
                 kind = "CONST" if word in ("pi", "E") else "FUNC"
                 tokens.append((kind, _FUNC_CANON_MAP.get(word, word)))
             else:
-                # Split glued variables like "xe" -> "x", "e"
+                # Only recognized one-letter symbols can stand for a
+                # product here. An unknown word is not a string of factors.
+                if not all(c in _C_NAMES or c in _SYMPY_LOCALS for c in word):
+                    raise ValueError("Unknown identifier")
                 for c in word:
                     tokens.append(("VAR", c))
             i += len(word)
@@ -562,45 +568,89 @@ def _normalize_parsed_expr(expr: sp.Expr) -> sp.Expr | None:
     return expr
 
 
+def _math_expression(source: str) -> sp.Expr:
+    """Build a scalar expression from the supported arithmetic grammar.
+
+    Both the direct syntax and the LaTeX converter reach this parser. Neither
+    passes model-provided strings to an expression evaluator. Names must
+    belong to the calculus vocabulary and a call must name a math function.
+    """
+    tree = ast.parse(source, mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 1024:
+        raise ValueError("Expression too large")
+
+    def build(node: ast.expr) -> sp.Expr:
+        match node:
+            case ast.Name(id=name):
+                if name in _C_NAMES:
+                    return sp.Integer(0)
+                value = _SYMPY_LOCALS.get(name)
+                if isinstance(value, sp.Expr):
+                    return value
+                if value is None and len(name) == 1 and name.isascii() and name.isalpha():
+                    # Keep other variables visible to the free-symbol rejection.
+                    return sp.Symbol(name)
+            case ast.Constant(value=number) if type(number) in (int, float):
+                if isinstance(number, int) and number.bit_length() <= 512:
+                    return sp.Integer(number)
+                if isinstance(number, float) and math.isfinite(number):
+                    literal = ast.get_source_segment(source, node)
+                    if literal is not None and len(literal) <= 64:
+                        _, _, exponent = literal.lower().partition("e")
+                        if exponent and abs(int(exponent)) > 308:
+                            raise ValueError("Numeric literal out of range")
+                        return sp.Rational(literal)
+            case ast.UnaryOp(op=ast.USub(), operand=term):
+                return -build(term)
+            case ast.UnaryOp(op=ast.UAdd(), operand=term):
+                return build(term)
+            case ast.BinOp(left=left, op=op, right=right):
+                a, b = build(left), build(right)
+                match op:
+                    case ast.Add():
+                        return a + b
+                    case ast.Sub():
+                        return a - b
+                    case ast.Mult():
+                        return a * b
+                    case ast.Div():
+                        return a / b
+                    case ast.Pow():
+                        if isinstance(b, sp.Rational) and (abs(b.p) > 1024 or b.q > 1024):
+                            raise ValueError("Exponent out of range")
+                        if isinstance(a, sp.Rational) and isinstance(b, sp.Integer):
+                            if max(a.p.bit_length(), a.q.bit_length()) * abs(int(b)) > 16384:
+                                raise ValueError("Numeric result too large")
+                        return a**b
+            case ast.Call(func=ast.Name(id=name), args=[arg], keywords=[]):
+                func = _SYMPY_LOCALS.get(name)
+                if callable(func):
+                    return func(build(arg))
+                if name == "x":
+                    return X * build(arg)
+        raise ValueError("Expected scalar arithmetic")
+
+    return build(tree.body)
+
+
 def parse_candidate_expr(expr_str: str) -> sp.Expr | None:
-    """Parse either a SymPy string or LaTeX expression into SymPy without requiring antlr4."""
-    if not expr_str or not expr_str.strip():
+    """Parse ordinary arithmetic and the supported LaTeX subset deterministically."""
+    if not expr_str or not expr_str.strip() or len(expr_str) > 8192:
         return None
-
-    # 1. Try direct SymPy sympify first when no LaTeX backslashes/braces appear
     raw = expr_str.strip()
-    if "\\" not in raw and "{" not in raw:
+    for direct in (True, False):
         try:
-            direct = sp.sympify(raw.replace("^", "**"), locals=_SYMPY_LOCALS, rational=True)
-            norm = _normalize_parsed_expr(direct)
-            if norm is not None:
-                return norm
-        except Exception:
-            pass
-
-    # 2. Pure-Python zero-dependency LaTeX -> SymPy converter
-    try:
-        converted = latex_to_sympy_str(raw)
-        if converted:
-            parsed = sp.sympify(converted, locals=_SYMPY_LOCALS, rational=True)
-            norm = _normalize_parsed_expr(parsed)
-            if norm is not None:
-                return norm
-    except Exception:
-        pass
-
-    # 3. Optional fallback to sympy.parsing.latex.parse_latex if antlr4 is installed
-    try:
-        from sympy.parsing.latex import parse_latex  # type: ignore[import-untyped]
-
-        cleaned = _clean_latex_basic(raw)
-        parsed = parse_latex(cleaned)
-        norm = _normalize_parsed_expr(parsed)
-        if norm is not None:
-            return norm
-    except Exception:
-        pass
-
+            if direct and ("\\" in raw or "{" in raw):
+                continue
+            source = raw.replace("^", "**") if direct else latex_to_sympy_str(raw)
+            if source:
+                norm = _normalize_parsed_expr(_math_expression(source))
+                if norm is not None:
+                    return norm
+        except _VerifyTimeout:
+            raise
+        except (ArithmeticError, SyntaxError, TypeError, ValueError, RecursionError, IndexError, NotImplementedError):
+            continue
     return None
 
 

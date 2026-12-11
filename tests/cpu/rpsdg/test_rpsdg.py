@@ -1015,6 +1015,7 @@ def test_eval_vllm_standalone_wrapper_and_shutil_which_guard(
     out_file = tmp_path / "rpsdg_smoke.json"
     EV.main([
         "--model", "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+        "--revision", "abc123",
         "--split", "circuits_test",
         "--seed", "42",
         "--output", str(out_file),
@@ -1022,6 +1023,8 @@ def test_eval_vllm_standalone_wrapper_and_shutil_which_guard(
 
     assert len(holder) == 1 and holder[0].terminated and holder[0].waited
     vcmd = captured["vllm_cmd"]
+    for flag in ("--revision", "--tokenizer-revision"):
+        assert vcmd[vcmd.index(flag) + 1] == "abc123"
     assert vcmd[:3] == ["vllm", "serve", "queelius/muse-glimmer-30b-self-rpsdg-grpo"]
     assert "--reasoning-parser" in vcmd and vcmd[vcmd.index("--reasoning-parser") + 1] == "muse_glimmer"
     assert "--chat-template" in vcmd and vcmd[vcmd.index("--chat-template") + 1].endswith("muse-glimmer-reasoning-effort.jinja")
@@ -1029,3 +1032,54 @@ def test_eval_vllm_standalone_wrapper_and_shutil_which_guard(
     assert ecmd[1:3] == ["-m", "rpsdg.eval"]
     assert "--api-base" in ecmd and "--concurrency" in ecmd and ecmd[ecmd.index("--concurrency") + 1] == "16"
     assert ecmd[ecmd.index("--output") + 1] == str(out_file)
+
+
+def test_multi_seed_replay_uses_generated_references(tmp_path: Path) -> None:
+    path = tmp_path / "multi.jsonl"
+    rows = []
+    for seed in (23, 41):
+        for item in load_eval_split("circuits_test", seed=seed, max_samples=3):
+            proof, answer = build_deterministic_certificate(
+                item["circuit"], item["observations"], item["eliminations"], item["survivors"]
+            )
+            rows.append(
+                {
+                    "seed": seed,
+                    "problem_id": item["problem_id"],
+                    "content": "",
+                    "reasoning_content": proof + "\n" + answer,
+                    "domain": "wrong",
+                }
+            )
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    summary = score_predictions_file(path, split="circuits_test", max_samples=3)
+    assert summary["strict_accuracy"] == 1.0
+    assert summary["missing"] == 0
+    assert [r["seed"] for r in summary["per_seed"]] == [23, 41]
+    assert summary["by_domain"]["circuits"]["triplets"]["n_triplets"] == 2
+    public = score_predictions_file(path, split="circuits_test", max_samples=3, visible_only=True)
+    assert public["strict_accuracy"] == 0.0
+    assert public["accuracy"] == 0.0
+    path.write_text(json.dumps(rows[0]))
+    assert score_predictions_file(path, split="circuits_test", max_samples=3)["missing"] == 2
+    path.write_text(json.dumps(dict(rows[0], seed=41)))
+    with pytest.raises(ValueError, match="Unknown prediction"):
+        score_predictions_file(path, split="circuits_test", max_samples=3)
+    path.write_text(json.dumps(dict(rows[0], seed=True)))
+    with pytest.raises(ValueError, match="integer prediction seed"):
+        score_predictions_file(path, split="circuits_test", max_samples=3)
+    path.write_text((json.dumps(rows[0]) + "\n") * 2)
+    with pytest.raises(ValueError, match="Duplicate prediction"):
+        score_predictions_file(path, split="circuits_test", max_samples=3)
+
+
+def test_calculus_arithmetic_only_parser() -> None:
+    x = sp.Symbol("x", real=True)
+    assert parse_candidate_expr("0.125*x^2 + C") == x**2 / 8
+    assert parse_candidate_expr("cos(x) - 3*x + K") == sp.cos(x) - 3*x
+    assert parse_candidate_expr("x(x+1)") == x * (x + 1)
+    assert parse_candidate_expr("x[0]") is None
+    assert parse_candidate_expr("object.name") is None
+    assert parse_candidate_expr("list(x)") is None
+    assert parse_candidate_expr("1+2j") is None
+    assert parse_candidate_expr("x" * 8193) is None

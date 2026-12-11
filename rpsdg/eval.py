@@ -221,31 +221,64 @@ def aggregate_scores(scored_rows: list[dict[str, Any]]) -> dict[str, Any]:
 def score_predictions_file(
     pred_path: Path | str,
     *,
-    split: str | None = None,
+    split: str = "ood_integrals",
     seed: int = 42,
     max_samples: int | None = None,
+    visible_only: bool = False,
 ) -> dict[str, Any]:
-    """Offline deterministic scorer for a JSONL of saved model predictions (0 GPU)."""
-    preds = [json.loads(ln) for ln in Path(pred_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
-    ref_by_id: dict[str, dict[str, Any]] = {}
-    if split is not None:
-        for item in load_eval_split(split, seed=seed, max_samples=max_samples):
-            ref_by_id[item["problem_id"]] = item
+    """Replay each seed against its own references, optionally using only visible answers.
 
+    The default retains the original combined-channel score. A saved row
+    contributes a response, never its own reference answer. A partial replay
+    explicitly reports the number of omitted items for each represented seed.
+    """
+    by_seed: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    with Path(pred_path).open(encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError("Expected one JSON object per prediction")
+            row_seed = row.get("seed", seed)
+            if type(row_seed) is not int:
+                raise ValueError("Expected an integer prediction seed")
+            by_seed[row_seed].append(row)
+    if not by_seed:
+        raise ValueError("No saved predictions")
     scored: list[dict[str, Any]] = []
-    for rec in preds:
-        pid = rec.get("problem_id")
-        item = ref_by_id.get(pid, rec) if pid is not None else rec
-        content = rec.get("content")
-        if content is None:
-            content = rec.get("response") or rec.get("prediction") or rec.get("text") or ""
-        reasoning = rec.get("reasoning_content") or rec.get("reasoning") or ""
-        gen_tokens = rec.get("gen_tokens")
-        scored.append(score_single_item(item, content=str(content), reasoning_content=str(reasoning), gen_tokens=gen_tokens))
+    per_seed = []
+    for row_seed, rows in by_seed.items():
+        items = load_eval_split(split, seed=row_seed, max_samples=max_samples)
+        refs = {item["problem_id"]: item for item in items}
+        if len(refs) != len(items):
+            raise ValueError(f"Duplicate reference id for seed {row_seed}")
+        start = len(scored)
+        seen: set[str] = set()
+        for rec in rows:
+            pid = rec.get("problem_id")
+            if not isinstance(pid, str) or pid not in refs:
+                raise ValueError(f"Unknown prediction id {pid!r} for split {split} and seed {row_seed}")
+            if pid in seen:
+                raise ValueError(f"Duplicate prediction for {pid!r} and seed {row_seed}")
+            seen.add(pid)
+            content = rec.get("content")
+            if content is None:
+                content = rec.get("response") or rec.get("prediction") or rec.get("text") or ""
+            reasoning = "" if visible_only else rec.get("reasoning_content") or rec.get("reasoning") or ""
+            scored.append(
+                score_single_item(
+                    refs[pid], content=str(content), reasoning_content=str(reasoning), gen_tokens=rec.get("gen_tokens")
+                )
+            )
+        per_seed.append({"seed": row_seed, "missing": len(refs) - len(seen), **aggregate_scores(scored[start:])})
 
     summary = aggregate_scores(scored)
     summary["mode"] = "score_predictions"
     summary["predictions_file"] = str(pred_path)
+    summary["visible_only"] = visible_only
+    summary["per_seed"] = per_seed
+    summary["missing"] = sum(s["missing"] for s in per_seed)
     return summary
 
 
@@ -411,6 +444,9 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--seed", type=int, default=42, help="Single eval seed (overridden if --seeds is set).")
     parser.add_argument("--seeds", type=str, default=None, help="Comma-separated seeds for multi-seed eval (e.g. 42,137,2026).")
+    parser.add_argument(
+        "--visible-only", action="store_true", help="Offline replay only. Ignore the reasoning channel."
+    )
     parser.add_argument("--score-predictions", type=Path, default=None, help="Score a saved predictions JSONL offline (0 GPU).")
     parser.add_argument("--model", type=str, default=None, help="HF model ID or vLLM served model name.")
     parser.add_argument("--adapter", type=str, default=None, help="Optional PEFT LoRA adapter path (HF local mode).")
@@ -433,9 +469,12 @@ def main(argv: list[str] | None = None) -> None:
             split=args.split,
             seed=args.seed,
             max_samples=args.max_samples,
+            visible_only=args.visible_only,
         )
         summary["elapsed_sec"] = round(time.time() - t0, 2)
     else:
+        if args.visible_only:
+            parser.error("--visible-only is for replay with --score-predictions")
         if not args.model:
             parser.error("Either --score-predictions or --model must be provided.")
         seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds else [args.seed]

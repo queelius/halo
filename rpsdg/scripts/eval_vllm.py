@@ -86,7 +86,7 @@ def build_vllm_cmd(
         "--enable-prefix-caching",
     ]
     if revision and not Path(model).exists():
-        cmd.extend(["--revision", revision])
+        cmd.extend(["--revision", revision, "--tokenizer-revision", revision])
     served_model = model
     if adapter:
         cfg_file = Path(adapter) / "adapter_config.json"
