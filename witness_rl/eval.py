@@ -23,7 +23,7 @@ from urllib.request import Request, urlopen
 if __name__ == "__main__" and __package__ is None:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from witness_rl import MODEL_ID, MODEL_REVISION, PLACEMENTS, Placement
+from witness_rl import MODEL_ID, PINNED_REVISIONS, PLACEMENTS, Placement
 from witness_rl.ast_witness import verify_equations
 from witness_rl.data import Item, format_prompt, format_writer_prompt, load_splits
 from witness_rl.rewards import exact_match
@@ -86,7 +86,7 @@ def _wait_ready(proc: subprocess.Popen, api: str, model: str, timeout: float = 9
 
 
 @contextmanager
-def _hf_backend(model: str, max_tokens: int, temperature: float) -> Iterator[Generator]:
+def _hf_backend(model: str, revision: str | None, max_tokens: int, temperature: float) -> Iterator[Generator]:
     try:
         import torch  # noqa: PLC0415
         from transformers import AutoModelForImageTextToText, AutoTokenizer  # noqa: PLC0415
@@ -95,7 +95,6 @@ def _hf_backend(model: str, max_tokens: int, temperature: float) -> Iterator[Gen
 
     from halo.model_loading.buffer_repair import apply_buffer_repairs  # noqa: PLC0415
 
-    revision = MODEL_REVISION if model == MODEL_ID else None
     tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
     template = TEMPLATE.read_text(encoding="utf-8")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -132,17 +131,36 @@ def _hf_backend(model: str, max_tokens: int, temperature: float) -> Iterator[Gen
             torch.cuda.empty_cache()
 
 
+def resolve_revision(model: str, revision: str | None = None, api_base: str | None = None) -> str | None:
+    """Return the Hub commit this process loads `model` at, or None where no commit applies.
+
+    An explicit revision wins, then the pin of a model this experiment scored. Raises ValueError for a
+    revision that cannot select the weights: those of a running server or of a local directory.
+    """
+    if api_base:
+        fixed = "the server at api_base already loaded its weights"
+    elif Path(model).is_dir():
+        fixed = f"{model} is a local directory"
+    else:
+        return revision or PINNED_REVISIONS.get(model)
+    if revision is not None:
+        raise ValueError(f"A revision selects a Hub commit, and {fixed}. Drop the revision.")
+    return None
+
+
 @contextmanager
 def backend(
     model: str = MODEL_ID,
     api_base: str | None = None,
     *,
+    revision: str | None = None,
     max_tokens: int = 512,
     temperature: float = 0.7,
 ) -> Iterator[Generator]:
     """Yield seeded text generation and the backend's actual generated-token count."""
     if max_tokens <= 0 or not 0 <= temperature <= 2:
         raise ValueError("max_tokens must be positive and temperature must be in [0, 2]")
+    revision = resolve_revision(model, revision, api_base)
     if api_base:
         api = api_base.rstrip("/")
         if not api.endswith("/v1"):
@@ -152,7 +170,7 @@ def backend(
 
     executable = shutil.which("vllm")
     if executable is None:
-        with _hf_backend(model, max_tokens, temperature) as generate:
+        with _hf_backend(model, revision, max_tokens, temperature) as generate:
             yield generate
         return
 
@@ -175,8 +193,8 @@ def backend(
         "--max-model-len",
         str(max(4096, 3 * max_tokens)),
     ]
-    if model == MODEL_ID:
-        cmd += ["--revision", MODEL_REVISION]
+    if revision is not None:
+        cmd += ["--revision", revision]
     proc = subprocess.Popen(cmd, start_new_session=True)
     try:
         _wait_ready(proc, api, model)
@@ -260,6 +278,7 @@ def _seeds(value: str) -> list[int]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=MODEL_ID)
+    parser.add_argument("--revision", help="Hub commit, branch or tag to load instead of the model's pinned commit")
     parser.add_argument("--api-base", help="OpenAI-compatible vLLM service URL")
     parser.add_argument("--split", choices=(*SPLITS, "all"), default="all")
     parser.add_argument("--placement", choices=PLACEMENTS, default="prepend")
@@ -276,11 +295,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--output must be outside the repository")
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
+    try:
+        revision = resolve_revision(args.model, args.revision, args.api_base)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     splits = load_splits(svamp_source=args.svamp_source, seed=args.data_seed)
     by_split = {}
     items = []
-    with backend(args.model, args.api_base, max_tokens=args.max_tokens, temperature=args.temperature) as generate:
+    with backend(
+        args.model, args.api_base, revision=revision, max_tokens=args.max_tokens, temperature=args.temperature
+    ) as generate:
         for split in SPLITS if args.split == "all" else (args.split,):
             records = [
                 _score(item, split, args.placement, seed, generate)
@@ -292,7 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     report = {
         "model": args.model,
-        "model_revision": MODEL_REVISION if args.model == MODEL_ID and args.api_base is None else None,
+        "model_revision": revision,
         "placement": args.placement,
         "seeds": args.seeds,
         "data_seed": args.data_seed,

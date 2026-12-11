@@ -16,12 +16,18 @@ from urllib.error import URLError
 import pytest
 import yaml
 
-from witness_rl import MODEL_ID, MODEL_REVISION, data, rewards, rollout
+from witness_rl import CHECKPOINT_ID, CHECKPOINT_REVISION, MODEL_ID, MODEL_REVISION, data, rewards, rollout
 from witness_rl import eval as evaluation
 from witness_rl.ast_witness import Audit, verify_equations
 
 STEPS = "Step 1: 3 × 5 = 15\nStep 2: 15 - 4 = 11\nStep 3: 2 x 6 = 12\nStep 4: 11 + 12 = 23\nSubtotal = 23.\nFinal answer: 23"
 REPO = Path(__file__).resolve().parents[3]
+REVISION_CASES = [
+    (MODEL_ID, None, MODEL_REVISION),
+    (CHECKPOINT_ID, None, CHECKPOINT_REVISION),
+    (CHECKPOINT_ID, "refs/pr/1", "refs/pr/1"),
+    ("another-org/another-model", None, None),
+]
 
 
 def test_equation_protocol_exact_and_fast():
@@ -357,18 +363,23 @@ def test_hf_fallback_and_explicit_api(monkeypatch):
     monkeypatch.setattr(evaluation, "_hf_backend", fallback)
     with evaluation.backend() as generate:
         assert generate("stem", 42) == ("word", 1)
-    fallback.assert_called_once()
+    fallback.assert_called_once_with(MODEL_ID, MODEL_REVISION, 512, 0.7)
     with evaluation.backend(api_base="http://127.0.0.1:8000/") as generate:
         assert generate.args[0] == "http://127.0.0.1:8000/v1"
     fallback.assert_called_once()
 
 
-def test_hf_generation_counts_only_generated_tokens(monkeypatch):
+def _fake_transformers(monkeypatch):
     torch, transformers, repairs = MagicMock(), MagicMock(), MagicMock()
     monkeypatch.setitem(sys.modules, "torch", torch)
     monkeypatch.setitem(sys.modules, "transformers", transformers)
     monkeypatch.setitem(sys.modules, "halo.model_loading.buffer_repair", repairs)
     monkeypatch.setattr(evaluation.shutil, "which", lambda name: None)
+    return torch, transformers, repairs
+
+
+def test_hf_generation_counts_only_generated_tokens(monkeypatch):
+    torch, transformers, repairs = _fake_transformers(monkeypatch)
     tokenizer = transformers.AutoTokenizer.from_pretrained.return_value
     model = transformers.AutoModelForImageTextToText.from_pretrained.return_value.eval.return_value
     inputs = tokenizer.return_value.to.return_value
@@ -385,6 +396,75 @@ def test_hf_generation_counts_only_generated_tokens(monkeypatch):
     assert transformers.AutoModelForImageTextToText.from_pretrained.call_args.kwargs["attn_implementation"] == "sdpa"
     repairs.apply_buffer_repairs.assert_called_once_with(model)
     torch.manual_seed.assert_called_once_with(137)
+
+
+@pytest.mark.parametrize(("model", "requested", "loaded"), REVISION_CASES)
+def test_vllm_serves_the_resolved_revision(monkeypatch, model, requested, loaded):
+    start, _, _ = _fake_vllm(monkeypatch)
+    monkeypatch.setattr(evaluation, "_wait_ready", MagicMock())
+    with evaluation.backend(model, revision=requested):
+        pass
+    command = start.call_args.args[0]
+    assert command[:3] == ["/bin/vllm", "serve", model]
+    served = [command[i + 1] for i, arg in enumerate(command) if arg == "--revision"]
+    assert served == ([] if loaded is None else [loaded])
+
+
+@pytest.mark.parametrize(("model", "requested", "loaded"), REVISION_CASES)
+def test_transformers_loads_the_resolved_revision(monkeypatch, model, requested, loaded):
+    _, transformers, _ = _fake_transformers(monkeypatch)
+    with evaluation.backend(model, revision=requested):
+        pass
+    for loader in (transformers.AutoTokenizer, transformers.AutoModelForImageTextToText):
+        call = loader.from_pretrained.call_args
+        assert call.args == (model,) and call.kwargs["revision"] == loaded
+
+
+def test_report_records_the_revision_it_scored(monkeypatch, tmp_path):
+    loaded = []
+
+    def fake_backend(model, api_base=None, *, revision=None, **sampling):
+        loaded.append(revision)
+        return nullcontext(lambda prompt, seed: ("word", 1))
+
+    monkeypatch.setattr(evaluation, "backend", fake_backend)
+    output = tmp_path / "report.json"
+    checkpoint_dir = tmp_path / "merged"
+    checkpoint_dir.mkdir()
+    server = ("--api-base", "http://127.0.0.1:8000")
+
+    def recorded(*args):
+        evaluation.main(["--split", "cloze", "--limit", "1", "--seeds", "42", "--output", str(output), *args])
+        return json.loads(output.read_text())["model_revision"]
+
+    assert recorded() == MODEL_REVISION
+    assert recorded("--model", CHECKPOINT_ID) == CHECKPOINT_REVISION
+    assert recorded("--model", CHECKPOINT_ID, "--revision", "main") == "main"
+    assert recorded("--model", str(checkpoint_dir)) is None
+    assert recorded(*server) is None
+    assert loaded == [MODEL_REVISION, CHECKPOINT_REVISION, "main", None, None]
+    for unselectable in (("--model", str(checkpoint_dir)), server):
+        with pytest.raises(SystemExit):
+            recorded(*unselectable, "--revision", "main")
+    assert len(loaded) == 5
+
+
+def test_revision_refused_where_it_selects_no_weights(tmp_path):
+    with pytest.raises(ValueError, match="local directory"):
+        evaluation.resolve_revision(str(tmp_path), "main")
+    with (
+        pytest.raises(ValueError, match="api_base"),
+        evaluation.backend(api_base="http://127.0.0.1:8000", revision="main"),
+    ):
+        pytest.fail("A revision the server cannot honor must not yield a backend")
+
+
+def test_manifest_declares_the_evaluator_pins():
+    manifest = yaml.safe_load((REPO / "competition/submission.yaml").read_text())
+    assert manifest["finetune"]["checkpoint"] == f"https://huggingface.co/{CHECKPOINT_ID}"
+    assert manifest["extra"]["model"] == MODEL_ID
+    assert manifest["extra"]["base_model_revision"] == MODEL_REVISION
+    assert manifest["extra"]["checkpoint_revision"] == CHECKPOINT_REVISION
 
 
 def test_eval_refuses_repository_outputs():
