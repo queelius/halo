@@ -143,7 +143,7 @@ finetune:
     - "Local vLLM: unsloth/gpt-oss-20b-BF16 (Arm 2 and offline GRPO rollouts)"
     - "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (teacher comparisons only)"
   eval_command: "python3 -m harmony_mirage.eval --model queelius/gpt-oss-20b-self-harmony-mirage --split all --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
-  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/tree/main/mirage_evals"
+  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/trajectories.tar.gz"
   post: "<X_POST_URL>"
 
 partner:
