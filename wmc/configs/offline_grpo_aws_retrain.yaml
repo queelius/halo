@@ -16,7 +16,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc
+  - hf://datasets/queelius/what-must-cross-halo@0db22e361a9441713cfd1bcc6f455df7516826a8/data/grpo_arm4b_iter_r1r2_wc.jsonl
 test_size: 0.05
 
 # --- LoRA (text tower only; adapters-off live KL reference) ---

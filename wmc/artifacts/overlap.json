@@ -1,0 +1,102 @@
+{
+  "evaluation": {
+    "confirmation": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 480,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.044335,
+      "n": 480,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    },
+    "fresh": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 120,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.040258,
+      "n": 120,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    },
+    "loghub_ood": {
+      "any_exact_window": 0,
+      "at_least_half": 0,
+      "distinct": 16,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.0,
+      "n": 16,
+      "shared_with_prior_panels": 0
+    },
+    "mixed_fresh": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 64,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.00335,
+      "n": 64,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    },
+    "ood_boilerplate": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 24,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.003295,
+      "n": 24,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    },
+    "paired_rare_middle": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 24,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.003063,
+      "n": 24,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    },
+    "robustness_sources": {
+      "any_exact_window": 0,
+      "any_shared_record": 0,
+      "at_least_half": 0,
+      "distinct": 360,
+      "identical_archives": 0,
+      "identical_queries": 0,
+      "max_jaccard": 0.049839,
+      "n": 360,
+      "shared_records": 0,
+      "shared_with_prior_panels": 0
+    }
+  },
+  "training": {
+    "rows": {
+      "general_replay": 124,
+      "grpo_arm2_proxy_only": 450,
+      "grpo_arm3_proxy_wc": 450,
+      "grpo_arm4b_iter_r1r2_wc": 900,
+      "sft_wmc_arm1": 494
+    },
+    "sources": {
+      "grpo_arm2_proxy_only": "799bfd294a26b287fb7b10c232c906a3fd403329af75ede801e159e3ab6f70e1",
+      "grpo_arm3_proxy_wc": "5a5e1cfabd8374f0459dd6fb385f3644228eced63282a3f5a8c4f727b6a7356f",
+      "grpo_arm4b_iter_r1r2_wc": "91c6015a76bff7aa6b35aa58f1fde85a2623e574a28d4aa6cca2f215b2feaa7f",
+      "sft_wmc_arm1": "dae535118bd7b78b3dcc2a48242996976452abd996835ed32a58a1fbb1b59534"
+    },
+    "unique": 794
+  }
+}

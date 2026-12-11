@@ -11,7 +11,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/what-must-cross-halo:sft_arm1
+  - hf://datasets/queelius/what-must-cross-halo@0db22e361a9441713cfd1bcc6f455df7516826a8/data/sft_wmc_arm1.jsonl
 conversation_field: messages
 test_size: 0.05
 

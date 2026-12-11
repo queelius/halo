@@ -1,10 +1,5 @@
-# What-Must-Cross Stage 2 Offline GRPO (Arm 2: Proxy-Only Control) — Portable AWS Scratch-Retrain Config.
-# Bit-identical hyperparameters to offline_grpo_aws_retrain.yaml (Arm 3); differs ONLY in dataset rewards
-# (queelius/what-must-cross-halo:grpo_arm2_proxy_only vs grpo_arm3_proxy_wc) and output_dir.
-#
-# Launch after Stage 1 SFT + CPU merge:
-#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py wmc/configs/offline_grpo_arm2_aws_retrain.yaml
-
+# Round 1 offline GRPO with the local proxy reward.
+# The two round-one configurations share all settings except training data and output path.
 # --- Model ---
 model_name_or_path: /tmp/wmc_outputs/arm1-sft-merged
 model_revision: main
@@ -13,7 +8,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/what-must-cross-halo:grpo_arm2_proxy_only
+  - hf://datasets/queelius/what-must-cross-halo@0db22e361a9441713cfd1bcc6f455df7516826a8/data/grpo_arm2_proxy_only.jsonl
 test_size: 0.05
 
 # --- LoRA (text tower only; adapters-off live KL reference) ---

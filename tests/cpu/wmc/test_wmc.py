@@ -19,8 +19,6 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from wmc import auditor as A
 from wmc import eval as E
@@ -448,7 +446,7 @@ def _collect_halo_config_fields() -> set[str]:
     return fields
 
 
-def test_all_five_wmc_yaml_configs_guardrails() -> None:
+def test_all_wmc_yaml_configs_guardrails() -> None:
     cfg_dir = REPO_ROOT / "wmc" / "configs"
     expected_files = [
         "sft_ministral3_8b_lora.yaml",
@@ -456,7 +454,11 @@ def test_all_five_wmc_yaml_configs_guardrails() -> None:
         "offline_grpo_ministral3_8b_lora.yaml",
         "sft_aws_retrain.yaml",
         "offline_grpo_aws_retrain.yaml",
+        "offline_grpo_arm2_proxy_only.yaml",
+        "offline_grpo_arm2_aws_retrain.yaml",
+        "offline_grpo_arm3_aws_retrain.yaml",
     ]
+    assert set(expected_files) == {p.name for p in cfg_dir.glob("*.yaml")}
     known_keys = _collect_halo_config_fields() | _HF_TRL_STANDARD_KEYS
 
     text_modules = [
@@ -1118,21 +1120,37 @@ def test_split_all_includes_all_five_splits_and_raises_on_download_error(
 
 
 def test_offline_grpo_arm2_aws_retrain_config_parity() -> None:
-    arm3_path = REPO_ROOT / "wmc" / "configs" / "offline_grpo_aws_retrain.yaml"
+    champion_path = REPO_ROOT / "wmc" / "configs" / "offline_grpo_aws_retrain.yaml"
     arm2_path = REPO_ROOT / "wmc" / "configs" / "offline_grpo_arm2_aws_retrain.yaml"
     assert arm2_path.is_file()
     raw2 = arm2_path.read_text(encoding="utf-8")
     assert "/mnt/halo-wmc" not in raw2
     assert ("/home/" + "spinoza") not in raw2
-    cfg3 = yaml.safe_load(arm3_path.read_text(encoding="utf-8"))
+    champion = yaml.safe_load(champion_path.read_text(encoding="utf-8"))
     cfg2 = yaml.safe_load(raw2)
-    assert cfg2["dataset"] == ["queelius/what-must-cross-halo:grpo_arm2_proxy_only"]
-    assert cfg3["dataset"] == ["queelius/what-must-cross-halo:grpo_arm4b_iter_r1r2_wc"]
-    assert cfg3["kl_beta"] == pytest.approx(0.08)
-    assert cfg3["learning_rate"] == pytest.approx(1.0e-5)
-    assert cfg3["min_log_prob"] == pytest.approx(-1.5)
-    assert cfg3["warmup_steps"] == 15
-    for k, v in cfg3.items():
+    prefix = "hf://datasets/queelius/what-must-cross-halo@0db22e361a9441713cfd1bcc6f455df7516826a8/data/"
+    assert cfg2["dataset"] == [prefix + "grpo_arm2_proxy_only.jsonl"]
+    assert champion["dataset"] == [prefix + "grpo_arm4b_iter_r1r2_wc.jsonl"]
+    paired = yaml.safe_load((arm2_path.parent / "offline_grpo_arm3_aws_retrain.yaml").read_text())
+    assert paired["dataset"] == [prefix + "grpo_arm3_proxy_wc.jsonl"]
+    assert yaml.safe_load((arm2_path.parent / "sft_aws_retrain.yaml").read_text())["dataset"] == [
+        prefix + "sft_wmc_arm1.jsonl"
+    ]
+    assert paired["output_dir"] != cfg2["output_dir"]
+    assert paired == {**cfg2, "dataset": paired["dataset"], "output_dir": paired["output_dir"]}
+    for config, old_path in (
+        (cfg2, arm2_path.parent / "offline_grpo_arm2_proxy_only.yaml"),
+        (paired, arm2_path.parent / "offline_grpo_ministral3_8b_lora.yaml"),
+    ):
+        old = yaml.safe_load(old_path.read_text())
+        stable = set(config) - {"model_name_or_path", "dataset", "output_dir"}
+        assert set(config) == set(old)
+        assert all(config[k] == old[k] for k in stable)
+    assert champion["kl_beta"] == pytest.approx(0.08)
+    assert champion["learning_rate"] == pytest.approx(1.0e-5)
+    assert champion["min_log_prob"] == pytest.approx(-1.5)
+    assert champion["warmup_steps"] == 15
+    for k, v in champion.items():
         if k in ("dataset", "output_dir", "kl_beta", "learning_rate", "min_log_prob", "warmup_steps"):
             continue
         assert cfg2.get(k) == v, f"Arm 2 AWS config differs from Arm 4b champion on {k}: {cfg2.get(k)} != {v}"
@@ -1184,3 +1202,7 @@ def test_saved_predictions_fail_closed_on_bad_join(duplicate: bool, tmp_path: Pa
         path.write_text(json.dumps({**doc, "problem_id": "unknown", "content": ""}) + "\n")
     with pytest.raises(ValueError, match="Duplicate|Unknown"):
         E.score_predictions_file(path, split="fresh", max_samples=1)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
