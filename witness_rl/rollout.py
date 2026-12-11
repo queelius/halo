@@ -1,4 +1,4 @@
-"""Sample matched Gemma completions and write one reusable pool plus its three Halo datasets."""
+"""Sample matched Gemma completions and write one reusable pool plus the Halo reward datasets."""
 
 import argparse
 import json
@@ -13,7 +13,9 @@ from witness_rl.eval import backend
 from witness_rl.rewards import build_arms
 
 
-def collect(output_dir: Path, *, n: int, seed: int, limit: int | None, concurrency: int) -> None:
+def collect(
+    output_dir: Path, *, n: int, seed: int, limit: int | None, concurrency: int, include_control: bool = False
+) -> None:
     if n < 2 or concurrency < 1:
         raise ValueError("GRPO needs at least two samples per prompt and positive concurrency")
     items = load_train()
@@ -61,7 +63,7 @@ def collect(output_dir: Path, *, n: int, seed: int, limit: int | None, concurren
                 for row in executor.map(sample, requests):
                     out.write(json.dumps(row, ensure_ascii=False) + "\n")
         with pool.open(encoding="utf-8") as stream:
-            build_arms((json.loads(line) for line in stream), items, folder)
+            build_arms((json.loads(line) for line in stream), items, folder, include_control=include_control)
         pool.rename(folder / pool.name)
         folder.rename(output_dir)
 
@@ -73,8 +75,16 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--concurrency", type=int, default=16)
+    parser.add_argument("--with-format-control", action="store_true", help="Also save the matched grammar-only arm")
     args = parser.parse_args()
-    collect(args.output_dir, n=args.n, seed=args.seed, limit=args.limit, concurrency=args.concurrency)
+    collect(
+        args.output_dir,
+        n=args.n,
+        seed=args.seed,
+        limit=args.limit,
+        concurrency=args.concurrency,
+        include_control=args.with_format_control,
+    )
 
 
 if __name__ == "__main__":

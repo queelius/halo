@@ -245,6 +245,43 @@ def test_paired_grpo_rows_and_lucky_guess_rank_flip(tmp_path):
         assert all(len(messages) == 1 and messages[0]["role"] == "assistant" for messages in row["completions"])
 
 
+def test_format_control_masks_truth_but_keeps_the_grammar():
+    cases = [
+        ("2 + 2 = 4", "4", 1.0, 1.0),
+        ("2 + 2 = 3", "4", 1.0, -0.25),
+        ("2 + 2 = 3", "5", 0.0, -0.25),
+        ("2 + 2 = 4 cups", "4", 0.5, 0.5),
+        ("1 / 0 = 3", "4", 0.5, 0.5),
+        ("No scratchpad", "4", 0.5, 0.5),
+        ("2 + 2 = 4\nX = 3", "4", 0.5, 0.5),
+        ("2 + 2 = 3\nX = 3", "4", 0.5, -0.25),
+    ]
+    for equation, answer, control, witness in cases:
+        text = f"{equation}\nFinal answer: 4"
+        assert rewards.format_reward(text, answer) == control
+        assert rewards.witness_reward(text, answer) == witness
+
+
+def test_format_ablation_changes_only_rewards(tmp_path):
+    item = data.load_train()[0]
+    samples = _paired_pool(item)
+    original = rewards.build_arms(samples, [item], tmp_path / "original")
+    arms = rewards.build_arms(reversed(samples), [item], tmp_path / "control", include_control=True)
+    assert [p.read_bytes() for p in arms[:-1]] == [p.read_bytes() for p in original]
+    witness = json.loads(original[-1].read_text())
+    control = json.loads(arms[-1].read_text())
+    assert control == {**witness, "rewards": [1.0, 0.0, 1.0, 0.5]}
+    assert witness["rewards"] == [-0.25, 0.0, 1.0, 0.5]
+    configs = REPO / "witness_rl/configs"
+    recipe = yaml.safe_load((configs / "offline_grpo_prepend_witness_aws_retrain.yaml").read_text())
+    expected = {
+        **recipe,
+        "dataset": [f"/tmp/gemma_outputs/datasets/{arms[-1].name}"],
+        "output_dir": "/tmp/gemma_outputs/checkpoints/prepend_format",
+    }
+    assert yaml.safe_load((configs / "offline_grpo_prepend_format_aws_retrain.yaml").read_text()) == expected
+
+
 def test_unpaired_or_foreign_rollouts_rejected_before_writing(tmp_path):
     items = data.load_train()[:1]
     rows = _paired_pool(items[0])
@@ -268,6 +305,12 @@ def test_rollout_round_trip_with_fake_model(tmp_path, monkeypatch):
     monkeypatch.setattr(rollout, "backend", lambda *args, **kwargs: nullcontext(lambda prompt, seed: (str(seed), 1)))
     dest = tmp_path / "datasets"
     rollout.collect(dest, n=2, seed=42, limit=2, concurrency=1)
+    assert not (dest / rewards.FORMAT_CONTROL.filename).exists()
+    comparison = tmp_path / "comparison"
+    rollout.collect(comparison, n=2, seed=42, limit=2, concurrency=1, include_control=True)
+    assert (comparison / rewards.FORMAT_CONTROL.filename).is_file()
+    for path in dest.iterdir():
+        assert path.read_bytes() == (comparison / path.name).read_bytes()
     pool = list(map(json.loads, (dest / "rollout_pool.jsonl").read_text().splitlines()))
     assert len(pool) == 8 and {row["seed"] for row in pool} == {42, 43}
     for arm in rewards.ARMS:

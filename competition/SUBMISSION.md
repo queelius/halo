@@ -1,37 +1,43 @@
-# Moving the scratchpad instruction stops tag echo in Gemma
+# What makes Gemma’s arithmetic checkable?
 
-Track `ft-gemma` · `google/gemma-4-26B-A4B-it` · public fork branch `work-gemma`
+`ft-gemma` · `google/gemma-4-26B-A4B-it` · public fork branch `work-gemma` · team lead @queelius
 
-Team lead: @queelius
+We trained Gemma on its own answers with Halo Offline GRPO. In one paired RTX 6000 PRO job, correct GSM8K answers with fully verified arithmetic rose from **170 to 227 of 450**. Final-answer accuracy fell from **427 to 419**. On 131 questions, reference operation matches rose from 111 to 140 of 393, though this audit can reject valid alternatives.
 
-Moving one instruction ahead of the question raised base Gemma's two-stage exact match from 51.00% to 99.00%, with no training. With the instruction after the question, Gemma began 62.33% of its two-stage replies with an echoed tag, usually `<note>`. Answer-only training left that rate at 65.33% (p=0.222). Every prepend run had 0 of 300 echoes.
+An exploratory check required each earlier result to appear as a later operand and the last calculation to reach the answer. Correct replies meeting this test rose from 159 to 216. Numerical links alone cannot establish faithful reasoning.
 
-On top of that fix, a checked-equation reward raised GSM8K answers with fully verified arithmetic from 36.44% to 49.56% (and cut mean GSM8K output length from 151.96 to 96.54 tokens vs answer-only RL). The reward rescored Gemma's own completions. Answer-only rewards varied within 17/300 groups. A Python arithmetic checker distinguished completions in 98/300 of the same groups and took 0.053 ms per completion at the median. That gave offline GRPO 5.76× as many prompts with a training signal, using no teacher data.
+## How much did checking equality matter?
 
-| Prepend evaluation | Base | Answer-only | Witness reward |
-|---|---:|---:|---:|
-| GSM8K correct answer with verified equations | 36.44% | 34.67% | 49.56% |
-| SVAMP correct answer with verified equations | 73.56% | 72.89% | 79.56% |
-| Two-stage correct answers with verified equations | 81.33% | 75.00% | 83.33% |
-| English cloze accuracy | 98.33% | 98.33% | 98.33% |
+All arms shared eight completions for each of 300 questions. The format control rewarded readable, defined equations alongside correct answers. The witness reward also penalized false equalities.
 
-GSM8K final-answer accuracy fell from 95.33% to 94.00% (paired p=0.109375). A two-epoch variant also changed the learning rate and KL penalty and reached 45.11% on the GSM8K equation check. All cloze outcomes matched across prepend runs. The checker confirms each written equation is true, not that it is the right equation for the problem. The cloze result covers 60 stems.
+| H200, instruction first | Base | Answer-only | Format | Witness |
+|---|---:|---:|---:|---:|
+| GSM8K correct, out of 450 | 429 | 429 | 423 | 423 |
+| GSM8K verified, out of 450 | 164 | 156 | 222 | 223 |
+| GSM8K reference operations, out of 393 | 112 | 101 | 136 | 140 |
+| SVAMP reference operations, out of 450 | 303 | 300 | 330 | 332 |
+
+The format control recovered nearly all the gain. Only five of 2,400 rewards changed when we checked equality. With one training seed per arm, the benefit of checking truth remains uncertain.
+
+## Where the model fails
+
+At matched seeds, 59 of 60 new hits replaced correct answers with unsupported equation lines. Three hits were lost. Responses with true equations reaching a number different from the reference rose from 3 to 11.
+
+Given a note for a neighboring question, the witness model returned that question’s answer in 40 of 384 Colab draws. All 40 passed the equation checker. Asking Gemma to check the note raised correct answers from 329 to 378, but fewer had fully verified arithmetic.
+
+On H200, putting the instruction first raised two-stage base accuracy from 153 to 297 of 300. Reading the last labeled answer narrowed that difference to 297 versus 298.
 
 ## Reproduce
 
-From the submission checkout in the Halo 1.3.0 inference image, run the following for the witness-reward model. Substitute the base model ID above and a distinct `--output` path (such as `/tmp/gemma_base_eval.json`) for the paired baseline. The evaluator loads both models at the Hub revisions the manifest pins, and `--revision` overrides the pin.
+Data seed 42, generation seeds 42, 137 and 2026, temperature 0.7, thinking off, 512 tokens per call. Use the Halo 1.3.0 inference image. For the baseline, substitute the base ID above.
 
 ```bash
-python3 -m witness_rl.eval --model queelius/gemma-4-26b-a4b-prepend-ast-witness --placement prepend --split all --seeds 42,137,2026 --output /tmp/gemma_eval.json
+python3 -m witness_rl.reader_infer --model queelius/gemma-4-26b-a4b-prepend-ast-witness --studies heldout transfer --output-dir "$(mktemp -d)"
 ```
 
-## Platforms used
+**Platforms used.** Modal supplied an H200 for the original runs and format control, about $17.85. Colab supplied an RTX 6000 PRO for replication and note tests, about 5.9 compute units. Hugging Face supplied the paired run and follow-up experiments, about $1.75, and hosts the [model](https://huggingface.co/queelius/gemma-4-26b-a4b-prepend-ast-witness), [data](https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo) and [writeup](https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena). X post `<X_POST_URL>`.
 
-Modal supplied one H200 for generation, Halo training and evaluation. The team estimates about $9.0 for Modal and $0 for external APIs. Hugging Face hosts the merged checkpoint, dataset and static writeup. [Model](https://huggingface.co/queelius/gemma-4-26b-a4b-prepend-ast-witness) · [Dataset](https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo) · [Space](https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena) · X post `<X_POST_URL>`
-
-## Credit
-
-Alexander Richard Towell, SIUE, with substantial AI assistance from Claude, Codex and Antigravity. The experiment builds on Halo, Google's Gemma, GSM8K, SVAMP and Towell's prior [verification-stack](https://github.com/queelius/verification-stack) experiments (Track 1: EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055).
+Alexander Richard Towell, SIUE, with substantial assistance from Claude, Codex and Antigravity. Built on Halo, Gemma, GSM8K, SVAMP and Towell’s [verification experiments](https://github.com/queelius/verification-stack).
 
 ## Acknowledgment
 

@@ -2,77 +2,206 @@
 schema: 1
 track: "ft-gemma"
 partner_tracks: []
-title: "Moving the scratchpad instruction stops tag echo in Gemma"
+title: "What makes Gemma’s arithmetic checkable?"
 description: >-
-  On two-stage problems, Gemma often copies the writer’s opening tag when the scratchpad instruction follows the
-  question. Moving the instruction before the question removes every observed reader echo. Scoring Gemma’s own
-  arithmetic then increases the share of correct answers with checkable equations.
+  Offline GRPO on Gemma’s own answers raises the number of correct answers with checkable calculations. A grammar-only reward recovers nearly all the gain. More solutions also
+  match the reference operations. When a prior note uses a wrong input, even a chain of true equations can lead Gemma astray.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 run:
-  # Score the same GSM8K items with the same evaluator on both checkouts. The upstream base predates witness_rl.
+  # Score both pinned checkpoints on matched held-outs. The upstream base predates witness_rl.
   command: >-
-    bash -euo pipefail -c '
-    model=queelius/gemma-4-26b-a4b-prepend-ast-witness;
-    if [ ! -f witness_rl/eval.py ]; then
-    model=google/gemma-4-26B-A4B-it;
-    ref=c265d99b476973e9a310ff550a0c6c6b4b8d73f1;
-    harness=$(mktemp -d);
-    cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
-    if git cat-file -e "$ref:witness_rl/eval.py" 2>/dev/null; then
-    git archive "$ref" witness_rl jinja-templates/gemma4 | tar -x -C "$harness";
-    else
-    curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
-    tar -xz -C "$harness" --strip-components=1 --wildcards "*/witness_rl/*" "*/jinja-templates/gemma4/*";
-    fi;
-    export PYTHONPATH="$harness:$PWD${PYTHONPATH:+:$PYTHONPATH}";
-    fi;
-    python3 -m witness_rl.eval --model "$model" --placement prepend --split gsm8k --seeds 42,137,2026 --output /tmp/gemma_eval.json'
+    bash -euo pipefail -c ' model=queelius/gemma-4-26b-a4b-prepend-ast-witness; harness=$PWD; if [ ! -f witness_rl/reader_infer.py ]; then model=google/gemma-4-26B-A4B-it; harness=$(mktemp
+    -d); cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT; for ref in origin/work-gemma work-gemma; do if git cat-file -e "$ref:witness_rl/reader_infer.py" 2>/dev/null;
+    then git archive "$ref" witness_rl jinja-templates/gemma4 | tar -x -C "$harness"; break; fi; done; if [ ! -f "$harness/witness_rl/reader_infer.py" ]; then curl -fsSL https://github.com/queelius/halo/archive/refs/heads/work-gemma.tar.gz
+    | tar -xz -C "$harness" --strip-components=1 --wildcards "*/witness_rl/*" "*/jinja-templates/gemma4/*"; fi; fi; digest=$(cd "$harness"; sha256sum jinja-templates/gemma4/gemma4-chat.jinja
+    witness_rl/__init__.py witness_rl/assets/GSM8K-LICENSE.txt witness_rl/assets/SVAMP-LICENSE.txt witness_rl/assets/cloze.jsonl witness_rl/assets/gsm8k_test.jsonl witness_rl/assets/gsm8k_train.jsonl
+    witness_rl/assets/svamp_test.jsonl witness_rl/ast_witness.py witness_rl/data.py witness_rl/eval.py witness_rl/reader.py witness_rl/reader_infer.py witness_rl/reader_stress.py
+    witness_rl/reader_transfer.py witness_rl/replication.py witness_rl/rewards.py | sha256sum | cut -d " " -f1); test "$digest" = 4e6d97ea97aa70afa9af39c2f0b34f3cb15ef3f0b2945c0504f84c5c2c109f9c;
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$harness:$PWD${PYTHONPATH:+:$PYTHONPATH}"; export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false
+    MAX_JOBS=12; python3 -m witness_rl.reader_infer --model "$model" --studies heldout transfer --output-dir "$(mktemp -d)"'
   config: ""
   gpus: 1
-  hardware: "H200"
-  minutes: null
+  hardware: "RTX 6000 PRO"
+  minutes: 5
 
 result:
-  metric: "GSM8K exact final answer with all extracted arithmetic equalities verified (prepend)"
-  unit: "%"
-  baseline: 36.44
-  value: 49.56
+  metric: "GSM8K correct final answer and every extracted arithmetic equation verified, instruction first"
+  unit: "successful completions out of 450"
+  baseline: 170
+  value: 227
   repeats: 3
   seed: 42
   conditions: >-
-    Paired samples on the same 150 GSM8K problems, 150 SVAMP problems, 100 two-stage problems and 60 cloze stems
-    at data seed 42. Generation seeds 42,137,2026, temperature 0.7, 512 tokens per call. Halo 1.3.0, one H200,
-    no thinking channel. Percentages pool the three draws per item. Exact two-sided McNemar tests pair item and
-    seed, without correction for multiple comparisons or dependence between draws on the same question.
-    Only one training seed per recipe. Full counts and per-seed tests are in verified_metrics.json.
+    Paired inference in one HF Job on one RTX 6000 PRO using public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0. Both public checkpoints at the revisions below. Data seed 42.
+    For each of 150 GSM8K test items, generation seeds 42, 137 and 2026 at temperature 0.7, top-p 1, top-k disabled, thinking off, 512 output tokens per call. BF16, Triton MoE,
+    2048 context, 128 simultaneous sequences, chunks of 384, fresh process per model. The same command covers 150 SVAMP, 100 two-stage and 60 cloze items plus the transfer test.
+    The H200 training and control results below come from separate Modal runs. The Colab RTX run used the same public weights and a separately installed inference stack. All
+    step counts refer to a single training run per setting.
   points:
-    - {label: "Two-stage reader, tag echo, base inline to base prepend (%), p=1.02e-56", baseline: 62.33, value: 0.00}
-    - {label: "Two-stage reader, exact match, base inline to base prepend (%), p=7.88e-40", baseline: 51.00, value: 99.00}
-    - {label: "Two-stage audited exact, base inline to base prepend (%), p=1.04e-55", baseline: 10.67, value: 81.33}
-    - {label: "Two-stage reader, tag echo, base inline to inline answer (%), p=0.222", baseline: 62.33, value: 65.33}
-    - {label: "Two-stage reader, exact match, base inline to inline answer (%), p=0.064", baseline: 51.00, value: 45.67}
-    - {label: "Two-stage reader, tag echo, inline answer to prepend answer (%), p=1.99e-59", baseline: 65.33, value: 0.00}
-    - {label: "Two-stage reader, exact match, inline answer to prepend answer (%), p=1.63e-44", baseline: 45.67, value: 99.00}
-    - {label: "GSM8K audited exact, base prepend to Arm 3 (%), p=4.37e-16", baseline: 36.44, value: 49.56}
-    - {label: "GSM8K audited exact, prepend answer to Arm 3 (%), p=5.92e-14", baseline: 34.67, value: 49.56}
-    - {label: "GSM8K final-answer exact, base prepend to Arm 3 (%), p=0.109", baseline: 95.33, value: 94.00}
-    - {label: "GSM8K mean output tokens, prepend answer to Arm 3", baseline: 151.96, value: 96.54}
-    - {label: "SVAMP audited exact, base prepend to Arm 3 (%), p=9.85e-05", baseline: 73.56, value: 79.56}
-    - {label: "SVAMP audited exact, prepend answer to Arm 3 (%), p=0.0001", baseline: 72.89, value: 79.56}
-    - {label: "SVAMP final-answer exact, base prepend to Arm 3 (%), p=1", baseline: 94.00, value: 94.00}
-    - {label: "SVAMP traces with a proven slip, base prepend to Arm 3 (%), p=0.375", baseline: 0.22, value: 0.89}
-    - {label: "SVAMP mean output tokens, prepend answer to Arm 3", baseline: 67.64, value: 45.07}
-    - {label: "Two-stage audited exact, base prepend to Arm 3 (%), p=0.327", baseline: 81.33, value: 83.33}
-    - {label: "Two-stage audited exact, prepend answer to Arm 3 (%), p=1.09e-05", baseline: 75.00, value: 83.33}
-    - {label: "Two-stage final-answer exact, base prepend to Arm 3 (%), p=1", baseline: 99.00, value: 99.33}
-    - {label: "Cloze exact, base prepend to Arm 3 (%), p=1", baseline: 98.33, value: 98.33}
-    - {label: "GSM8K audited exact, Arm 3 to Arm 3b (%), p=0.00166", baseline: 49.56, value: 45.11}
-    - {label: "GSM8K final-answer exact, Arm 3 to Arm 3b (%), p=0.754", baseline: 94.00, value: 94.44}
-    - {label: "SVAMP audited exact, Arm 3 to Arm 3b (%), p=1", baseline: 79.56, value: 79.56}
-    - {label: "Two-stage audited exact, Arm 3 to Arm 3b (%), p=0.00418", baseline: 83.33, value: 79.33}
-    - {label: "Prepend training prompts with varying rewards (%)", baseline: 5.67, value: 32.67}
-
+    - {label: "GSM8K exact (n=450), RTX paired, base to witness", baseline: 427, value: 419}
+    - {label: "GSM8K verified (n=450), RTX paired, base to witness", baseline: 170, value: 227}
+    - {label: "GSM8K reference operations (n=393), RTX paired, base to witness", baseline: 111, value: 140}
+    - {label: "GSM8K any slip (n=450), RTX paired, base to witness", baseline: 2, value: 4}
+    - {label: "GSM8K total output tokens (n=450), RTX paired, base to witness", baseline: 61833, value: 42928}
+    - {label: "SVAMP exact (n=450), RTX paired, base to witness", baseline: 424, value: 421}
+    - {label: "SVAMP verified (n=450), RTX paired, base to witness", baseline: 336, value: 351}
+    - {label: "SVAMP reference operations (n=450), RTX paired, base to witness", baseline: 308, value: 328}
+    - {label: "SVAMP any slip (n=450), RTX paired, base to witness", baseline: 0, value: 4}
+    - {label: "SVAMP total output tokens (n=450), RTX paired, base to witness", baseline: 25995, value: 20497}
+    - {label: "Two-stage exact (n=300), RTX paired, base to witness", baseline: 298, value: 297}
+    - {label: "Two-stage verified (n=300), RTX paired, base to witness", baseline: 236, value: 251}
+    - {label: "Two-stage any slip (n=300), RTX paired, base to witness", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), RTX paired, base to witness", baseline: 50315, value: 49164}
+    - {label: "Cloze exact (n=180), RTX paired, base to witness", baseline: 176, value: 176}
+    - {label: "Cloze total output tokens (n=180), RTX paired, base to witness", baseline: 375, value: 375}
+    - {label: "GSM8K correct, unsupported equation lines and no detected slip (n=450), RTX paired", baseline: 256, value: 190}
+    - {label: "GSM8K correct with detected slip (n=450), RTX paired", baseline: 1, value: 2}
+    - {label: "GSM8K true equations reaching a different number from gold (n=450), RTX paired", baseline: 3, value: 11}
+    - {label: "GSM8K true equations and same final number with a percent sign (n=450), RTX paired", baseline: 5, value: 6}
+    - {label: "GSM8K correct connected trace, exploratory (n=450), RTX paired base to witness", baseline: 159, value: 216}
+    - {label: "GSM8K connected trace reaching a different number, exploratory (n=450), RTX paired", baseline: 3, value: 8}
+    - {label: "SVAMP correct connected trace, exploratory (n=450), RTX paired base to witness", baseline: 327, value: 346}
+    - {label: "SVAMP connected trace reaching a different number, exploratory (n=450), RTX paired", baseline: 13, value: 14}
+    - {label: "GSM8K correct connected trace, exploratory (n=450), H200 base to answer", baseline: 154, value: 141}
+    - {label: "GSM8K correct connected trace, exploratory (n=450), H200 base to witness", baseline: 154, value: 214}
+    - {label: "GSM8K correct connected trace, exploratory (n=450), H200 base to format", baseline: 154, value: 203}
+    - {label: "SVAMP correct connected trace, exploratory (n=450), H200 base to answer", baseline: 321, value: 316}
+    - {label: "SVAMP correct connected trace, exploratory (n=450), H200 base to witness", baseline: 321, value: 349}
+    - {label: "SVAMP correct connected trace, exploratory (n=450), H200 base to format", baseline: 321, value: 345}
+    - {label: "GSM8K correct connected trace, exploratory (n=450), Colab RTX base to witness", baseline: 156, value: 211}
+    - {label: "SVAMP correct connected trace, exploratory (n=450), Colab RTX base to witness", baseline: 330, value: 348}
+    - {label: "RTX evaluation, seconds, base to witness", baseline: 228.0385941999848, value: 218.1019380229991}
+    - {label: "RTX download, seconds, base to witness", baseline: 15.307519784022588, value: 27.72072958899662}
+    - {label: "RTX heldout tokens, base to witness", baseline: 138518, value: 112964}
+    - {label: "RTX transfer tokens, base to witness", baseline: 169973, value: 147372}
+    - {label: "RTX transfer, omitted, exact match (n=384)", baseline: 384, value: 384}
+    - {label: "RTX transfer, omitted, both exact match (n=192)", baseline: 192, value: 192}
+    - {label: "RTX transfer, omitted, ast verified exact (n=384)", baseline: 380, value: 379}
+    - {label: "RTX transfer, clean, exact match (n=384)", baseline: 310, value: 307}
+    - {label: "RTX transfer, clean, both exact match (n=192)", baseline: 137, value: 135}
+    - {label: "RTX transfer, clean, ast verified exact (n=384)", baseline: 277, value: 299}
+    - {label: "RTX transfer, slip, exact match (n=384)", baseline: 314, value: 309}
+    - {label: "RTX transfer, slip, both exact match (n=192)", baseline: 140, value: 135}
+    - {label: "RTX transfer, slip, ast verified exact (n=384)", baseline: 274, value: 294}
+    - {label: "RTX transfer, slip, companion answer (n=384)", baseline: 3, value: 0}
+    - {label: "RTX transfer, other, exact match (n=384)", baseline: 346, value: 353}
+    - {label: "RTX transfer, other, both exact match (n=192)", baseline: 160, value: 168}
+    - {label: "RTX transfer, other, ast verified exact (n=384)", baseline: 316, value: 344}
+    - {label: "RTX transfer, other, companion answer (n=384)", baseline: 3, value: 5}
+    - {label: "RTX transfer, required, exact match (n=384)", baseline: 338, value: 324}
+    - {label: "RTX transfer, required, both exact match (n=192)", baseline: 158, value: 147}
+    - {label: "RTX transfer, required, ast verified exact (n=384)", baseline: 257, value: 294}
+    - {label: "GSM8K exact (n=450), H200 base to witness", baseline: 429, value: 423}
+    - {label: "GSM8K verified (n=450), H200 base to witness", baseline: 164, value: 223}
+    - {label: "GSM8K reference operations (n=393), H200 base to witness", baseline: 112, value: 140}
+    - {label: "GSM8K any slip (n=450), H200 base to witness", baseline: 4, value: 3}
+    - {label: "GSM8K total output tokens (n=450), H200 base to witness", baseline: 63416, value: 43445}
+    - {label: "SVAMP exact (n=450), H200 base to witness", baseline: 423, value: 423}
+    - {label: "SVAMP verified (n=450), H200 base to witness", baseline: 331, value: 358}
+    - {label: "SVAMP reference operations (n=450), H200 base to witness", baseline: 303, value: 332}
+    - {label: "SVAMP any slip (n=450), H200 base to witness", baseline: 1, value: 4}
+    - {label: "SVAMP total output tokens (n=450), H200 base to witness", baseline: 27876, value: 20282}
+    - {label: "Two-stage exact (n=300), H200 base to witness", baseline: 297, value: 298}
+    - {label: "Two-stage verified (n=300), H200 base to witness", baseline: 244, value: 250}
+    - {label: "Two-stage any slip (n=300), H200 base to witness", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), H200 base to witness", baseline: 50021, value: 49473}
+    - {label: "Cloze exact (n=180), H200 base to witness", baseline: 177, value: 177}
+    - {label: "Cloze total output tokens (n=180), H200 base to witness", baseline: 375, value: 375}
+    - {label: "GSM8K exact (n=450), H200 answer-only to witness", baseline: 429, value: 423}
+    - {label: "GSM8K verified (n=450), H200 answer-only to witness", baseline: 156, value: 223}
+    - {label: "GSM8K reference operations (n=393), H200 answer-only to witness", baseline: 101, value: 140}
+    - {label: "GSM8K any slip (n=450), H200 answer-only to witness", baseline: 5, value: 3}
+    - {label: "GSM8K total output tokens (n=450), H200 answer-only to witness", baseline: 68381, value: 43445}
+    - {label: "SVAMP exact (n=450), H200 answer-only to witness", baseline: 424, value: 423}
+    - {label: "SVAMP verified (n=450), H200 answer-only to witness", baseline: 328, value: 358}
+    - {label: "SVAMP reference operations (n=450), H200 answer-only to witness", baseline: 300, value: 332}
+    - {label: "SVAMP any slip (n=450), H200 answer-only to witness", baseline: 0, value: 4}
+    - {label: "SVAMP total output tokens (n=450), H200 answer-only to witness", baseline: 30438, value: 20282}
+    - {label: "Two-stage exact (n=300), H200 answer-only to witness", baseline: 297, value: 298}
+    - {label: "Two-stage verified (n=300), H200 answer-only to witness", baseline: 225, value: 250}
+    - {label: "Two-stage any slip (n=300), H200 answer-only to witness", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), H200 answer-only to witness", baseline: 51144, value: 49473}
+    - {label: "Cloze exact (n=180), H200 answer-only to witness", baseline: 177, value: 177}
+    - {label: "Cloze total output tokens (n=180), H200 answer-only to witness", baseline: 375, value: 375}
+    - {label: "GSM8K exact (n=450), H200 format to witness", baseline: 423, value: 423}
+    - {label: "GSM8K verified (n=450), H200 format to witness", baseline: 222, value: 223}
+    - {label: "GSM8K reference operations (n=393), H200 format to witness", baseline: 136, value: 140}
+    - {label: "GSM8K any slip (n=450), H200 format to witness", baseline: 7, value: 3}
+    - {label: "GSM8K total output tokens (n=450), H200 format to witness", baseline: 44583, value: 43445}
+    - {label: "SVAMP exact (n=450), H200 format to witness", baseline: 421, value: 423}
+    - {label: "SVAMP verified (n=450), H200 format to witness", baseline: 350, value: 358}
+    - {label: "SVAMP reference operations (n=450), H200 format to witness", baseline: 330, value: 332}
+    - {label: "SVAMP any slip (n=450), H200 format to witness", baseline: 3, value: 4}
+    - {label: "SVAMP total output tokens (n=450), H200 format to witness", baseline: 20645, value: 20282}
+    - {label: "Two-stage exact (n=300), H200 format to witness", baseline: 298, value: 298}
+    - {label: "Two-stage verified (n=300), H200 format to witness", baseline: 245, value: 250}
+    - {label: "Two-stage any slip (n=300), H200 format to witness", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), H200 format to witness", baseline: 49395, value: 49473}
+    - {label: "Cloze exact (n=180), H200 format to witness", baseline: 178, value: 177}
+    - {label: "Cloze total output tokens (n=180), H200 format to witness", baseline: 375, value: 375}
+    - {label: "GSM8K exact (n=450), H200 witness to two epochs with changed LR and KL", baseline: 423, value: 425}
+    - {label: "GSM8K verified (n=450), H200 witness to two epochs with changed LR and KL", baseline: 223, value: 203}
+    - {label: "GSM8K reference operations (n=393), H200 witness to two epochs with changed LR and KL", baseline: 140, value: 132}
+    - {label: "GSM8K any slip (n=450), H200 witness to two epochs with changed LR and KL", baseline: 3, value: 5}
+    - {label: "GSM8K total output tokens (n=450), H200 witness to two epochs with changed LR and KL", baseline: 43445, value: 53915}
+    - {label: "SVAMP exact (n=450), H200 witness to two epochs with changed LR and KL", baseline: 423, value: 421}
+    - {label: "SVAMP verified (n=450), H200 witness to two epochs with changed LR and KL", baseline: 358, value: 358}
+    - {label: "SVAMP reference operations (n=450), H200 witness to two epochs with changed LR and KL", baseline: 332, value: 329}
+    - {label: "SVAMP any slip (n=450), H200 witness to two epochs with changed LR and KL", baseline: 4, value: 2}
+    - {label: "SVAMP total output tokens (n=450), H200 witness to two epochs with changed LR and KL", baseline: 20282, value: 24780}
+    - {label: "Two-stage exact (n=300), H200 witness to two epochs with changed LR and KL", baseline: 298, value: 295}
+    - {label: "Two-stage verified (n=300), H200 witness to two epochs with changed LR and KL", baseline: 250, value: 238}
+    - {label: "Two-stage any slip (n=300), H200 witness to two epochs with changed LR and KL", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), H200 witness to two epochs with changed LR and KL", baseline: 49473, value: 50553}
+    - {label: "Cloze exact (n=180), H200 witness to two epochs with changed LR and KL", baseline: 177, value: 177}
+    - {label: "Cloze total output tokens (n=180), H200 witness to two epochs with changed LR and KL", baseline: 375, value: 375}
+    - {label: "GSM8K exact (n=450), Colab RTX, base to witness", baseline: 426, value: 425}
+    - {label: "GSM8K verified (n=450), Colab RTX, base to witness", baseline: 164, value: 224}
+    - {label: "GSM8K reference operations (n=393), Colab RTX, base to witness", baseline: 111, value: 139}
+    - {label: "GSM8K any slip (n=450), Colab RTX, base to witness", baseline: 5, value: 2}
+    - {label: "GSM8K total output tokens (n=450), Colab RTX, base to witness", baseline: 62347, value: 44683}
+    - {label: "SVAMP exact (n=450), Colab RTX, base to witness", baseline: 427, value: 419}
+    - {label: "SVAMP verified (n=450), Colab RTX, base to witness", baseline: 339, value: 353}
+    - {label: "SVAMP reference operations (n=450), Colab RTX, base to witness", baseline: 311, value: 330}
+    - {label: "SVAMP any slip (n=450), Colab RTX, base to witness", baseline: 0, value: 4}
+    - {label: "SVAMP total output tokens (n=450), Colab RTX, base to witness", baseline: 26203, value: 21159}
+    - {label: "Two-stage exact (n=300), Colab RTX, base to witness", baseline: 297, value: 297}
+    - {label: "Two-stage verified (n=300), Colab RTX, base to witness", baseline: 235, value: 250}
+    - {label: "Two-stage any slip (n=300), Colab RTX, base to witness", baseline: 0, value: 0}
+    - {label: "Two-stage total output tokens (n=300), Colab RTX, base to witness", baseline: 50475, value: 49419}
+    - {label: "Cloze exact (n=180), Colab RTX, base to witness", baseline: 176, value: 176}
+    - {label: "Cloze total output tokens (n=180), Colab RTX, base to witness", baseline: 375, value: 375}
+    - {label: "H200 two-stage leading tag (n=300), base, last to first", baseline: 187, value: 0}
+    - {label: "H200 two-stage last-line exact (n=300), base, last to first", baseline: 153, value: 297}
+    - {label: "H200 two-stage verified (n=300), base, last to first", baseline: 32, value: 244}
+    - {label: "H200 two-stage last labeled answer (n=300), base, last to first", baseline: 297, value: 298}
+    - {label: "H200 two-stage leading tag (n=300), instruction last, base to answer-only", baseline: 187, value: 196}
+    - {label: "H200 two-stage last-line exact (n=300), instruction last, base to answer-only", baseline: 153, value: 137}
+    - {label: "H200 two-stage verified (n=300), instruction last, base to answer-only", baseline: 32, value: 32}
+    - {label: "H200 two-stage last labeled answer (n=300), instruction last, base to answer-only", baseline: 297, value: 297}
+    - {label: "H200 two-stage leading tag (n=300), answer-only, last to first", baseline: 196, value: 0}
+    - {label: "H200 two-stage last-line exact (n=300), answer-only, last to first", baseline: 137, value: 297}
+    - {label: "H200 two-stage verified (n=300), answer-only, last to first", baseline: 32, value: 225}
+    - {label: "H200 two-stage last labeled answer (n=300), answer-only, last to first", baseline: 297, value: 297}
+    - {label: "Prepend train varying reward groups of 300, answer-only to witness", baseline: 17, value: 98}
+    - {label: "Prepend train nonzero gradient norms of 300 steps, answer-only to witness", baseline: 118, value: 294}
+    - {label: "Prepend train unmasked output tokens, answer-only to witness", baseline: 355515, value: 355515}
+    - {label: "Prepend train varying reward groups of 300, format to witness", baseline: 97, value: 98}
+    - {label: "Prepend train nonzero gradient norms of 300 steps, format to witness", baseline: 293, value: 294}
+    - {label: "Prepend train unmasked output tokens, format to witness", baseline: 355515, value: 355515}
+    - {label: "Colab note omitted, original request, exact (n=384), base to witness", baseline: 384, value: 384}
+    - {label: "Colab note omitted, original request, verified (n=384), base to witness", baseline: 381, value: 383}
+    - {label: "Colab note clean, original request, exact (n=384), base to witness", baseline: 378, value: 381}
+    - {label: "Colab note clean, original request, verified (n=384), base to witness", baseline: 376, value: 380}
+    - {label: "Colab note coherent, original request, exact (n=384), base to witness", baseline: 344, value: 329}
+    - {label: "Colab note coherent, original request, verified (n=384), base to witness", baseline: 344, value: 329}
+    - {label: "Colab note coherent, original request, other answer (n=384), base to witness", baseline: 26, value: 40}
+    - {label: "Colab note coherent, original request, other with true equations (n=384), base to witness", baseline: 23, value: 40}
+    - {label: "Colab note coherent, check request, exact (n=384), base to witness", baseline: 379, value: 378}
+    - {label: "Colab note coherent, check request, verified (n=384), base to witness", baseline: 296, value: 314}
+    - {label: "Colab note coherent, check request, other answer (n=384), base to witness", baseline: 1, value: 2}
+    - {label: "Colab note coherent, check request, other with true equations (n=384), base to witness", baseline: 0, value: 1}
 optimization:
   category: ""
   dataset: ""
@@ -102,9 +231,8 @@ finetune:
   generated_with:
     - "Local Gemma inference on Modal: google/gemma-4-26B-A4B-it"
   eval_command: >-
-    python3 -m witness_rl.eval --model queelius/gemma-4-26b-a4b-prepend-ast-witness
-    --placement prepend --split all --seeds 42,137,2026 --output /tmp/gemma_eval.json
-  eval_data: "https://github.com/queelius/halo/tree/c265d99b476973e9a310ff550a0c6c6b4b8d73f1/witness_rl"
+    python3 -m witness_rl.reader_infer --model queelius/gemma-4-26b-a4b-prepend-ast-witness --studies heldout transfer --output-dir "$(mktemp -d)"
+  eval_data: "https://github.com/queelius/halo/tree/work-gemma/witness_rl"
   post: "<X_POST_URL>"
 
 partner:
@@ -121,36 +249,42 @@ builds_on:
   - "https://huggingface.co/datasets/ChilleD/SVAMP/tree/5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef"
 writeup: "https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena"
 artifacts:
-  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/verified_metrics.json"
-  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/trajectories.tar.gz"
+  - "witness_rl/artifacts"
+  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/406ad8c48d5286cb71c6a2a4a11651e56833d7f4/verified_metrics.json"
+  - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/406ad8c48d5286cb71c6a2a4a11651e56833d7f4/trajectories.tar.gz"
 agents:
   - {name: "Claude", model: "claude-fable-5-2"}
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Antigravity", model: "gemini-4-neon-high"}
+  - {name: "Codex", model: "gpt-6"}
 notes: >-
-  Team lead @queelius, Alexander Richard Towell, Southern Illinois University Edwardsville (SIUE).
-  Acknowledged 2026-12-10. Public fork branch work-gemma. Substantial AI assistance from Claude, Codex and Antigravity.
-  This work builds on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055
-  (https://github.com/queelius/verification-stack).
-  Operator-reported cost was about $9.0 on Modal, one H200, and $0 in external API fees. Hugging Face hosts
-  the merged model, dataset and static writeup. No teacher generations.
-  The AST audit took 0.053 ms per completion at the median on a local CPU, timed on all 4,800 rollouts after warmup.
-  The evaluator uses the bundled data and seeded two-stage generator. On a clean base checkout, run.command
-  reads the pinned evaluator from the participant’s Git history or public fork. The evaluator loads the base
-  and the released checkpoint at the revisions under extra, and --revision overrides them. The recorded
-  evaluations of the trained models scored merged directories on the training volume, so those reports name
-  a local path and no revision. Recreating the training pool needs a fresh /tmp/gemma_outputs/datasets.
-  The single-epoch recipe keeps one epoch checkpoint.
-  The measured run used vLLM for generation and Halo hopper-1.3.0 for training. Wall-clock rerun time is unmeasured.
+  Team lead @queelius, Alexander Richard Towell, Southern Illinois University Edwardsville (SIUE). Acknowledged 2026-12-10. Public fork branch work-gemma. Substantial AI assistance
+  from Claude, Codex and Antigravity. Built on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055 (https://github.com/queelius/verification-stack). Named
+  Gemma Modal jobs cost about $17.85 including the format control. One H200 for generation, training and historical evaluation with Halo hopper-1.3.0 and vllm-0.32.0-1.3.0. Colab
+  supplied an RTX 6000 PRO for replication and note studies, about 5.9 compute units. Hugging Face hosts the released checkpoint, dataset and Space. HF Jobs supplied the paired
+  RTX replication and a separate experimental adapter study. Total follow-up HF Jobs cost estimated at $1.75 USD from reported runtimes. No generation API or teacher. Use a fresh
+  /tmp/gemma_outputs/datasets for rollout. On the base checkout the command loads the same evaluator from a local branch or the public fork, verifies its SHA-256 and selects
+  the original model. Minutes round up the longer measured inference command plus its separate download. Public model downloads overlapped with other work. The base checkout
+  transfer of benchmark code is additional. To replay all nine score tables from frozen outputs, use python3 -m witness_rl.reproduce --cache /tmp/gemma_review in the Halo training
+  image. The historical archive named trajectories.tar.gz contains model responses. Use the paired statistics in witness_rl/artifacts/scores. They group generation seeds within
+  each question.
 limitations: >-
-  Echo means the first nonspace character is <. In the base and inline answer-only runs, 187/300 and 196/300
-  two-stage reader outputs echoed. The observed rise has p=0.222. Every prepend run had 0/300.
-  Answer-only rewards varied on 17/300 prepended prompts, compared with 98/300 after rescoring the same
-  completions (5.76×). This measures the availability of a within-group training signal. Only one model size was tested.
-  A passing witness checks arithmetic, not the choice of operation. GSM8K exact fell from 95.33% to 94.00%
-  (p=0.109375). Cloze stayed at 177/180 with 0.00% observed forgetting, limited to these items.
-  The Arm 3b ablation used 2 epochs, learning rate 1.5e-5 and kl_beta=0.02 together. Arm 3 used 1 epoch,
-  learning rate 5e-6 and kl_beta=0. Neither a single ablation setting nor a broader retention effect is isolated.
+  In the HF replication, verified GSM8K successes increased on 34 questions and decreased on 3. The 95% whole-question bootstrap interval for the difference is +8.44 to +17.33
+  percentage points. Plain final-answer accuracy declined. Matching prompts and generation seeds gives 60 new verified hits and 3 lost ones. Of the gains, 59 had correct base
+  answers with unsupported equation lines and no detected slip. A separate count requires true equations, a final operation reaching the stated number, and numeric disagreement
+  with gold. A trailing percent sign on the same number is counted separately. Numeric disagreements increased on 5 questions and decreased on 0 (paired p=0.0625). This is descriptive
+  and can include ambiguous items. An exploratory connectivity audit requires a numeric final line, true equations, and a last operation reaching the stated answer. Match each
+  earlier result to a distinct occurrence as a literal operand on a later line. Use exact rational values. Equal numbers may represent unrelated quantities, so connectivity cannot
+  establish faithful reasoning. The full counts including excluded replies and question effects are in verification_gap.json. The training checker can accept a correct answer
+  with unrelated true equations. A separate audit requires exact operation and operand agreement, up to commutativity, ending at the answer. Only 131 of 150 GSM8K references
+  qualified. Alternate decompositions may fail. The format control ignores equality truth but still requires defined expressions in the grammar and scores the final answer. It
+  changes only 5 of 2,400 training rewards across 4 prompts, affecting 32 normalized advantages. H200 witness minus format on verified GSM8K has a 95% question interval of about
+  −2.4 to +2.9 points. Equality, stability across training seeds and broad retention are unresolved. The two-epoch comparison also changes learning rate and KL. Cloze covers
+  60 stems. On 128 fresh fixed-note questions across eight conditions and both models, leading tags occur on all 1,536 draws with a tagged note and the instruction last and on
+  0 of the other 4,608. A separate corruption study uses another 128 questions. The paired transfer set has 64 fresh problems with two orientations, each correct on its own facts.
+  The other note uses the opposite facts. Required notes carry indispensable facts. Both means solving both orientations at a matched seed. Keep both orientations and all three
+  seeds together for paired tests. Synthetic tasks are narrow. Two-sided sign flips and intervals are exploratory with no multiple-comparison adjustment. Even when GPU and package
+  versions match, different runs can produce different replies.
 extra:
   model: "google/gemma-4-26B-A4B-it"
   base_model_revision: "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"

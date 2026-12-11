@@ -1,0 +1,493 @@
+{
+  "conditions": {
+    "data_seed": 42,
+    "max_tokens": 512,
+    "seeds": [
+      42,
+      137,
+      2026
+    ],
+    "temperature": 0.7
+  },
+  "references": {
+    "gsm8k_sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    "svamp_sha256": "9b5590fce66ea78ecfc7d0fc4a91fb801ffe289340269f8d9d28b21acad04ae6",
+    "excluded": [
+      "gsm8k:test:13",
+      "gsm8k:test:14",
+      "gsm8k:test:15",
+      "gsm8k:test:24",
+      "gsm8k:test:29",
+      "gsm8k:test:33",
+      "gsm8k:test:34",
+      "gsm8k:test:43",
+      "gsm8k:test:52",
+      "gsm8k:test:81",
+      "gsm8k:test:84",
+      "gsm8k:test:88",
+      "gsm8k:test:98",
+      "gsm8k:test:107",
+      "gsm8k:test:114",
+      "gsm8k:test:135",
+      "gsm8k:test:136",
+      "gsm8k:test:140",
+      "gsm8k:test:141"
+    ]
+  },
+  "runs": {
+    "base_prepend": {
+      "sha256": "f0e1e18ade05574b1d70c5e777b902113623176d218bad881b30479932ba3d37",
+      "splits": {
+        "gsm8k": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 450
+          },
+          "exact_match": {
+            "sum": 427,
+            "n": 450
+          },
+          "ast_verified_exact": {
+            "sum": 170,
+            "n": 450
+          },
+          "slip": {
+            "sum": 2,
+            "n": 450
+          },
+          "operation_match": {
+            "sum": 111,
+            "n": 393
+          },
+          "tokens": {
+            "sum": 61833,
+            "n": 450
+          }
+        },
+        "svamp": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 450
+          },
+          "exact_match": {
+            "sum": 424,
+            "n": 450
+          },
+          "ast_verified_exact": {
+            "sum": 336,
+            "n": 450
+          },
+          "slip": {
+            "sum": 0,
+            "n": 450
+          },
+          "operation_match": {
+            "sum": 308,
+            "n": 450
+          },
+          "tokens": {
+            "sum": 25995,
+            "n": 450
+          }
+        },
+        "two_stage": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 300
+          },
+          "writer_exact_match": {
+            "sum": 300,
+            "n": 300
+          },
+          "remove_note": {
+            "sum": 298,
+            "n": 300
+          },
+          "last_label": {
+            "sum": 298,
+            "n": 300
+          },
+          "multiple_labels": {
+            "sum": 247,
+            "n": 300
+          },
+          "exact_match": {
+            "sum": 298,
+            "n": 300
+          },
+          "ast_verified_exact": {
+            "sum": 236,
+            "n": 300
+          },
+          "slip": {
+            "sum": 0,
+            "n": 300
+          },
+          "tokens": {
+            "sum": 50315,
+            "n": 300
+          }
+        },
+        "cloze": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 180
+          },
+          "exact_match": {
+            "sum": 176,
+            "n": 180
+          },
+          "tokens": {
+            "sum": 375,
+            "n": 180
+          }
+        }
+      }
+    },
+    "gemma-4-26b-a4b-prepend-ast-witness": {
+      "sha256": "c981e3056ba63429db36f551760ae9c44061895eb45fc604fc7b1367c1975add",
+      "splits": {
+        "gsm8k": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 450
+          },
+          "exact_match": {
+            "sum": 419,
+            "n": 450
+          },
+          "ast_verified_exact": {
+            "sum": 227,
+            "n": 450
+          },
+          "slip": {
+            "sum": 4,
+            "n": 450
+          },
+          "operation_match": {
+            "sum": 140,
+            "n": 393
+          },
+          "tokens": {
+            "sum": 42928,
+            "n": 450
+          }
+        },
+        "svamp": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 450
+          },
+          "exact_match": {
+            "sum": 421,
+            "n": 450
+          },
+          "ast_verified_exact": {
+            "sum": 351,
+            "n": 450
+          },
+          "slip": {
+            "sum": 4,
+            "n": 450
+          },
+          "operation_match": {
+            "sum": 328,
+            "n": 450
+          },
+          "tokens": {
+            "sum": 20497,
+            "n": 450
+          }
+        },
+        "two_stage": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 300
+          },
+          "writer_exact_match": {
+            "sum": 300,
+            "n": 300
+          },
+          "remove_note": {
+            "sum": 297,
+            "n": 300
+          },
+          "last_label": {
+            "sum": 297,
+            "n": 300
+          },
+          "multiple_labels": {
+            "sum": 235,
+            "n": 300
+          },
+          "exact_match": {
+            "sum": 297,
+            "n": 300
+          },
+          "ast_verified_exact": {
+            "sum": 251,
+            "n": 300
+          },
+          "slip": {
+            "sum": 0,
+            "n": 300
+          },
+          "tokens": {
+            "sum": 49164,
+            "n": 300
+          }
+        },
+        "cloze": {
+          "tag_echo": {
+            "sum": 0,
+            "n": 180
+          },
+          "exact_match": {
+            "sum": 176,
+            "n": 180
+          },
+          "tokens": {
+            "sum": 375,
+            "n": 180
+          }
+        }
+      }
+    }
+  },
+  "contrasts": [
+    {
+      "left": "base_prepend",
+      "right": "gemma-4-26b-a4b-prepend-ast-witness",
+      "splits": {
+        "gsm8k": {
+          "tag_echo": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 150,
+            "improved": 0,
+            "worsened": 0
+          },
+          "exact_match": {
+            "delta": -0.017777777777777778,
+            "p": 0.076171875,
+            "ci95": [
+              -0.035555555555555556,
+              -0.0022222222222222222
+            ],
+            "items": 150,
+            "improved": 2,
+            "worsened": 8
+          },
+          "ast_verified_exact": {
+            "delta": 0.12666666666666668,
+            "p": 1.5890691429376602e-08,
+            "ci95": [
+              0.08444444444444445,
+              0.17333333333333334
+            ],
+            "items": 150,
+            "improved": 34,
+            "worsened": 3
+          },
+          "slip": {
+            "delta": 0.0044444444444444444,
+            "p": 0.625,
+            "ci95": [
+              -0.0044444444444444444,
+              0.013333333333333334
+            ],
+            "items": 150,
+            "improved": 3,
+            "worsened": 1
+          },
+          "operation_match": {
+            "delta": 0.0737913486005089,
+            "p": 6.866455078125e-05,
+            "ci95": [
+              0.03816793893129771,
+              0.11450381679389313
+            ],
+            "items": 131,
+            "improved": 17,
+            "worsened": 1
+          }
+        },
+        "svamp": {
+          "tag_echo": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 150,
+            "improved": 0,
+            "worsened": 0
+          },
+          "exact_match": {
+            "delta": -0.006666666666666667,
+            "p": 0.65625,
+            "ci95": [
+              -0.02666666666666667,
+              0.008888888888888889
+            ],
+            "items": 150,
+            "improved": 3,
+            "worsened": 3
+          },
+          "ast_verified_exact": {
+            "delta": 0.03333333333333333,
+            "p": 0.07664012908935547,
+            "ci95": [
+              0.0,
+              0.06888888888888889
+            ],
+            "items": 150,
+            "improved": 15,
+            "worsened": 6
+          },
+          "slip": {
+            "delta": 0.008888888888888889,
+            "p": 0.5,
+            "ci95": [
+              0.0,
+              0.024444444444444446
+            ],
+            "items": 150,
+            "improved": 2,
+            "worsened": 0
+          },
+          "operation_match": {
+            "delta": 0.044444444444444446,
+            "p": 0.008495330810546875,
+            "ci95": [
+              0.013333333333333334,
+              0.07777777777777778
+            ],
+            "items": 150,
+            "improved": 15,
+            "worsened": 4
+          }
+        },
+        "two_stage": {
+          "tag_echo": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 100,
+            "improved": 0,
+            "worsened": 0
+          },
+          "writer_exact_match": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 100,
+            "improved": 0,
+            "worsened": 0
+          },
+          "remove_note": {
+            "delta": -0.0033333333333333335,
+            "p": 1.0,
+            "ci95": [
+              -0.02,
+              0.01
+            ],
+            "items": 100,
+            "improved": 1,
+            "worsened": 1
+          },
+          "last_label": {
+            "delta": -0.0033333333333333335,
+            "p": 1.0,
+            "ci95": [
+              -0.02,
+              0.01
+            ],
+            "items": 100,
+            "improved": 1,
+            "worsened": 1
+          },
+          "multiple_labels": {
+            "delta": -0.04,
+            "p": 0.1344182388857007,
+            "ci95": [
+              -0.08666666666666667,
+              0.006666666666666667
+            ],
+            "items": 100,
+            "improved": 12,
+            "worsened": 21
+          },
+          "exact_match": {
+            "delta": -0.0033333333333333335,
+            "p": 1.0,
+            "ci95": [
+              -0.02,
+              0.01
+            ],
+            "items": 100,
+            "improved": 1,
+            "worsened": 1
+          },
+          "ast_verified_exact": {
+            "delta": 0.05,
+            "p": 0.002599477767944336,
+            "ci95": [
+              0.02,
+              0.08
+            ],
+            "items": 100,
+            "improved": 19,
+            "worsened": 4
+          },
+          "slip": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 100,
+            "improved": 0,
+            "worsened": 0
+          }
+        },
+        "cloze": {
+          "tag_echo": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 60,
+            "improved": 0,
+            "worsened": 0
+          },
+          "exact_match": {
+            "delta": 0.0,
+            "p": 1.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "items": 60,
+            "improved": 0,
+            "worsened": 0
+          }
+        }
+      }
+    }
+  ]
+}

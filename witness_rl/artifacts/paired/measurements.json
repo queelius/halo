@@ -1,0 +1,26 @@
+{
+  "base": {
+    "init_seconds": 117.91757875098847,
+    "chunk_size": 384,
+    "heldout_seconds": 51.45966508600395,
+    "transfer_seconds": 48.226472684997134,
+    "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "model": "google/gemma-4-26B-A4B-it",
+    "cli_seconds": 228.0385941999848,
+    "download_seconds": 15.307519784022588,
+    "heldout_tokens": 138518,
+    "transfer_tokens": 169973
+  },
+  "witness": {
+    "init_seconds": 119.9250213340274,
+    "chunk_size": 384,
+    "heldout_seconds": 44.83605931303464,
+    "transfer_seconds": 41.640355854993686,
+    "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "model": "queelius/gemma-4-26b-a4b-prepend-ast-witness",
+    "cli_seconds": 218.1019380229991,
+    "download_seconds": 27.72072958899662,
+    "heldout_tokens": 112964,
+    "transfer_tokens": 147372
+  }
+}

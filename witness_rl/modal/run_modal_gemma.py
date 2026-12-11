@@ -44,7 +44,7 @@ def _image(tag: str, python_path: str):
         .add_local_dir(
             ROOT / "witness_rl",
             remote_path="/workspace/witness_rl",
-            ignore=["**/__pycache__/**", "**/assets/**"],
+            ignore=["**/__pycache__/**", "**/assets/**", "**/artifacts/**"],
         )
         .add_local_dir(ROOT / "jinja-templates/gemma4", remote_path="/workspace/jinja-templates/gemma4")
     )
@@ -62,7 +62,11 @@ rollout_image = serve_image.add_local_file(
 eval_image = serve_image.add_local_dir(ROOT / "witness_rl/assets", remote_path="/workspace/witness_rl/assets")
 
 
-def _run(*args: str | Path) -> None:
+def _run(*args: str | Path, gpu: bool = True) -> None:
+    subprocess.run(["df", "-h", str(OUTPUT)], check=True)
+    subprocess.run(["free", "-h"], check=True)
+    if gpu:
+        subprocess.run(["nvidia-smi"], check=True)
     subprocess.run([sys.executable, *args], cwd=WORKSPACE, check=True)
 
 
@@ -96,7 +100,18 @@ def rollout(n: int, seed: int, run_root: str, smoke: bool = False) -> str:
     volume.reload()
     folder = Path(run_root) / "datasets"
     extra = ["--limit", "2"] if smoke else []
-    _run("-m", "witness_rl.rollout", "--n", str(n), "--seed", str(seed), "--output-dir", folder, *extra)
+    _run(
+        "-m",
+        "witness_rl.rollout",
+        "--n",
+        str(n),
+        "--seed",
+        str(seed),
+        "--output-dir",
+        folder,
+        "--with-format-control",
+        *extra,
+    )
     volume.commit()
     return str(folder)
 
@@ -152,6 +167,7 @@ def merge(arm: str) -> str:
             "--base_revision",
             config["model_revision"],
             "--streaming",
+            gpu=False,
         )
         dest.rename(folder)
     volume.commit()

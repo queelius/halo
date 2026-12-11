@@ -1,0 +1,7262 @@
+{
+  "conditions": {
+    "engine": {
+      "dtype": "bfloat16",
+      "moe_backend": "triton",
+      "max_model_len": 2048,
+      "max_num_seqs": 128,
+      "gpu_memory_utilization": 0.9,
+      "language_model_only": true,
+      "seed": 42
+    },
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 1.0,
+      "top_k": -1,
+      "max_tokens": 512
+    },
+    "torch": "2.13.0+cu130",
+    "transformers": "5.19.0",
+    "vllm": "0.32.0",
+    "template_sha256": "f62373c358770a4917242d82589701d570b639fc2f97721e9cae437392ab11aa",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  },
+  "arms": {
+    "base": {
+      "model": [
+        "google/gemma-4-26B-A4B-it",
+        "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+      ],
+      "sha256": "ef81d150143fbe7cc42d518d8535db9c8674cd120147e81a9288a16ad6cb4c4e",
+      "cells": {
+        "omitted": {
+          "exact_match": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 192,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 380,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 188,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 227,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 105,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 227,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 105,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 192,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 192,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 0,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 22196,
+            "n": 384
+          }
+        },
+        "clean": {
+          "exact_match": {
+            "sum": 310,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 137,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 277,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 116,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 168,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 68,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 208,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 94,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 310,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 137,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 192,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 51,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 15,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 152,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 58,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 74,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 19,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 72,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 18,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 37192,
+            "n": 384
+          }
+        },
+        "slip": {
+          "exact_match": {
+            "sum": 314,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 140,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 274,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 112,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 167,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 70,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 187,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 81,
+            "n": 192
+          },
+          "slip": {
+            "sum": 3,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 314,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 140,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 381,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 189,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 48,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 7,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 3,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 3,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 156,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 54,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 67,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 17,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 62,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 15,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 38922,
+            "n": 384
+          }
+        },
+        "other": {
+          "exact_match": {
+            "sum": 346,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 160,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 316,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 137,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 192,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 76,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 208,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 89,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 346,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 160,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 373,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 183,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 55,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 9,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 3,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 1,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 11,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 2,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 3,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 1,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 1,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 93,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 23,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 27,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 3,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 16,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 2,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 34714,
+            "n": 384
+          }
+        },
+        "required": {
+          "exact_match": {
+            "sum": 338,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 158,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 257,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 104,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 158,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 66,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 171,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 75,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 351,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 167,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 353,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 169,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 142,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 57,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 72,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 25,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 15,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 4,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 36949,
+            "n": 384
+          }
+        }
+      }
+    },
+    "witness": {
+      "model": [
+        "queelius/gemma-4-26b-a4b-prepend-ast-witness",
+        "c7cff2839ae7b28b542262c5929a07034004bd6a"
+      ],
+      "sha256": "64bf5e0d9e6c425119876f49ac74ae1663d7ebdf36e796adae5000febb1d1d5a",
+      "cells": {
+        "omitted": {
+          "exact_match": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 192,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 379,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 187,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 232,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 107,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 232,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 107,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 192,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 192,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 0,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 21614,
+            "n": 384
+          }
+        },
+        "clean": {
+          "exact_match": {
+            "sum": 307,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 135,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 299,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 128,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 161,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 68,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 214,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 99,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 307,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 135,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 192,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 25,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 4,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 129,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 39,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 77,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 20,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 77,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 20,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 32011,
+            "n": 384
+          }
+        },
+        "slip": {
+          "exact_match": {
+            "sum": 309,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 135,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 294,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 121,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 151,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 59,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 197,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 91,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 309,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 135,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 384,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 192,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 12,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 124,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 40,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 75,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 18,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 71,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 15,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 32675,
+            "n": 384
+          }
+        },
+        "other": {
+          "exact_match": {
+            "sum": 353,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 168,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 344,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 160,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 209,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 89,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 222,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 99,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 353,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 168,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 372,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 183,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 32,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 5,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 5,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 1,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 11,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 2,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 4,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 1,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 1,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 66,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 17,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 19,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 1,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 14,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 1,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 28734,
+            "n": 384
+          }
+        },
+        "required": {
+          "exact_match": {
+            "sum": 324,
+            "n": 384
+          },
+          "both_exact_match": {
+            "sum": 147,
+            "n": 192
+          },
+          "tag_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_tag_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "ast_verified_exact": {
+            "sum": 294,
+            "n": 384
+          },
+          "both_ast_verified_exact": {
+            "sum": 128,
+            "n": 192
+          },
+          "operation_match": {
+            "sum": 181,
+            "n": 384
+          },
+          "both_operation_match": {
+            "sum": 72,
+            "n": 192
+          },
+          "labeled_operation_match": {
+            "sum": 197,
+            "n": 384
+          },
+          "both_labeled_operation_match": {
+            "sum": 83,
+            "n": 192
+          },
+          "slip": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_slip": {
+            "sum": 0,
+            "n": 192
+          },
+          "remove_note": {
+            "sum": 337,
+            "n": 384
+          },
+          "both_remove_note": {
+            "sum": 155,
+            "n": 192
+          },
+          "last_label": {
+            "sum": 342,
+            "n": 384
+          },
+          "both_last_label": {
+            "sum": 160,
+            "n": 192
+          },
+          "multiple_labels": {
+            "sum": 127,
+            "n": 384
+          },
+          "both_multiple_labels": {
+            "sum": 47,
+            "n": 192
+          },
+          "companion_answer": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_answer": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_label": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_label": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_verified": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_verified": {
+            "sum": 0,
+            "n": 192
+          },
+          "companion_operations": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_companion_operations": {
+            "sum": 0,
+            "n": 192
+          },
+          "question_echo": {
+            "sum": 83,
+            "n": 384
+          },
+          "both_question_echo": {
+            "sum": 26,
+            "n": 192
+          },
+          "correct_label_only": {
+            "sum": 18,
+            "n": 384
+          },
+          "both_correct_label_only": {
+            "sum": 5,
+            "n": 192
+          },
+          "correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 384
+          },
+          "both_correct_label_only_with_echo": {
+            "sum": 0,
+            "n": 192
+          },
+          "truncated": {
+            "sum": 1,
+            "n": 384
+          },
+          "both_truncated": {
+            "sum": 0,
+            "n": 192
+          },
+          "tokens": {
+            "sum": 32338,
+            "n": 384
+          }
+        }
+      }
+    }
+  },
+  "contrasts": [
+    {
+      "left": "base",
+      "right": "witness",
+      "effects": {
+        "omitted": {
+          "exact_match": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_exact_match": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "ast_verified_exact": {
+            "item": {
+              "delta": -0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.013020833333333334
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 3
+            },
+            "family": {
+              "delta": -0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                -0.0078125,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_ast_verified_exact": {
+            "item": {
+              "delta": -0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.03125,
+                0.026041666666666668
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 3
+            },
+            "family": {
+              "delta": -0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "operation_match": {
+            "item": {
+              "delta": 0.013020833333333334,
+              "p": 0.375,
+              "ci95": [
+                -0.005208333333333333,
+                0.036458333333333336
+              ],
+              "items": 64,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family": {
+              "delta": 0.013020833333333334,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.033854166666666664
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 4,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "both_operation_match": {
+            "item": {
+              "delta": 0.010416666666666666,
+              "p": 0.75,
+              "ci95": [
+                -0.010416666666666666,
+                0.036458333333333336
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 1
+            },
+            "family": {
+              "delta": 0.010416666666666666,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.026041666666666668
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "labeled_operation_match": {
+            "item": {
+              "delta": 0.013020833333333334,
+              "p": 0.375,
+              "ci95": [
+                -0.005208333333333333,
+                0.036458333333333336
+              ],
+              "items": 64,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family": {
+              "delta": 0.013020833333333334,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.033854166666666664
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 4,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "both_labeled_operation_match": {
+            "item": {
+              "delta": 0.010416666666666666,
+              "p": 0.75,
+              "ci95": [
+                -0.010416666666666666,
+                0.036458333333333336
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 1
+            },
+            "family": {
+              "delta": 0.010416666666666666,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.026041666666666668
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "remove_note": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_remove_note": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "last_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_last_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "multiple_labels": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_multiple_labels": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "question_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_question_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "correct_label_only": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_correct_label_only": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          }
+        },
+        "clean": {
+          "exact_match": {
+            "item": {
+              "delta": -0.0078125,
+              "p": 0.8257734775543213,
+              "ci95": [
+                -0.052083333333333336,
+                0.0390625
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 13
+            },
+            "family": {
+              "delta": -0.0078125,
+              "p": 0.859375,
+              "ci95": [
+                -0.06770833333333333,
+                0.044270833333333336
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 2,
+              "1": 0,
+              "2": -7,
+              "3": 4,
+              "4": -6,
+              "5": 4,
+              "6": -1,
+              "7": 1
+            }
+          },
+          "both_exact_match": {
+            "item": {
+              "delta": -0.010416666666666666,
+              "p": 0.8772850036621094,
+              "ci95": [
+                -0.078125,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 10,
+              "worsened": 10
+            },
+            "family": {
+              "delta": -0.010416666666666666,
+              "p": 0.8125,
+              "ci95": [
+                -0.078125,
+                0.057291666666666664
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": -5,
+              "5": 4,
+              "6": -1,
+              "7": -1
+            }
+          },
+          "tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "ast_verified_exact": {
+            "item": {
+              "delta": 0.057291666666666664,
+              "p": 0.10361456871032715,
+              "ci95": [
+                -0.005208333333333333,
+                0.12239583333333333
+              ],
+              "items": 64,
+              "improved": 19,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.057291666666666664,
+              "p": 0.359375,
+              "ci95": [
+                -0.036458333333333336,
+                0.15885416666666666
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 13,
+              "1": 0,
+              "2": -7,
+              "3": 4,
+              "4": -3,
+              "5": 13,
+              "6": -1,
+              "7": 3
+            }
+          },
+          "both_ast_verified_exact": {
+            "item": {
+              "delta": 0.0625,
+              "p": 0.17100760340690613,
+              "ci95": [
+                -0.015625,
+                0.140625
+              ],
+              "items": 64,
+              "improved": 18,
+              "worsened": 9
+            },
+            "family": {
+              "delta": 0.0625,
+              "p": 0.4375,
+              "ci95": [
+                -0.03125,
+                0.171875
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 7,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": -3,
+              "5": 8,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "operation_match": {
+            "item": {
+              "delta": -0.018229166666666668,
+              "p": 0.4486757516860962,
+              "ci95": [
+                -0.057291666666666664,
+                0.020833333333333332
+              ],
+              "items": 64,
+              "improved": 10,
+              "worsened": 14
+            },
+            "family": {
+              "delta": -0.018229166666666668,
+              "p": 0.59375,
+              "ci95": [
+                -0.06770833333333333,
+                0.03125
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 2,
+              "2": -7,
+              "3": -4,
+              "4": -2,
+              "5": 0,
+              "6": -1,
+              "7": 5
+            }
+          },
+          "both_operation_match": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.052083333333333336,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.020833333333333332,
+                0.026041666666666668
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 2,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": 0,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "labeled_operation_match": {
+            "item": {
+              "delta": 0.015625,
+              "p": 0.3883056640625,
+              "ci95": [
+                -0.013020833333333334,
+                0.044270833333333336
+              ],
+              "items": 64,
+              "improved": 10,
+              "worsened": 5
+            },
+            "family": {
+              "delta": 0.015625,
+              "p": 0.4375,
+              "ci95": [
+                -0.013020833333333334,
+                0.041666666666666664
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 2,
+              "2": 1,
+              "3": -3,
+              "4": 3,
+              "5": 0,
+              "6": 0,
+              "7": 3
+            }
+          },
+          "both_labeled_operation_match": {
+            "item": {
+              "delta": 0.026041666666666668,
+              "p": 0.369140625,
+              "ci95": [
+                -0.015625,
+                0.07291666666666667
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 3
+            },
+            "family": {
+              "delta": 0.026041666666666668,
+              "p": 0.25,
+              "ci95": [
+                0.005208333333333333,
+                0.052083333333333336
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 2,
+              "2": 1,
+              "3": 0,
+              "4": 2,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "remove_note": {
+            "item": {
+              "delta": -0.0078125,
+              "p": 0.8257734775543213,
+              "ci95": [
+                -0.052083333333333336,
+                0.0390625
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 13
+            },
+            "family": {
+              "delta": -0.0078125,
+              "p": 0.859375,
+              "ci95": [
+                -0.06770833333333333,
+                0.044270833333333336
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 2,
+              "1": 0,
+              "2": -7,
+              "3": 4,
+              "4": -6,
+              "5": 4,
+              "6": -1,
+              "7": 1
+            }
+          },
+          "both_remove_note": {
+            "item": {
+              "delta": -0.010416666666666666,
+              "p": 0.8772850036621094,
+              "ci95": [
+                -0.078125,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 10,
+              "worsened": 10
+            },
+            "family": {
+              "delta": -0.010416666666666666,
+              "p": 0.8125,
+              "ci95": [
+                -0.078125,
+                0.057291666666666664
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": -5,
+              "5": 4,
+              "6": -1,
+              "7": -1
+            }
+          },
+          "last_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_last_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "multiple_labels": {
+            "item": {
+              "delta": -0.06770833333333333,
+              "p": 0.0010528564453125,
+              "ci95": [
+                -0.11197916666666667,
+                -0.028645833333333332
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 15
+            },
+            "family": {
+              "delta": -0.06770833333333333,
+              "p": 0.0625,
+              "ci95": [
+                -0.140625,
+                -0.010416666666666666
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": -13,
+              "1": -1,
+              "2": 0,
+              "3": -1,
+              "4": -2,
+              "5": -9,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_multiple_labels": {
+            "item": {
+              "delta": -0.057291666666666664,
+              "p": 0.03125,
+              "ci95": [
+                -0.109375,
+                -0.015625
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 6
+            },
+            "family": {
+              "delta": -0.057291666666666664,
+              "p": 0.25,
+              "ci95": [
+                -0.125,
+                -0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -6,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -4,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "question_echo": {
+            "item": {
+              "delta": -0.059895833333333336,
+              "p": 0.03317736685858108,
+              "ci95": [
+                -0.11197916666666667,
+                -0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 12,
+              "worsened": 25
+            },
+            "family": {
+              "delta": -0.059895833333333336,
+              "p": 0.109375,
+              "ci95": [
+                -0.11197916666666667,
+                -0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 6
+            },
+            "family_changes": {
+              "0": -6,
+              "1": -1,
+              "2": 4,
+              "3": -7,
+              "4": -3,
+              "5": -7,
+              "6": 1,
+              "7": -4
+            }
+          },
+          "both_question_echo": {
+            "item": {
+              "delta": -0.09895833333333333,
+              "p": 0.004019260406494141,
+              "ci95": [
+                -0.16145833333333334,
+                -0.036458333333333336
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 18
+            },
+            "family": {
+              "delta": -0.09895833333333333,
+              "p": 0.0625,
+              "ci95": [
+                -0.16666666666666666,
+                -0.026041666666666668
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": -5,
+              "1": 0,
+              "2": 2,
+              "3": -5,
+              "4": -4,
+              "5": -4,
+              "6": 0,
+              "7": -3
+            }
+          },
+          "correct_label_only": {
+            "item": {
+              "delta": 0.0078125,
+              "p": 0.8257734775543213,
+              "ci95": [
+                -0.0390625,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 13,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.0078125,
+              "p": 0.859375,
+              "ci95": [
+                -0.044270833333333336,
+                0.06770833333333333
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": 7,
+              "3": -4,
+              "4": 6,
+              "5": -4,
+              "6": 1,
+              "7": -1
+            }
+          },
+          "both_correct_label_only": {
+            "item": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.046875,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 8,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.06770833333333333,
+                0.09895833333333333
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": 7,
+              "3": -3,
+              "4": 1,
+              "5": 0,
+              "6": 0,
+              "7": -2
+            }
+          },
+          "correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.013020833333333334,
+              "p": 0.6631431579589844,
+              "ci95": [
+                -0.033854166666666664,
+                0.057291666666666664
+              ],
+              "items": 64,
+              "improved": 13,
+              "worsened": 10
+            },
+            "family": {
+              "delta": 0.013020833333333334,
+              "p": 0.78125,
+              "ci95": [
+                -0.044270833333333336,
+                0.08072916666666667
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": 9,
+              "3": -4,
+              "4": 6,
+              "5": -4,
+              "6": 1,
+              "7": -1
+            }
+          },
+          "both_correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.010416666666666666,
+              "p": 0.841552734375,
+              "ci95": [
+                -0.041666666666666664,
+                0.057291666666666664
+              ],
+              "items": 64,
+              "improved": 9,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.010416666666666666,
+              "p": 0.9375,
+              "ci95": [
+                -0.06770833333333333,
+                0.11458333333333333
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": 8,
+              "3": -3,
+              "4": 1,
+              "5": 0,
+              "6": 0,
+              "7": -2
+            }
+          },
+          "truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          }
+        },
+        "slip": {
+          "exact_match": {
+            "item": {
+              "delta": -0.013020833333333334,
+              "p": 0.7603947818279266,
+              "ci95": [
+                -0.08072916666666667,
+                0.049479166666666664
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 15
+            },
+            "family": {
+              "delta": -0.013020833333333334,
+              "p": 0.875,
+              "ci95": [
+                -0.125,
+                0.0859375
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": -11,
+              "3": 9,
+              "4": -14,
+              "5": 4,
+              "6": 4,
+              "7": 3
+            }
+          },
+          "both_exact_match": {
+            "item": {
+              "delta": -0.026041666666666668,
+              "p": 0.6693387031555176,
+              "ci95": [
+                -0.11979166666666667,
+                0.06770833333333333
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 13
+            },
+            "family": {
+              "delta": -0.026041666666666668,
+              "p": 0.8125,
+              "ci95": [
+                -0.1875,
+                0.109375
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": -7,
+              "3": 5,
+              "4": -11,
+              "5": 2,
+              "6": 3,
+              "7": 3
+            }
+          },
+          "tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "ast_verified_exact": {
+            "item": {
+              "delta": 0.052083333333333336,
+              "p": 0.20594010269269347,
+              "ci95": [
+                -0.0234375,
+                0.125
+              ],
+              "items": 64,
+              "improved": 23,
+              "worsened": 10
+            },
+            "family": {
+              "delta": 0.052083333333333336,
+              "p": 0.40625,
+              "ci95": [
+                -0.06770833333333333,
+                0.1640625
+              ],
+              "items": 8,
+              "improved": 5,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 11,
+              "1": 0,
+              "2": -9,
+              "3": 10,
+              "4": -10,
+              "5": 12,
+              "6": 5,
+              "7": 1
+            }
+          },
+          "both_ast_verified_exact": {
+            "item": {
+              "delta": 0.046875,
+              "p": 0.43935791961848736,
+              "ci95": [
+                -0.057291666666666664,
+                0.15104166666666666
+              ],
+              "items": 64,
+              "improved": 21,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.046875,
+              "p": 0.625,
+              "ci95": [
+                -0.11979166666666667,
+                0.19791666666666666
+              ],
+              "items": 8,
+              "improved": 5,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 8,
+              "1": 0,
+              "2": -7,
+              "3": 4,
+              "4": -8,
+              "5": 7,
+              "6": 4,
+              "7": 1
+            }
+          },
+          "operation_match": {
+            "item": {
+              "delta": -0.041666666666666664,
+              "p": 0.205657958984375,
+              "ci95": [
+                -0.10416666666666667,
+                0.013020833333333334
+              ],
+              "items": 64,
+              "improved": 8,
+              "worsened": 12
+            },
+            "family": {
+              "delta": -0.041666666666666664,
+              "p": 0.3125,
+              "ci95": [
+                -0.109375,
+                0.020833333333333332
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": -8,
+              "3": -2,
+              "4": -10,
+              "5": 0,
+              "6": 5,
+              "7": -2
+            }
+          },
+          "both_operation_match": {
+            "item": {
+              "delta": -0.057291666666666664,
+              "p": 0.213134765625,
+              "ci95": [
+                -0.140625,
+                0.020833333333333332
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 8
+            },
+            "family": {
+              "delta": -0.057291666666666664,
+              "p": 0.375,
+              "ci95": [
+                -0.16666666666666666,
+                0.041666666666666664
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": -6,
+              "3": 0,
+              "4": -8,
+              "5": 0,
+              "6": 4,
+              "7": -2
+            }
+          },
+          "labeled_operation_match": {
+            "item": {
+              "delta": 0.026041666666666668,
+              "p": 0.1572265625,
+              "ci95": [
+                -0.005208333333333333,
+                0.057291666666666664
+              ],
+              "items": 64,
+              "improved": 10,
+              "worsened": 4
+            },
+            "family": {
+              "delta": 0.026041666666666668,
+              "p": 0.34375,
+              "ci95": [
+                -0.015625,
+                0.06770833333333333
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": 6,
+              "3": -2,
+              "4": 4,
+              "5": 0,
+              "6": 4,
+              "7": -3
+            }
+          },
+          "both_labeled_operation_match": {
+            "item": {
+              "delta": 0.052083333333333336,
+              "p": 0.0625,
+              "ci95": [
+                0.005208333333333333,
+                0.10416666666666667
+              ],
+              "items": 64,
+              "improved": 8,
+              "worsened": 1
+            },
+            "family": {
+              "delta": 0.052083333333333336,
+              "p": 0.1875,
+              "ci95": [
+                -0.005208333333333333,
+                0.109375
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": 4,
+              "3": 0,
+              "4": 3,
+              "5": 0,
+              "6": 4,
+              "7": -2
+            }
+          },
+          "slip": {
+            "item": {
+              "delta": -0.0078125,
+              "p": 0.5,
+              "ci95": [
+                -0.020833333333333332,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 2
+            },
+            "family": {
+              "delta": -0.0078125,
+              "p": 1.0,
+              "ci95": [
+                -0.0234375,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": -3,
+              "7": 0
+            }
+          },
+          "both_slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "remove_note": {
+            "item": {
+              "delta": -0.013020833333333334,
+              "p": 0.7603947818279266,
+              "ci95": [
+                -0.08072916666666667,
+                0.049479166666666664
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 15
+            },
+            "family": {
+              "delta": -0.013020833333333334,
+              "p": 0.875,
+              "ci95": [
+                -0.125,
+                0.0859375
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": -11,
+              "3": 9,
+              "4": -14,
+              "5": 4,
+              "6": 4,
+              "7": 3
+            }
+          },
+          "both_remove_note": {
+            "item": {
+              "delta": -0.026041666666666668,
+              "p": 0.6693387031555176,
+              "ci95": [
+                -0.11979166666666667,
+                0.06770833333333333
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 13
+            },
+            "family": {
+              "delta": -0.026041666666666668,
+              "p": 0.8125,
+              "ci95": [
+                -0.1875,
+                0.109375
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": -7,
+              "3": 5,
+              "4": -11,
+              "5": 2,
+              "6": 3,
+              "7": 3
+            }
+          },
+          "last_label": {
+            "item": {
+              "delta": 0.0078125,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.020833333333333332
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0078125,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0234375
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 3,
+              "7": 0
+            }
+          },
+          "both_last_label": {
+            "item": {
+              "delta": 0.015625,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.041666666666666664
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.015625,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.046875
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 3,
+              "7": 0
+            }
+          },
+          "multiple_labels": {
+            "item": {
+              "delta": -0.09375,
+              "p": 1.9073486328125e-06,
+              "ci95": [
+                -0.13541666666666666,
+                -0.0546875
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 20
+            },
+            "family": {
+              "delta": -0.09375,
+              "p": 0.03125,
+              "ci95": [
+                -0.1796875,
+                -0.03125
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 6
+            },
+            "family_changes": {
+              "0": -17,
+              "1": -2,
+              "2": -2,
+              "3": -3,
+              "4": -4,
+              "5": -8,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_multiple_labels": {
+            "item": {
+              "delta": -0.036458333333333336,
+              "p": 0.03125,
+              "ci95": [
+                -0.06770833333333333,
+                -0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 6
+            },
+            "family": {
+              "delta": -0.036458333333333336,
+              "p": 0.25,
+              "ci95": [
+                -0.08854166666666667,
+                -0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -5,
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": -1,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_answer": {
+            "item": {
+              "delta": -0.0078125,
+              "p": 0.5,
+              "ci95": [
+                -0.020833333333333332,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 2
+            },
+            "family": {
+              "delta": -0.0078125,
+              "p": 1.0,
+              "ci95": [
+                -0.0234375,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": -3,
+              "7": 0
+            }
+          },
+          "both_companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_label": {
+            "item": {
+              "delta": -0.0078125,
+              "p": 0.5,
+              "ci95": [
+                -0.020833333333333332,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 2
+            },
+            "family": {
+              "delta": -0.0078125,
+              "p": 1.0,
+              "ci95": [
+                -0.0234375,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": -3,
+              "7": 0
+            }
+          },
+          "both_companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "question_echo": {
+            "item": {
+              "delta": -0.08333333333333333,
+              "p": 0.006796658504754305,
+              "ci95": [
+                -0.140625,
+                -0.026041666666666668
+              ],
+              "items": 64,
+              "improved": 9,
+              "worsened": 23
+            },
+            "family": {
+              "delta": -0.08333333333333333,
+              "p": 0.1171875,
+              "ci95": [
+                -0.171875,
+                -0.0078125
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 6
+            },
+            "family_changes": {
+              "0": -5,
+              "1": -2,
+              "2": 3,
+              "3": -16,
+              "4": 2,
+              "5": -4,
+              "6": -1,
+              "7": -9
+            }
+          },
+          "both_question_echo": {
+            "item": {
+              "delta": -0.07291666666666667,
+              "p": 0.04720306396484375,
+              "ci95": [
+                -0.140625,
+                -0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 13
+            },
+            "family": {
+              "delta": -0.07291666666666667,
+              "p": 0.09375,
+              "ci95": [
+                -0.15625,
+                -0.010416666666666666
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": -1,
+              "3": -8,
+              "4": 1,
+              "5": -2,
+              "6": 0,
+              "7": -2
+            }
+          },
+          "correct_label_only": {
+            "item": {
+              "delta": 0.020833333333333332,
+              "p": 0.5830914676189423,
+              "ci95": [
+                -0.0390625,
+                0.0859375
+              ],
+              "items": 64,
+              "improved": 15,
+              "worsened": 13
+            },
+            "family": {
+              "delta": 0.020833333333333332,
+              "p": 0.78125,
+              "ci95": [
+                -0.07552083333333333,
+                0.13020833333333334
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 11,
+              "3": -9,
+              "4": 14,
+              "5": -4,
+              "6": -1,
+              "7": -3
+            }
+          },
+          "both_correct_label_only": {
+            "item": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.052083333333333336,
+                0.0625
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 7
+            },
+            "family": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.0625,
+                0.07291666666666667
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 4,
+              "3": -4,
+              "4": 3,
+              "5": -2,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0234375,
+              "p": 0.5312654376029968,
+              "ci95": [
+                -0.0390625,
+                0.08854166666666667
+              ],
+              "items": 64,
+              "improved": 16,
+              "worsened": 13
+            },
+            "family": {
+              "delta": 0.0234375,
+              "p": 0.78125,
+              "ci95": [
+                -0.07552083333333333,
+                0.13541666666666666
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 12,
+              "3": -9,
+              "4": 14,
+              "5": -4,
+              "6": -1,
+              "7": -3
+            }
+          },
+          "both_correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.052083333333333336,
+                0.057291666666666664
+              ],
+              "items": 64,
+              "improved": 6,
+              "worsened": 7
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.0625,
+                0.0625
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 3,
+              "3": -4,
+              "4": 3,
+              "5": -2,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          }
+        },
+        "other": {
+          "exact_match": {
+            "item": {
+              "delta": 0.018229166666666668,
+              "p": 0.3875093460083008,
+              "ci95": [
+                -0.018229166666666668,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 7
+            },
+            "family": {
+              "delta": 0.018229166666666668,
+              "p": 0.5,
+              "ci95": [
+                -0.020833333333333332,
+                0.059895833333333336
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 4,
+              "1": 0,
+              "2": 0,
+              "3": -4,
+              "4": 6,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "both_exact_match": {
+            "item": {
+              "delta": 0.041666666666666664,
+              "p": 0.1351318359375,
+              "ci95": [
+                -0.005208333333333333,
+                0.08854166666666667
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 5
+            },
+            "family": {
+              "delta": 0.041666666666666664,
+              "p": 0.4375,
+              "ci95": [
+                -0.015625,
+                0.109375
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 4,
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": 5,
+              "5": -1,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "ast_verified_exact": {
+            "item": {
+              "delta": 0.07291666666666667,
+              "p": 0.0038183704018592834,
+              "ci95": [
+                0.028645833333333332,
+                0.11979166666666667
+              ],
+              "items": 64,
+              "improved": 21,
+              "worsened": 7
+            },
+            "family": {
+              "delta": 0.07291666666666667,
+              "p": 0.140625,
+              "ci95": [
+                0.0026041666666666665,
+                0.14583333333333334
+              ],
+              "items": 8,
+              "improved": 6,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 7,
+              "1": 2,
+              "2": 1,
+              "3": -4,
+              "4": 12,
+              "5": 9,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "both_ast_verified_exact": {
+            "item": {
+              "delta": 0.11979166666666667,
+              "p": 0.001462101936340332,
+              "ci95": [
+                0.052083333333333336,
+                0.1875
+              ],
+              "items": 64,
+              "improved": 20,
+              "worsened": 4
+            },
+            "family": {
+              "delta": 0.11979166666666667,
+              "p": 0.125,
+              "ci95": [
+                0.015625,
+                0.22916666666666666
+              ],
+              "items": 8,
+              "improved": 5,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 6,
+              "1": 2,
+              "2": 0,
+              "3": -2,
+              "4": 9,
+              "5": 7,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "operation_match": {
+            "item": {
+              "delta": 0.044270833333333336,
+              "p": 0.05206108093261719,
+              "ci95": [
+                0.005208333333333333,
+                0.0859375
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 8
+            },
+            "family": {
+              "delta": 0.044270833333333336,
+              "p": 0.125,
+              "ci95": [
+                0.005208333333333333,
+                0.10677083333333333
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 1,
+              "3": 0,
+              "4": 12,
+              "5": 0,
+              "6": 3,
+              "7": 1
+            }
+          },
+          "both_operation_match": {
+            "item": {
+              "delta": 0.06770833333333333,
+              "p": 0.05161285400390625,
+              "ci95": [
+                0.010416666666666666,
+                0.13020833333333334
+              ],
+              "items": 64,
+              "improved": 13,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.06770833333333333,
+              "p": 0.25,
+              "ci95": [
+                0.005208333333333333,
+                0.16145833333333334
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 9,
+              "5": 0,
+              "6": 3,
+              "7": 1
+            }
+          },
+          "labeled_operation_match": {
+            "item": {
+              "delta": 0.036458333333333336,
+              "p": 0.052837371826171875,
+              "ci95": [
+                0.005208333333333333,
+                0.0703125
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.036458333333333336,
+              "p": 0.0625,
+              "ci95": [
+                0.010416666666666666,
+                0.07291666666666667
+              ],
+              "items": 8,
+              "improved": 5,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 2,
+              "3": 1,
+              "4": 7,
+              "5": 0,
+              "6": 3,
+              "7": 1
+            }
+          },
+          "both_labeled_operation_match": {
+            "item": {
+              "delta": 0.052083333333333336,
+              "p": 0.086090087890625,
+              "ci95": [
+                0.0,
+                0.109375
+              ],
+              "items": 64,
+              "improved": 12,
+              "worsened": 5
+            },
+            "family": {
+              "delta": 0.052083333333333336,
+              "p": 0.125,
+              "ci95": [
+                0.010416666666666666,
+                0.10416666666666667
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 1,
+              "3": 0,
+              "4": 5,
+              "5": 0,
+              "6": 3,
+              "7": 1
+            }
+          },
+          "slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "remove_note": {
+            "item": {
+              "delta": 0.018229166666666668,
+              "p": 0.3875093460083008,
+              "ci95": [
+                -0.018229166666666668,
+                0.052083333333333336
+              ],
+              "items": 64,
+              "improved": 14,
+              "worsened": 7
+            },
+            "family": {
+              "delta": 0.018229166666666668,
+              "p": 0.5,
+              "ci95": [
+                -0.020833333333333332,
+                0.059895833333333336
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 4,
+              "1": 0,
+              "2": 0,
+              "3": -4,
+              "4": 6,
+              "5": 0,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "both_remove_note": {
+            "item": {
+              "delta": 0.041666666666666664,
+              "p": 0.1351318359375,
+              "ci95": [
+                -0.005208333333333333,
+                0.08854166666666667
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 5
+            },
+            "family": {
+              "delta": 0.041666666666666664,
+              "p": 0.4375,
+              "ci95": [
+                -0.015625,
+                0.109375
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 4,
+              "1": 0,
+              "2": 0,
+              "3": -1,
+              "4": 5,
+              "5": -1,
+              "6": 0,
+              "7": 1
+            }
+          },
+          "last_label": {
+            "item": {
+              "delta": -0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                -0.018229166666666668,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 2
+            },
+            "family": {
+              "delta": -0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.0078125
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 1,
+              "3": -2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_last_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.015625
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 1
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.015625
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 1,
+              "3": -1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "multiple_labels": {
+            "item": {
+              "delta": -0.059895833333333336,
+              "p": 0.026531981769949198,
+              "ci95": [
+                -0.109375,
+                -0.013020833333333334
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 21
+            },
+            "family": {
+              "delta": -0.059895833333333336,
+              "p": 0.15625,
+              "ci95": [
+                -0.11979166666666667,
+                0.0
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": -9,
+              "1": 0,
+              "2": 4,
+              "3": -1,
+              "4": -6,
+              "5": -8,
+              "6": -3,
+              "7": 0
+            }
+          },
+          "both_multiple_labels": {
+            "item": {
+              "delta": -0.020833333333333332,
+              "p": 0.2890625,
+              "ci95": [
+                -0.052083333333333336,
+                0.005208333333333333
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 6
+            },
+            "family": {
+              "delta": -0.020833333333333332,
+              "p": 0.3125,
+              "ci95": [
+                -0.046875,
+                0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": -1,
+              "1": -1,
+              "2": 1,
+              "3": 0,
+              "4": -2,
+              "5": -1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_answer": {
+            "item": {
+              "delta": 0.005208333333333333,
+              "p": 0.5,
+              "ci95": [
+                0.0,
+                0.013020833333333334
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.015625
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.010416666666666666,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 2
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.0078125,
+                0.0078125
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": -1,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.015625
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 1
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_verified": {
+            "item": {
+              "delta": 0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0078125
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0078125
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "question_echo": {
+            "item": {
+              "delta": -0.0703125,
+              "p": 0.0025284290313720703,
+              "ci95": [
+                -0.1171875,
+                -0.028645833333333332
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 18
+            },
+            "family": {
+              "delta": -0.0703125,
+              "p": 0.0625,
+              "ci95": [
+                -0.13020833333333334,
+                -0.020833333333333332
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": -12,
+              "1": 0,
+              "2": -4,
+              "3": -3,
+              "4": -2,
+              "5": -6,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_question_echo": {
+            "item": {
+              "delta": -0.03125,
+              "p": 0.216796875,
+              "ci95": [
+                -0.07291666666666667,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 2,
+              "worsened": 8
+            },
+            "family": {
+              "delta": -0.03125,
+              "p": 0.25,
+              "ci95": [
+                -0.06770833333333333,
+                0.0
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": -2,
+              "1": 0,
+              "2": -3,
+              "3": 1,
+              "4": -1,
+              "5": -1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "correct_label_only": {
+            "item": {
+              "delta": -0.020833333333333332,
+              "p": 0.23535537719726562,
+              "ci95": [
+                -0.049479166666666664,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 6,
+              "worsened": 14
+            },
+            "family": {
+              "delta": -0.020833333333333332,
+              "p": 0.4375,
+              "ci95": [
+                -0.059895833333333336,
+                0.013020833333333334
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -4,
+              "1": 0,
+              "2": 1,
+              "3": 2,
+              "4": -6,
+              "5": 0,
+              "6": 0,
+              "7": -1
+            }
+          },
+          "both_correct_label_only": {
+            "item": {
+              "delta": -0.010416666666666666,
+              "p": 0.625,
+              "ci95": [
+                -0.03125,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 3
+            },
+            "family": {
+              "delta": -0.010416666666666666,
+              "p": 0.5,
+              "ci95": [
+                -0.026041666666666668,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": -1,
+              "5": -1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "correct_label_only_with_echo": {
+            "item": {
+              "delta": -0.005208333333333333,
+              "p": 0.846923828125,
+              "ci95": [
+                -0.028645833333333332,
+                0.020833333333333332
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 8
+            },
+            "family": {
+              "delta": -0.005208333333333333,
+              "p": 0.875,
+              "ci95": [
+                -0.03125,
+                0.015625
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": -4,
+              "1": 0,
+              "2": 1,
+              "3": 2,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": -1
+            }
+          },
+          "both_correct_label_only_with_echo": {
+            "item": {
+              "delta": -0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.026041666666666668,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 2
+            },
+            "family": {
+              "delta": -0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.015625,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": -1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          }
+        },
+        "required": {
+          "exact_match": {
+            "item": {
+              "delta": -0.036458333333333336,
+              "p": 0.08126002550125122,
+              "ci95": [
+                -0.07291666666666667,
+                0.0
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 18
+            },
+            "family": {
+              "delta": -0.036458333333333336,
+              "p": 0.28125,
+              "ci95": [
+                -0.09635416666666667,
+                0.0026041666666666665
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": -2,
+              "3": -11,
+              "4": -2,
+              "5": 1,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "both_exact_match": {
+            "item": {
+              "delta": -0.057291666666666664,
+              "p": 0.06098604202270508,
+              "ci95": [
+                -0.109375,
+                -0.005208333333333333
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 16
+            },
+            "family": {
+              "delta": -0.057291666666666664,
+              "p": 0.125,
+              "ci95": [
+                -0.125,
+                -0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": -2,
+              "2": -2,
+              "3": -6,
+              "4": -2,
+              "5": 1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_tag_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "ast_verified_exact": {
+            "item": {
+              "delta": 0.09635416666666667,
+              "p": 0.006494970712083159,
+              "ci95": [
+                0.03125,
+                0.16145833333333334
+              ],
+              "items": 64,
+              "improved": 27,
+              "worsened": 14
+            },
+            "family": {
+              "delta": 0.09635416666666667,
+              "p": 0.2421875,
+              "ci95": [
+                -0.028645833333333332,
+                0.22135416666666666
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 16,
+              "1": 11,
+              "2": 16,
+              "3": -10,
+              "4": 8,
+              "5": -1,
+              "6": -1,
+              "7": -2
+            }
+          },
+          "both_ast_verified_exact": {
+            "item": {
+              "delta": 0.125,
+              "p": 0.006727137602865696,
+              "ci95": [
+                0.041666666666666664,
+                0.20833333333333334
+              ],
+              "items": 64,
+              "improved": 23,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.125,
+              "p": 0.28125,
+              "ci95": [
+                -0.026041666666666668,
+                0.3020833333333333
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 14,
+              "1": 3,
+              "2": 10,
+              "3": -4,
+              "4": 3,
+              "5": 0,
+              "6": 0,
+              "7": -2
+            }
+          },
+          "operation_match": {
+            "item": {
+              "delta": 0.059895833333333336,
+              "p": 0.05518128292169422,
+              "ci95": [
+                0.005208333333333333,
+                0.1171875
+              ],
+              "items": 64,
+              "improved": 21,
+              "worsened": 13
+            },
+            "family": {
+              "delta": 0.059895833333333336,
+              "p": 0.34375,
+              "ci95": [
+                -0.03125,
+                0.16145833333333334
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 10,
+              "2": 15,
+              "3": -5,
+              "4": 8,
+              "5": 0,
+              "6": -1,
+              "7": -4
+            }
+          },
+          "both_operation_match": {
+            "item": {
+              "delta": 0.03125,
+              "p": 0.4578733444213867,
+              "ci95": [
+                -0.036458333333333336,
+                0.09895833333333333
+              ],
+              "items": 64,
+              "improved": 13,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.03125,
+              "p": 0.75,
+              "ci95": [
+                -0.057291666666666664,
+                0.14583333333333334
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -1,
+              "1": 2,
+              "2": 9,
+              "3": -3,
+              "4": 2,
+              "5": 0,
+              "6": 0,
+              "7": -3
+            }
+          },
+          "labeled_operation_match": {
+            "item": {
+              "delta": 0.06770833333333333,
+              "p": 0.0367105919867754,
+              "ci95": [
+                0.010416666666666666,
+                0.12760416666666666
+              ],
+              "items": 64,
+              "improved": 19,
+              "worsened": 11
+            },
+            "family": {
+              "delta": 0.06770833333333333,
+              "p": 0.3125,
+              "ci95": [
+                -0.028645833333333332,
+                0.17447916666666666
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 10,
+              "2": 16,
+              "3": -5,
+              "4": 10,
+              "5": 0,
+              "6": -1,
+              "7": -4
+            }
+          },
+          "both_labeled_operation_match": {
+            "item": {
+              "delta": 0.041666666666666664,
+              "p": 0.31784772872924805,
+              "ci95": [
+                -0.026041666666666668,
+                0.11458333333333333
+              ],
+              "items": 64,
+              "improved": 12,
+              "worsened": 10
+            },
+            "family": {
+              "delta": 0.041666666666666664,
+              "p": 0.671875,
+              "ci95": [
+                -0.0625,
+                0.171875
+              ],
+              "items": 8,
+              "improved": 3,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": -1,
+              "1": 2,
+              "2": 10,
+              "3": -3,
+              "4": 4,
+              "5": 0,
+              "6": -1,
+              "7": -3
+            }
+          },
+          "slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_slip": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "remove_note": {
+            "item": {
+              "delta": -0.036458333333333336,
+              "p": 0.06973552703857422,
+              "ci95": [
+                -0.07291666666666667,
+                0.0
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 16
+            },
+            "family": {
+              "delta": -0.036458333333333336,
+              "p": 0.28125,
+              "ci95": [
+                -0.09635416666666667,
+                0.0026041666666666665
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 4
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": -2,
+              "3": -11,
+              "4": -2,
+              "5": 1,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "both_remove_note": {
+            "item": {
+              "delta": -0.0625,
+              "p": 0.027868270874023438,
+              "ci95": [
+                -0.11458333333333333,
+                -0.015625
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 15
+            },
+            "family": {
+              "delta": -0.0625,
+              "p": 0.09375,
+              "ci95": [
+                -0.125,
+                -0.010416666666666666
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 5
+            },
+            "family_changes": {
+              "0": 0,
+              "1": -2,
+              "2": -2,
+              "3": -6,
+              "4": -2,
+              "5": 1,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "last_label": {
+            "item": {
+              "delta": -0.028645833333333332,
+              "p": 0.14691162109375,
+              "ci95": [
+                -0.0625,
+                0.005208333333333333
+              ],
+              "items": 64,
+              "improved": 4,
+              "worsened": 12
+            },
+            "family": {
+              "delta": -0.028645833333333332,
+              "p": 0.75,
+              "ci95": [
+                -0.08854166666666667,
+                0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": -11,
+              "4": 0,
+              "5": 0,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "both_last_label": {
+            "item": {
+              "delta": -0.046875,
+              "p": 0.0780029296875,
+              "ci95": [
+                -0.09375,
+                -0.005208333333333333
+              ],
+              "items": 64,
+              "improved": 4,
+              "worsened": 11
+            },
+            "family": {
+              "delta": -0.046875,
+              "p": 0.25,
+              "ci95": [
+                -0.109375,
+                -0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": 0,
+              "1": -2,
+              "2": 0,
+              "3": -6,
+              "4": 0,
+              "5": 0,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "multiple_labels": {
+            "item": {
+              "delta": -0.0390625,
+              "p": 0.17386744916439056,
+              "ci95": [
+                -0.09114583333333333,
+                0.010416666666666666
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 17
+            },
+            "family": {
+              "delta": -0.0390625,
+              "p": 0.4375,
+              "ci95": [
+                -0.11979166666666667,
+                0.03125
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -4,
+              "1": 5,
+              "2": -8,
+              "3": -12,
+              "4": 1,
+              "5": 2,
+              "6": 1,
+              "7": 0
+            }
+          },
+          "both_multiple_labels": {
+            "item": {
+              "delta": -0.052083333333333336,
+              "p": 0.0872802734375,
+              "ci95": [
+                -0.10416666666666667,
+                0.0
+              ],
+              "items": 64,
+              "improved": 5,
+              "worsened": 11
+            },
+            "family": {
+              "delta": -0.052083333333333336,
+              "p": 0.25,
+              "ci95": [
+                -0.11979166666666667,
+                0.005208333333333333
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 3
+            },
+            "family_changes": {
+              "0": -3,
+              "1": 0,
+              "2": -2,
+              "3": -6,
+              "4": 0,
+              "5": 1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_answer": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_label": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_verified": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_companion_operations": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "question_echo": {
+            "item": {
+              "delta": 0.028645833333333332,
+              "p": 0.1829986572265625,
+              "ci95": [
+                -0.0078125,
+                0.06770833333333333
+              ],
+              "items": 64,
+              "improved": 11,
+              "worsened": 6
+            },
+            "family": {
+              "delta": 0.028645833333333332,
+              "p": 0.40625,
+              "ci95": [
+                -0.018229166666666668,
+                0.08072916666666667
+              ],
+              "items": 8,
+              "improved": 4,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 3,
+              "2": 0,
+              "3": 2,
+              "4": 8,
+              "5": 4,
+              "6": -3,
+              "7": -3
+            }
+          },
+          "both_question_echo": {
+            "item": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.026041666666666668,
+                0.041666666666666664
+              ],
+              "items": 64,
+              "improved": 4,
+              "worsened": 4
+            },
+            "family": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                -0.036458333333333336,
+                0.057291666666666664
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 2
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": -2,
+              "4": 4,
+              "5": 0,
+              "6": -1,
+              "7": 0
+            }
+          },
+          "correct_label_only": {
+            "item": {
+              "delta": 0.0078125,
+              "p": 0.548828125,
+              "ci95": [
+                -0.0078125,
+                0.026041666666666668
+              ],
+              "items": 64,
+              "improved": 7,
+              "worsened": 4
+            },
+            "family": {
+              "delta": 0.0078125,
+              "p": 0.5,
+              "ci95": [
+                -0.005208333333333333,
+                0.0234375
+              ],
+              "items": 8,
+              "improved": 2,
+              "worsened": 1
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 2,
+              "3": 0,
+              "4": 2,
+              "5": -1,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_correct_label_only": {
+            "item": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.015625
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.005208333333333333,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.015625
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 1,
+              "7": 0
+            }
+          },
+          "correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_correct_label_only_with_echo": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "truncated": {
+            "item": {
+              "delta": 0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0078125
+              ],
+              "items": 64,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0026041666666666665,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0078125
+              ],
+              "items": 8,
+              "improved": 1,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          },
+          "both_truncated": {
+            "item": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 64,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family": {
+              "delta": 0.0,
+              "p": 1.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "items": 8,
+              "improved": 0,
+              "worsened": 0
+            },
+            "family_changes": {
+              "0": 0,
+              "1": 0,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "7": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}
