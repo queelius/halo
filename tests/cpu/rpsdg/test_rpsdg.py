@@ -29,8 +29,6 @@ import sympy as sp
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from rpsdg.calculus import (
     DEFAULT_OOD_PATH,
@@ -1083,3 +1081,7 @@ def test_calculus_arithmetic_only_parser() -> None:
     assert parse_candidate_expr("list(x)") is None
     assert parse_candidate_expr("1+2j") is None
     assert parse_candidate_expr("x" * 8193) is None
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

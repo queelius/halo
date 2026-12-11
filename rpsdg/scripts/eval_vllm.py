@@ -143,10 +143,11 @@ def main(argv: list[str] | None = None) -> None:
         "--split",
         type=str,
         default="all",
-        choices=["ood_integrals", "circuits_test", "circuits_extrap", "fresh", "all"],
+        choices=["ood_integrals", "circuits_test", "circuits_extrap", "fresh", "heldout", "all"],
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--seeds", type=str, default=None, help="Comma-separated seeds (e.g. 42,137,2026).")
+    parser.add_argument("--visible-only", action="store_true", help="Score only the visible answer.")
     parser.add_argument("--reasoning-effort", type=str, default="medium", choices=["low", "medium", "high"])
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--max-tokens", type=int, default=1600)
@@ -200,6 +201,8 @@ def main(argv: list[str] | None = None) -> None:
         "--output",
         str(args.output),
     ]
+    if args.visible_only:
+        eval_cmd.append("--visible-only")
     if args.seeds:
         eval_cmd.extend(["--seeds", args.seeds])
     else:

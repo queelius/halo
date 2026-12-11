@@ -69,10 +69,14 @@ def load_eval_split(
         calc_items = generate_calculus_split("fresh", {3: t3, 4: t4, 5: t5}, seed=seed, exclude_ood=True)
         circ_items = generate_circuit_split("fresh", count=circ_n, seed=seed)
         items = calc_items + circ_items
+    elif split == "heldout":
+        from rpsdg.holdout import heldout_integrals
+
+        items = heldout_integrals(load_ood_integrals()) + generate_circuit_split("test", count=150, seed=seed)
     elif split == "all":
         items = load_ood_integrals() + generate_circuit_split("test", count=150, seed=seed)
     else:
-        raise ValueError(f"Unsupported split '{split}'; expected ood_integrals, circuits_test, circuits_extrap, fresh, all")
+        raise ValueError(f"Unsupported split '{split}'; expected ood_integrals, circuits_test, circuits_extrap, fresh, heldout, all")
 
     if max_samples is not None and max_samples > 0 and split != "fresh":
         items = items[:max_samples]
@@ -440,12 +444,12 @@ def main(argv: list[str] | None = None) -> None:
         "--split",
         type=str,
         default="ood_integrals",
-        choices=["ood_integrals", "circuits_test", "circuits_extrap", "fresh", "all"],
+        choices=["ood_integrals", "circuits_test", "circuits_extrap", "fresh", "heldout", "all"],
     )
     parser.add_argument("--seed", type=int, default=42, help="Single eval seed (overridden if --seeds is set).")
     parser.add_argument("--seeds", type=str, default=None, help="Comma-separated seeds for multi-seed eval (e.g. 42,137,2026).")
     parser.add_argument(
-        "--visible-only", action="store_true", help="Offline replay only. Ignore the reasoning channel."
+        "--visible-only", action="store_true", help="Score the visible answer only. Applies to live evaluation and replay."
     )
     parser.add_argument("--score-predictions", type=Path, default=None, help="Score a saved predictions JSONL offline (0 GPU).")
     parser.add_argument("--model", type=str, default=None, help="HF model ID or vLLM served model name.")
@@ -473,8 +477,6 @@ def main(argv: list[str] | None = None) -> None:
         )
         summary["elapsed_sec"] = round(time.time() - t0, 2)
     else:
-        if args.visible_only:
-            parser.error("--visible-only is for replay with --score-predictions")
         if not args.model:
             parser.error("Either --score-predictions or --model must be provided.")
         seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()] if args.seeds else [args.seed]
@@ -509,17 +511,20 @@ def main(argv: list[str] | None = None) -> None:
                 score_single_item(
                     item,
                     content=pred["content"],
-                    reasoning_content=pred.get("reasoning_content", ""),
+                    reasoning_content="" if args.visible_only else pred.get("reasoning_content", ""),
                     gen_tokens=pred.get("gen_tokens"),
                 )
-                for item, pred in zip(items, preds)
+                for item, pred in zip(items, preds, strict=True)
             ]
             seed_summary = aggregate_scores(scored)
             seed_summary["seed"] = s
             per_seed.append(seed_summary)
             if args.save_predictions:
-                for item, pred, sc in zip(items, preds, scored):
-                    all_preds_to_save.append({**pred, "seed": s, "verified_ok": sc["ok"], "strict_ok": sc["strict_ok"]})
+                for item, pred, sc in zip(items, preds, scored, strict=True):
+                    all_preds_to_save.append(
+                        {**pred, "seed": s, "verified_ok": sc["ok"], "strict_ok": sc["strict_ok"],
+                         "visible_only": args.visible_only}
+                    )
 
         if args.save_predictions:
             args.save_predictions.parent.mkdir(parents=True, exist_ok=True)
@@ -544,6 +549,7 @@ def main(argv: list[str] | None = None) -> None:
                 "std_strict_accuracy": round(statistics.stdev(stricts), 4) if len(stricts) > 1 else 0.0,
                 "per_seed": per_seed,
             }
+        summary["visible_only"] = args.visible_only
         summary.setdefault("split", args.split)
         summary.setdefault("model", args.model)
         summary["elapsed_sec"] = round(time.time() - t0, 2)

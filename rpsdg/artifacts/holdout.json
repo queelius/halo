@@ -1,0 +1,34 @@
+{
+  "distinct_training_integrands": 748,
+  "distinct_training_topologies": 1302,
+  "evaluation_prompts": 592,
+  "evaluation_topologies": 150,
+  "formula_pairs": 106216,
+  "literal_overlap": 0,
+  "proportional": [
+    {
+      "problem_id": "ood_0106",
+      "ratio": "6*E",
+      "test": "x**3*exp(x**2)",
+      "train": "6*x**3*exp(x**2 + 1)"
+    },
+    {
+      "problem_id": "ood_0116",
+      "ratio": "2",
+      "test": "log(x + sqrt(x**2 + 1))",
+      "train": "2*asinh(x)"
+    }
+  ],
+  "sources": {
+    "grpo_arm3c_lex3072.jsonl": "e4cdf79b14cafadc04f0dcfc0c2971198a46518f551ccd2e51d91a04280e1c08",
+    "sft_arm2_v3.jsonl": "c2aa2f32e30196832c253d59f0222a42e9ec9d106c1b534d0a098a2a70baec01"
+  },
+  "topology_overlap": 0,
+  "training_rows": {
+    "grpo_calculus": 308,
+    "grpo_circuits": 308,
+    "replay": 679,
+    "sft_calculus": 705,
+    "sft_circuits": 1000
+  }
+}

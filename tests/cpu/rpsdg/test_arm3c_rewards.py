@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from rpsdg.circuits import build_deterministic_certificate, format_verdict_box, generate_circuit_split
 from rpsdg.scripts.score_arm3c_lex import score_rollouts
 
@@ -30,3 +32,7 @@ def test_lexicographic_rewards_and_channel_filter(tmp_path: Path) -> None:
     assert row["rewards"] == [0.0, 0.40, 0.65, 1.0]
     assert len(row["completions"]) == 4
     assert json.loads(stats.read_text())["stats"]["filtered_leaked_comp"] == 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
