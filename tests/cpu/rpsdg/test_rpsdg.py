@@ -500,7 +500,11 @@ def test_aws_retrain_configs_no_modal_paths_and_valid_schema(cfg_name: str) -> N
     assert cfg["max_grad_norm"] == 1.0
     assert cfg["per_device_train_batch_size"] * cfg["gradient_accumulation_steps"] >= 32
     assert cfg["output_dir"].startswith("/tmp/rpsdg_outputs/")
-    assert any(str(d).startswith("queelius/self-rpsdg-muse-glimmer-30b:") for d in cfg["dataset"])
+    filename = "grpo_arm3c_lex3072.jsonl" if "offline_grpo" in cfg_name else "sft_arm2_v3.jsonl"
+    assert cfg["dataset"] == [
+        "hf://datasets/queelius/self-rpsdg-muse-glimmer-30b@010a26ddf579ff96a6a1ca261f6c25f509b73aa6/data/"
+        + filename
+    ]
     if "offline_grpo" in cfg_name:
         assert cfg["kl_beta"] == pytest.approx(0.04)
         assert cfg["max_steps"] == 60

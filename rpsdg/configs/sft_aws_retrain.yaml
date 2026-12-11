@@ -11,7 +11,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/self-rpsdg-muse-glimmer-30b:sft_arm2_v3
+  - hf://datasets/queelius/self-rpsdg-muse-glimmer-30b@010a26ddf579ff96a6a1ca261f6c25f509b73aa6/data/sft_arm2_v3.jsonl
 conversation_field: messages
 test_size: 0.05
 

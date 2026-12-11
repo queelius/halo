@@ -3,10 +3,12 @@
 # live KL reference (kl_beta: 0.04) anchors directly to the Stage 1 SFT policy with zero extra model copy.
 # Loads 3,072-tok lexicographic 1:1 calc:circuits & 1:1 unique:ambig groups from public HF dataset queelius/self-rpsdg-muse-glimmer-30b.
 #
-# Full 3-command scratch retrain (token-free):
+# Full 4-command scratch retrain (token-free):
 #   1. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml
 #   2. python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm2-v3-sft-self-rpsdg/checkpoint-142 --output_dir /tmp/rpsdg_outputs/arm2-v3-merged --base_revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --streaming
 #   3. PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml  # saves checkpoint-30 & checkpoint-60 on 60-step cosine horizon; released Arm 3c champion is checkpoint-30
+
+#   4. python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm3c-lex3072-grpo/checkpoint-30 --output_dir /tmp/rpsdg_outputs/arm3c-merged --streaming
 
 # --- Model (override --model_name_or_path=meta-models/Muse-Glimmer-30B for Arm 1 Pure GRPO) ---
 model_name_or_path: /tmp/rpsdg_outputs/arm2-v3-merged
@@ -16,7 +18,7 @@ use_liger_kernel: false
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/self-rpsdg-muse-glimmer-30b:grpo_arm3c_lex3072
+  - hf://datasets/queelius/self-rpsdg-muse-glimmer-30b@010a26ddf579ff96a6a1ca261f6c25f509b73aa6/data/grpo_arm3c_lex3072.jsonl
 test_size: 0.05
 
 # --- LoRA (text tower only; adapters-off live KL reference with zero extra model copy) ---
@@ -30,7 +32,7 @@ lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_atten
 loss_type: dapo                       # step-wide weighted token mean (1/group_size)
 advantage_method: z_norm              # clean normalization for binary/shaped verifiable rewards
 drop_degenerate_groups: true          # drop all-0 and all-1 groups so zero-advantage rows don't dilute loss
-kl_beta: 0.04                         # stronger k3 KL anchor to SFT policy (preserves >=95% general sanity & ambig circuits)
+kl_beta: 0.04                         # stronger k3 KL anchor to SFT policy
 initial_min_log_prob: -0.5            # schedules linearly to min_log_prob
 min_log_prob: -3.0
 use_chunked_grpo_logprobs: true       # critical for Muse-Glimmer's 202,048-vocab head on 1x H200
