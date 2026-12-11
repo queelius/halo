@@ -218,30 +218,54 @@ def score_predictions_file(
 ) -> dict[str, Any]:
     """Offline deterministic scorer for a JSONL of saved predictions (0 GPU, 0 API tokens)."""
     preds = [json.loads(ln) for ln in Path(pred_path).read_text(encoding="utf-8").splitlines() if ln.strip()]
-    ref_items = load_wmc_split(
-        split, seed=seed, max_samples=max_samples, data_dir=data_dir, hf_repo=hf_repo, dataset_revision=dataset_revision
-    )
-    ref_by_id = {it["problem_id"]: it for it in ref_items}
+    # The saved file includes the generation seed. In particular, each
+    # procedural split must be reconstructed with that seed. Never substitute
+    # a prediction (which may contain arbitrary extra fields) as its own gold.
+    by_seed: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for rec in preds:
+        row_seed = rec.get("seed", seed)
+        if type(row_seed) is not int:
+            raise ValueError("Expected an integer prediction seed")
+        by_seed[row_seed].append(rec)
 
     scored: list[dict[str, Any]] = []
-    for rec in preds:
-        pid = rec.get("problem_id")
-        item = ref_by_id.get(pid) if pid in ref_by_id else rec
-        content = rec.get("content")
-        if content is None:
-            content = rec.get("response") or rec.get("prediction") or rec.get("text") or ""
-        if isinstance(content, dict):
-            content = json.dumps(content, ensure_ascii=False)
-        scored.append(
-            score_single_prediction(
-                item,
-                str(content),
-                prior_verified_ok=bool(rec.get("prior_verified_ok", False)),
-                prior_failed=bool(rec.get("prior_failed", False)),
-                gen_tokens=rec.get("gen_tokens"),
-            )
+    per_seed: list[dict[str, Any]] = []
+    for row_seed, rows in by_seed.items():
+        ref_items = load_wmc_split(
+            split, seed=row_seed, max_samples=max_samples, data_dir=data_dir,
+            hf_repo=hf_repo, dataset_revision=dataset_revision,
         )
+        ref_by_id = {it["problem_id"]: it for it in ref_items}
+        if len(ref_by_id) != len(ref_items):
+            raise ValueError(f"Duplicate reference id for seed {row_seed}")
+        seen: set[str] = set()
+        start = len(scored)
+        for rec in rows:
+            pid = rec.get("problem_id")
+            if not isinstance(pid, str) or pid not in ref_by_id:
+                raise ValueError(f"Unknown prediction id {pid!r} for split {split} and seed {row_seed}")
+            if pid in seen:
+                raise ValueError(f"Duplicate prediction for {pid!r} and seed {row_seed}")
+            seen.add(pid)
+            item = ref_by_id[pid]
+            content = rec.get("content")
+            if content is None:
+                content = rec.get("response") or rec.get("prediction") or rec.get("text") or ""
+            if isinstance(content, dict):
+                content = json.dumps(content, ensure_ascii=False)
+            scored.append(
+                score_single_prediction(
+                    item,
+                    str(content),
+                    prior_verified_ok=bool(rec.get("prior_verified_ok", False)),
+                    prior_failed=bool(rec.get("prior_failed", False)),
+                    seen_intervals=initial_local_windows(item["text"], skip_header=item.get("domain") != "loghub"),
+                    gen_tokens=rec.get("gen_tokens"),
+                )
+            )
+        per_seed.append({"seed": row_seed, **aggregate_wmc_scores(scored[start:])})
     summary = aggregate_wmc_scores(scored)
+    summary["per_seed"] = per_seed
     summary["mode"] = "score_predictions"
     summary["predictions_file"] = str(pred_path)
     return summary

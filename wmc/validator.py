@@ -36,6 +36,7 @@ __all__ = [
     "header_end",
     "token_measurement",
     "coverage",
+    "validate_record_schema",
     "validate_records",
     "execute",
     "validate",
@@ -130,6 +131,14 @@ def coverage(records: list[dict[str, str]], text: str) -> float:
     return float(token_measurement(records, text)["coverage"])
 
 
+def validate_record_schema(records: list[Any]) -> None:
+    """Raise RuleFailure if a row cannot be scored as a record."""
+    if count := sum(not isinstance(r, dict) or set(r) != {"user", "date", "text"} for r in records):
+        raise RuleFailure("record_keys_user_date_text", count)
+    if count := sum(not all(isinstance(v, str) for v in r.values()) for r in records):
+        raise RuleFailure("record_fields_strings", count)
+
+
 def validate_records(records: Any, text: str) -> tuple[list[dict[str, str]], float]:
     if not isinstance(records, list):
         raise RuleFailure("records_list")
@@ -137,10 +146,7 @@ def validate_records(records: Any, text: str) -> tuple[list[dict[str, str]], flo
         raise RuleFailure("records_minimum_2", MINIMUM_RECORDS - len(records))
     if len(records) > MAXIMUM_RECORDS:
         raise RuleFailure("records_maximum_100000", len(records) - MAXIMUM_RECORDS)
-    if count := sum(not isinstance(r, dict) or set(r) != {"user", "date", "text"} for r in records):
-        raise RuleFailure("record_keys_user_date_text", count)
-    if count := sum(not all(isinstance(v, str) for v in r.values()) for r in records):
-        raise RuleFailure("record_fields_strings", count)
+    validate_record_schema(records)
     if count := sum(not r["user"].strip() for r in records):
         raise RuleFailure("nonempty_user", count)
     invalid_dates = 0

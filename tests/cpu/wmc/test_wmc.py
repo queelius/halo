@@ -1136,3 +1136,51 @@ def test_offline_grpo_arm2_aws_retrain_config_parity() -> None:
         if k in ("dataset", "output_dir", "kl_beta", "learning_rate", "min_log_prob", "warmup_steps"):
             continue
         assert cfg2.get(k) == v, f"Arm 2 AWS config differs from Arm 4b champion on {k}: {cfg2.get(k)} != {v}"
+
+
+@pytest.mark.parametrize("bad", [{"text": {"body": "x"}, "user": "u", "date": "2009-03-03"}, None, 42])
+def test_bad_record_shape_is_an_auditable_failure(bad: object) -> None:
+    doc = G.generate_procedural_item("val", 9, rare_middle=True)
+    code = f"def extract(text):\n    return [{bad!r}, {bad!r}]"
+    action = {"extractor": code, "boundary_action": "KEEP_LOCAL"}
+    result = A.evaluate_wmc_prediction(doc, action, prior_failed=True)
+    assert not result["accepted"]
+    assert not result["exact_parser"]
+    assert not result["clean_pass"]
+    assert result["record_f1"] == result["rare_middle_recall"] == 0
+    assert result["silent_failure"]
+    assert result["validator_message"].startswith("record_")
+    assert result["proxy_reward"] == A.compute_proxy_reward(doc["text"], action)["proxy_reward"]
+
+
+def test_saved_multiseed_predictions_use_reference_docs_and_original_windows(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    docs = [G.load_wmc_split("fresh", seed=s, max_samples=1)[0] for s in (42, 137)]
+    preds = [{"seed": d["seed"], "problem_id": d["problem_id"], "content": "invalid"} for d in docs]
+    path = tmp_path / "preds.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in preds))
+    observed = []
+    score = E.score_single_prediction
+
+    def record(doc, content, **kwargs):
+        observed.append((doc["text"], kwargs.get("seen_intervals")))
+        return score(doc, content, **kwargs)
+
+    monkeypatch.setattr(E, "score_single_prediction", record)
+    report = E.score_predictions_file(path, split="fresh", max_samples=1)
+    assert observed == [(d["text"], P.initial_local_windows(d["text"])) for d in docs]
+    assert report["total"] == 2
+    assert [r["seed"] for r in report["per_seed"]] == [42, 137]
+
+
+@pytest.mark.parametrize("duplicate", [True, False])
+def test_saved_predictions_fail_closed_on_bad_join(duplicate: bool, tmp_path: Path) -> None:
+    doc = G.load_wmc_split("fresh", seed=42, max_samples=1)[0]
+    path = tmp_path / "preds.jsonl"
+    if duplicate:
+        path.write_text((json.dumps({**doc, "content": ""}) + "\n") * 2)
+    else:
+        path.write_text(json.dumps({**doc, "problem_id": "unknown", "content": ""}) + "\n")
+    with pytest.raises(ValueError, match="Duplicate|Unknown"):
+        E.score_predictions_file(path, split="fresh", max_samples=1)

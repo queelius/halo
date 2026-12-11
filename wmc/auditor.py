@@ -304,6 +304,11 @@ def evaluate_wmc_prediction(
         rchk = R.locate_ood_failure(recs, doc_text, mode=mode, seen_intervals=seen_intervals)
         local_verified_ok = bool(rchk["ok"])
     else:
+        # The proxy measures raw output. Only well-typed rows can supply record metrics.
+        try:
+            V.validate_record_schema(recs)
+        except V.RuleFailure:
+            recs = []
         rchk = {"ok": False, "reason": val_res.get("message"), "fail_raw_char": None}
         local_verified_ok = False
 
