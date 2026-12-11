@@ -69,7 +69,9 @@ def score(content: str, answer: int, timeout: float = 3.0) -> Verdict:
         if diagnostics.readline(6) != b"ready\n":
             if run.returncode == 2:
                 return Verdict("syntax_error")
-            raise RuntimeError("The isolated Python worker failed before executing the solution")
+            if not WORKER.is_file():
+                raise RuntimeError("The isolated Python worker script is missing")
+            return Verdict("exec_error")
         if run.returncode:
             return Verdict("exec_error")
         output.seek(0)
