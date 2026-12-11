@@ -1,0 +1,113 @@
+{
+  "qualified": [
+    {
+      "arm": "self",
+      "index": 12,
+      "rule": "containers_and_largest",
+      "support": 17
+    },
+    {
+      "arm": "self",
+      "index": 12,
+      "rule": "containers_and_unambiguous",
+      "support": 17
+    },
+    {
+      "arm": "self",
+      "index": 33,
+      "rule": "containers_and_largest",
+      "support": 17
+    },
+    {
+      "arm": "self",
+      "index": 33,
+      "rule": "containers_and_unambiguous",
+      "support": 17
+    },
+    {
+      "arm": "self",
+      "index": 51,
+      "rule": "containers_and_largest",
+      "support": 44
+    },
+    {
+      "arm": "self",
+      "index": 51,
+      "rule": "containers_and_unambiguous",
+      "support": 44
+    },
+    {
+      "arm": "self",
+      "index": 59,
+      "rule": "containers_and_largest",
+      "support": 44
+    },
+    {
+      "arm": "self",
+      "index": 59,
+      "rule": "containers_and_unambiguous",
+      "support": 44
+    },
+    {
+      "arm": "self",
+      "index": 62,
+      "rule": "containers_and_largest",
+      "support": 44
+    },
+    {
+      "arm": "self",
+      "index": 62,
+      "rule": "containers_and_unambiguous",
+      "support": 44
+    },
+    {
+      "arm": "teacher",
+      "index": 36,
+      "rule": "containers_and_largest",
+      "support": 17
+    },
+    {
+      "arm": "teacher",
+      "index": 36,
+      "rule": "containers_and_unambiguous",
+      "support": 17
+    },
+    {
+      "arm": "teacher",
+      "index": 63,
+      "rule": "containers_and_largest",
+      "support": 17
+    },
+    {
+      "arm": "teacher",
+      "index": 63,
+      "rule": "containers_and_unambiguous",
+      "support": 17
+    },
+    {
+      "arm": "teacher",
+      "index": 128,
+      "rule": "containers_and_largest",
+      "support": 24
+    },
+    {
+      "arm": "teacher",
+      "index": 128,
+      "rule": "containers_and_unambiguous",
+      "support": 24
+    },
+    {
+      "arm": "teacher",
+      "index": 129,
+      "rule": "containers_and_largest",
+      "support": 44
+    },
+    {
+      "arm": "teacher",
+      "index": 186,
+      "rule": "containers_and_largest",
+      "support": 69
+    }
+  ],
+  "release": "89492053bfde65f18b16f32dbc2214c5856253f6"
+}

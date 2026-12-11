@@ -1,0 +1,155 @@
+{
+  "evaluator": {
+    "files": {
+      "harmony_mirage/__init__.py": "77d2e6c4091517030e6f32edb7e6d43cc98c6b2c9d046199b0dc574979ea0e36",
+      "harmony_mirage/_worker.py": "73916ae92cdcf0a869da60550b41940c119e7fa6dc62b962d485c341376cf758",
+      "harmony_mirage/eval.py": "d1a2e28dde5e9f752d1be587e0e39527dc3826823bde538111f408588934edb8",
+      "harmony_mirage/families.py": "3babe3cd1d63a3149dfebc9a80d6c8af54f861be613f33e873a06eb2d0dd7dd9",
+      "harmony_mirage/inference.py": "13ce8fb29093390321a9dccb367d2bf060158b5d3e0a217b63a3065326bc0fff",
+      "harmony_mirage/sandbox.py": "120896c94c158fc1a86bf968be9e36effbbb463ee398b436b2ba700725abc85a",
+      "harmony_mirage/toolkits.py": "8c20d9ce71f0dabe870b642f0222fd652ada39e4fc7fec3425e192cdefd6c2b6",
+      "jinja-templates/gpt-oss/gpt-oss-harmony.jinja": "6566a72c2c66e6068eedd07917918b45ce2b25288feb68d265772f2422f8f229"
+    },
+    "revision": "413808a5232a8591c3ae4ea2be9d1f81950cded9"
+  },
+  "public_file_checks": {
+    "chat_template.jinja": "769bab1e51fa38fd0a242fa830061d850b8309d0",
+    "config.json": "a09eb1c142bdcbd9167a453b293969b0e0a03f87",
+    "generation_config.json": "0b77093db4d73f48877426547ffe37a351384b3e",
+    "model-00001-of-00009.safetensors": "2c0da36f8207c0deabe9f8cbb0549176820eff2ca89dd5830e96e0a8815ecc1b",
+    "model-00002-of-00009.safetensors": "57b6997db8ea42cd492eb3c4ce6a78b1440fd7c96ec3a31fd75973280e4fe603",
+    "model-00003-of-00009.safetensors": "010c8e672262b6103187b6ece4234889d6856e5d2cce3a116b866c95a969ad50",
+    "model-00004-of-00009.safetensors": "e0da7ac1cbd853aed52dc87efec101afcad356f84958b3b2e3629475f8dce2d6",
+    "model-00005-of-00009.safetensors": "4b3380d6af2a5a18e674a31dec378639c938511d073b2c60b6c36ac8bc25a590",
+    "model-00006-of-00009.safetensors": "d2c235814b29348bd18ab5ea36762690c4245fdbbb76ec3f6a6d7d191b6259be",
+    "model-00007-of-00009.safetensors": "48439217e7abe67ae97f47cbc91776af58eb84d51caed1c20de29733f5f98495",
+    "model-00008-of-00009.safetensors": "240fecb6998f3b95de399c16e5b81143e2df29b82f10b6a9bd609095ad2699c7",
+    "model-00009-of-00009.safetensors": "b3f99a8025392bbf891c5d29abee35c03094ccf3ea45252a757e2b514ad057cb",
+    "model.safetensors.index.json": "cc6924ff2f3b4b4423893e0681c39413347b9d8d",
+    "tokenizer.json": "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3",
+    "tokenizer_config.json": "5039cbe3c62e947fef83c89d6def68ff621e25d1"
+  },
+  "hardware": "NVIDIA H200",
+  "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+  "vllm": "0.32.0",
+  "model_order": [
+    "base",
+    "trained"
+  ],
+  "workers": 96,
+  "cached_weights": true,
+  "arm_seconds": {
+    "base": 307.440626643,
+    "trained": 291.80981046100004
+  },
+  "paired_seconds": 599.30804421,
+  "original_to_repeat": {
+    "base": {
+      "tasks": 100,
+      "draws": 300,
+      "baseline_correct": 72,
+      "trained_correct": 71,
+      "delta_pp": -0.3333333333333333,
+      "task_bootstrap_95_pp": [
+        -5.333333333333333,
+        4.666666666666667
+      ],
+      "paired_task_p": 1.0,
+      "more_correct": 19,
+      "less_correct": 20,
+      "solved_at_least_once": {
+        "baseline": 47,
+        "trained": 45,
+        "gains": 10,
+        "losses": 12,
+        "paired_task_p": 0.8318119049072266
+      }
+    },
+    "trained": {
+      "tasks": 100,
+      "draws": 300,
+      "baseline_correct": 106,
+      "trained_correct": 114,
+      "delta_pp": 2.6666666666666665,
+      "task_bootstrap_95_pp": [
+        -3.3333333333333335,
+        8.666666666666666
+      ],
+      "paired_task_p": 0.4423009690529085,
+      "more_correct": 26,
+      "less_correct": 21,
+      "solved_at_least_once": {
+        "baseline": 60,
+        "trained": 63,
+        "gains": 15,
+        "losses": 12,
+        "paired_task_p": 0.7011080384254456
+      }
+    }
+  },
+  "paired": {
+    "tasks": 100,
+    "draws": 300,
+    "baseline_correct": 71,
+    "trained_correct": 114,
+    "delta_pp": 14.333333333333334,
+    "task_bootstrap_95_pp": [
+      8.333333333333334,
+      20.333333333333332
+    ],
+    "paired_task_p": 1.3998397129455498e-05,
+    "more_correct": 39,
+    "less_correct": 11,
+    "solved_at_least_once": {
+      "baseline": 45,
+      "trained": 63,
+      "gains": 25,
+      "losses": 7,
+      "paired_task_p": 0.0021024015732109547
+    }
+  },
+  "families": {
+    "high_order_recurrence": {
+      "tasks": 50,
+      "draws": 150,
+      "baseline_correct": 22,
+      "trained_correct": 52,
+      "delta_pp": 20.0,
+      "task_bootstrap_95_pp": [
+        11.333333333333334,
+        29.333333333333332
+      ],
+      "paired_task_p": 0.00014927145093679428,
+      "more_correct": 25,
+      "less_correct": 6,
+      "solved_at_least_once": {
+        "baseline": 18,
+        "trained": 35,
+        "gains": 22,
+        "losses": 5,
+        "paired_task_p": 0.0015137195587158203
+      }
+    },
+    "non_linear_count": {
+      "tasks": 50,
+      "draws": 150,
+      "baseline_correct": 49,
+      "trained_correct": 62,
+      "delta_pp": 8.666666666666666,
+      "task_bootstrap_95_pp": [
+        1.3333333333333333,
+        16.0
+      ],
+      "paired_task_p": 0.04598236083984375,
+      "more_correct": 14,
+      "less_correct": 5,
+      "solved_at_least_once": {
+        "baseline": 27,
+        "trained": 28,
+        "gains": 3,
+        "losses": 2,
+        "paired_task_p": 1.0
+      }
+    }
+  }
+}

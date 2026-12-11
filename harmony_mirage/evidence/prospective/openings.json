@@ -1,0 +1,54 @@
+{
+  "sources": {
+    "base": "e39903f9eeea92a568a0294cddebc61a64a6599350f78f9185f5da7430d2496e",
+    "harmony": "1f16039dafb4d3ae5845644889f2ed02871cb21c38f8bb88a917c7304ff151fd",
+    "self_code": "667231cd7e2e3c6d178ef86a746d82a940d1b5b8fb96653555719804265b12cf",
+    "midpoint": "36513b0d1394a3ac9a9646224ef3e17273602e2557509a07264445969cc3f486"
+  },
+  "counts": {
+    "base": {
+      "direct": {
+        "analysis": 560
+      },
+      "plan": {
+        "analysis": 560
+      },
+      "standard": {
+        "analysis": 560
+      }
+    },
+    "harmony": {
+      "direct": {
+        "analysis": 560
+      },
+      "plan": {
+        "analysis": 560
+      },
+      "standard": {
+        "analysis": 560
+      }
+    },
+    "self_code": {
+      "direct": {
+        "final": 560
+      },
+      "plan": {
+        "final": 560
+      },
+      "standard": {
+        "final": 560
+      }
+    },
+    "midpoint": {
+      "direct": {
+        "final": 560
+      },
+      "plan": {
+        "final": 560
+      },
+      "standard": {
+        "final": 560
+      }
+    }
+  }
+}

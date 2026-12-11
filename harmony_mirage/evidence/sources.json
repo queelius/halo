@@ -1,0 +1,37 @@
+{
+  "champion": {
+    "scores": "champion.json.gz",
+    "sha256": "d68605c116f1127163916f419e8295d75e2ad70eb247e98700cc89ced3d2eb26",
+    "source_report_sha256": "6cd6ea229ab9928aeb4be7b04f337b6492d01513cb34f7039b9925d6b38f6126",
+    "checkpoint": "runs/mirage/mirage2/checkpoints/full/self_harmony-from-base/checkpoint-27",
+    "training_sha256": "2c09b311fd17ef1da036324afde17bf76f5921c7141250dc6457b43b23e88e71",
+    "workers": 96,
+    "steps": 27,
+    "epochs": 3.0,
+    "supervised_tokens": 508569
+  },
+  "self": {
+    "scores": "self.json.gz",
+    "sha256": "c06d53053e4f86abb927a88175321cacc1ca6f565f08b1447c58c8f827b694ae",
+    "source_report_sha256": "980b8c17332c12b3d19bcc31bbf2d450d00b644cf602c037ef7d1097b2828d10",
+    "checkpoint": "runs/mirage/matched-research-20261211/checkpoints/full/self_harmony-from-base/checkpoint-27",
+    "training_sha256": "baeacb4076bb7a52d5cadae08e73b5e895fc8138825b4f64312ce947a6391a11",
+    "workers": 96,
+    "steps": 27,
+    "epochs": 3.0,
+    "supervised_tokens": 136518,
+    "tensor_hashes_sha256": "a7cf4d7f36f25f85ee860b2a57a2023553f83ffc297e5fb688f5b79e53d8defc"
+  },
+  "teacher": {
+    "scores": "teacher.json.gz",
+    "sha256": "95fdafca8f02e1ba07edab064e3edb06361491de2a424ea8bbbda0fc3c7ca3f7",
+    "source_report_sha256": "3633e30d80b7f4967c7a6e1bb5a740c308fa5b17a36572390d0578223a223514",
+    "checkpoint": "runs/mirage/matched-research-20261211/checkpoints/full/frontier_code_only-from-base/checkpoint-27",
+    "training_sha256": "158ca88c2f4a0f0f1234c199eec8092db2f58645a4e9c5a2f42a4bb05e5339f7",
+    "workers": 96,
+    "steps": 27,
+    "epochs": 3.0,
+    "supervised_tokens": 97749,
+    "tensor_hashes_sha256": "df86853b20d4012e29ad0cf6c6375c755123001a5999802466a94dc9682bde37"
+  }
+}

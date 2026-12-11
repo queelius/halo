@@ -1,33 +1,36 @@
-# GPT-OSS improves with verified self-generated Harmony traces
+# When verified self-training helps GPT-OSS
 
-Track `ft-gpt-oss` · Base `unsloth/gpt-oss-20b-BF16` · Public fork branch `work-gptoss`
+`ft-gpt-oss` · `unsloth/gpt-oss-20b-BF16` · Public fork branch `work-gptoss` · Team lead @queelius
 
-Team lead: @queelius
+Halo SFT on 69 verified self-generated examples raised exact program accuracy from **23.67% to 38.00%** on two families absent from training. We kept the model’s native Harmony analysis and final answer. Python had three seconds to print the target integer.
 
-Halo SFT on 189 verified DeepSeek-V4.1-Flash solutions gave GPT-OSS no significant gain overall on generated math-and-code puzzles. On puzzle families absent from training it fell below the base, from 24.00% to 11.67% (paired p=6.46e-06). Halo SFT on 69 traces of puzzles the base model had solved itself raised that unseen-family score from 24.00% to 35.33% (p=0.000374).
+In [one H200 job](../harmony_mirage/evidence/README.md), Base solved 71/300 and Self Harmony 114/300. Both used medium effort and a 3,072-token cap. We sampled three seeds on each of 100 questions, with 96 concurrent requests. Resampling whole tasks within family gave a 95% interval of 8.33 to 20.33 points for the 14.33-point gain.
 
-Overall, this Self Harmony model scored 24.44% against 11.82% for the base (p=4.11e-18). The teacher arms scored 12.42% with code alone (p=0.7 against the base) and 14.55% with teacher reasoning shortened 8.3-fold in characters (p=0.057). Self Harmony led teacher arms by 9.9 to 12.0 percentage points overall and by 18.7 to 23.7 points on unseen families. Offline GRPO from the Self Harmony checkpoint on cached base-policy rollouts cut its accuracy to 19.70% (p=0.00148).
+## What the comparison covers
 
-Halo SFT kept the native Harmony analysis and code of the base policy's verified solutions. The test scores exact Python output against deterministic oracles on 330 held-out tasks at 3 seeds, with N about 10^10 to 10^13. The full training sets differ in size and family mix, and this is one training seed. Self traces exist only for the 69 tasks the base solved at least once in four tries. Self Harmony hit the token cap on 60.2% of attempts, against 72.32% for the base. Every arm, the base included, scored 0/120 on `poly_weighted_sum`. The teacher arms hit the cap on 0.3% to 1.5% of attempts, and both scored below the base on unseen families.
+On 52 paired draws, both supplied syntactically valid code. They solved 45 and 50 respectively. The 113 draws where only one supplied valid code account for 38 of the 43 net additional passes. This breakdown depends on the generated output.
 
-## Reproduce
+We selected these two families after auditing the broader benchmark. Earlier scores on these questions were known. Two other questions in the original 330 share an answer function with training. The original four-worker result was 11.82% to 24.44% on all 330. We used one training seed.
 
-Use the public Halo vLLM image, the measured evaluation backend. Run these commands from the submission checkout.
+Using the same 69 prompts, training on self-generated final messages beat training on DeepSeek final messages. On [GSM8K](../harmony_mirage/probes/README.md), self final-only scored 18/192. Supplying the three-token analysis opener raised this to 180. The intervention changed token use. On further programming questions at low effort, Base solved 122 and Self Harmony 138. The 95% interval for the difference included zero.
+
+A [separate solver](../harmony_mirage/probes/COMPILED.md) learned a parser and collected ten programs using labeled examples from every family. Stored code solved all 280 confirmation questions. The checkpoint generates each solution from scratch.
+
+## Reproduce on the Halo vLLM image
 
 ```bash
-python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split all --seeds 42,137,2026 --output /tmp/gptoss_eval.json
-python3 -m harmony_mirage.eval --backend vllm --model unsloth/gpt-oss-20b-BF16 --split all --seeds 42,137,2026 --output /tmp/gptoss_base_eval.json
+python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_eval.json
+python3 -m harmony_mirage.eval --backend vllm --model unsloth/gpt-oss-20b-BF16 --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_base_eval.json
+python3 -m harmony_mirage.paired /tmp/gptoss_base_eval.json /tmp/gptoss_eval.json
 ```
 
-The commands have not been timed from a clean checkout. On Modal the same evaluation took 61 minutes for Self Harmony and 63 minutes for the base, each on one H200. The manifest gives the self-only harvest and Halo training command, which writes a standalone merged BF16 checkpoint.
+[The manifest](submission.yaml) stages the pinned training rows. The teacher control needs eight extra messages outside the release.
 
 ## Platforms used
 
-Modal supplied one H200 for the pilot, harvest, training and evaluation at an estimated $25. Nebius Token Factory cost about $3 for the teacher comparisons. The winning path used $0 in external teacher APIs. Hugging Face hosts the checkpoint, dataset and static writeup. [Model](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage) · [Dataset](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo) · [Space](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena) · X post `<X_POST_URL>`
+Modal supplied H200s (about $0.87 for the paired rerun, about $25 originally and $4.694 for other checks). Nebius supplied teacher outputs (about $3 plus $0.2234 estimated). The submitted model used no teacher API. Hugging Face hosts the [model](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage), [data](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo) and [writeup](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena). We used clab for independent validation.
 
-## Credit
-
-Alexander Richard Towell, SIUE, with substantial AI assistance from Codex, Antigravity and Claude. The generator and oracles build on *The Asymmetric Reasoning-Extraction Mirage* by Towell, Fujinoki and Gultepe. The submission uses OpenAI GPT-OSS in Unsloth's BF16 export and White Circle Halo.
+Alexander Richard Towell, SIUE, with substantial AI assistance from Codex, Antigravity and Claude. The puzzles adapt *The Asymmetric Reasoning-Extraction Mirage* by Towell, Fujinoki and Gultepe. We used OpenAI GPT-OSS via Unsloth and White Circle Halo.
 
 ## Acknowledgment
 

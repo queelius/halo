@@ -2,64 +2,67 @@
 schema: 1
 track: "ft-gpt-oss"
 partner_tracks: []
-title: "GPT-OSS improves with verified self-generated Harmony traces"
+title: "When verified self-training helps GPT-OSS"
 description: >-
-  Halo SFT on 69 verified self-generated Harmony traces beat SFT on 189 DeepSeek-V4.1-Flash solutions.
-  Self Harmony led teacher arms by +9.9 to +12.0 pp overall and +18.7 to +23.7 pp on unseen families.
-  Retaining stale base-policy rollouts for offline GRPO reduced the champion's accuracy.
+  Halo SFT on 69 verified self-generated examples changed GPT-OSS accuracy from 23.67% to 38.00% on two
+  puzzle families absent from training. On a separate arithmetic control, a three-token analysis opener
+  raised the self final-only model from 18 to 180 correct answers out of 192.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 run:
-  # Run inside the public Halo vLLM 1.3.0 image for the measured backend.
-  # Auto also allows the trainer image to run the comparison with Transformers.
-  # A checkout without the evaluator, such as the base commit, fetches it at the commit that pins
-  # both model revisions and scores the base model.
+  # On the base checkout use the base model. Both sides load the same evaluator revision.
   command: >-
     bash -euo pipefail -c '
-    model=queelius/gpt-oss-20b-self-harmony-mirage;
-    output=/tmp/gptoss_eval.json;
-    if [ ! -f harmony_mirage/eval.py ]; then
-    model=unsloth/gpt-oss-20b-BF16;
-    output=/tmp/gptoss_base_eval.json;
+    model=queelius/gpt-oss-20b-self-harmony-mirage; output=/tmp/gptoss_eval.json;
+    if [ ! -f harmony_mirage/eval.py ]; then model=unsloth/gpt-oss-20b-BF16; output=/tmp/gptoss_base_eval.json; fi;
     ref=413808a5232a8591c3ae4ea2be9d1f81950cded9;
-    harness=$(mktemp -d /tmp/gptoss-eval.XXXXXX);
-    cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
+    d=$(mktemp -d /tmp/gptoss.XXXXXXXX); cleanup() { rm -r -- "$d"; }; trap cleanup EXIT;
     if git cat-file -e "$ref:harmony_mirage/eval.py" 2>/dev/null; then
-    git archive "$ref" harmony_mirage jinja-templates/gpt-oss | tar -x -C "$harness";
-    else
-    curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
-    tar -xz -C "$harness" --strip-components=1 --wildcards "*/harmony_mirage/*" "*/jinja-templates/gpt-oss/*";
-    fi;
-    cd "$harness";
-    fi;
-    export HF_HOME="${HF_HOME:-/tmp/gptoss_mirage/hf}";
-    export PYTHONDONTWRITEBYTECODE=1;
-    python3 -m harmony_mirage.eval --model "$model" --split all --seeds 42,137,2026 --output "$output"'
+    git archive "$ref" harmony_mirage jinja-templates/gpt-oss | tar -x -C "$d";
+    else curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
+    tar -xz -C "$d" --strip-components=1 --wildcards "*/harmony_mirage/*" "*/jinja-templates/gpt-oss/*"; fi;
+    cd "$d"; export HF_HOME="${HF_HOME:-/tmp/gptoss_mirage/hf}" PYTHONDONTWRITEBYTECODE=1 VLLM_NO_USAGE_STATS=1;
+    python3 -m harmony_mirage.eval --backend vllm --model "$model" --split eval_ood_family
+    --workers 96 --seeds 42,137,2026 --output "$output"'
   config: "harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: null  # not timed from a clean checkout; notes give the observed Modal job times
+  minutes: 6  # Slower cached evaluator call, rounded up. Excludes a cold model download.
 
 result:
   metric: "Exact integer output from generated Python"
   unit: "%"
-  baseline: 11.82
-  value: 24.44
+  baseline: 23.67
+  value: 38.00
   repeats: 3
   seed: 42
   conditions: >-
-    One H200, Halo 1.3.0 with vLLM 0.32.0. Identical prompts for 330 tasks across 7 families,
-    990 paired task-seed samples per arm. Seeds 42,137,2026, temperature 0.7, top-p 0.95,
-    3072 generated tokens, 6144-token context, 3-second execution limit. Target N about 10^10 to 10^13.
-    The distinct seed-42 pilot scored 4/35. Self Harmony got 242/990 and Base got 117/990,
-    a gain of 12.63 points overall and 11.33 points on unseen families (106/300 against 72/300).
-    McNemar p-values are exact and two-sided at task-seed level. Repeated seeds on a task may be dependent.
-    Point units are percent. Baseline is Base unless the label names the Self Harmony checkpoint.
-    A seed-42 point is the seed-42 slice of a three-seed run or a run scored at seed 42 only.
-    First-schedule points come from the first training round, one epoch at 5e-6. Every numbered arm
-    trained three epochs at 8e-5. Standalone seed-42 points are separate runs of the same checkpoints
-    and are not in the pooled counts.
+    Main evaluation. One H200 job on the Halo 1.3.0 vLLM 0.32.0 image. Base first, then Self Harmony,
+    with 96 concurrent requests apiece. The existing eval_ood_family split contains 50 high-order
+    recurrence and 50 nonlinear count questions. Neither family appears among the 350 training
+    candidates. Seeds 42, 137 and 2026, medium effort, temperature 0.7, top-p 0.95, cap 3,072 generated
+    tokens, context 6,144 and three seconds for Python. Base solved 71/300 and Self Harmony 114/300. The
+    difference is +14.33 percentage points (95% paired task bootstrap interval +8.33 to +20.33,
+    two-sided whole-task sign-flip test p=1.4e-05). The three draws stay together when resampling a task
+    within a family. The first point is this result. The remaining points preserve the earlier
+    four-worker reports, including the 330-task benchmark described below. The main panel is a
+    replication on the same questions as that historical subset. We selected the split after examining
+    earlier results and training overlap. Historical evaluation. One H200, Halo 1.3.0 with vLLM 0.32.0.
+    Identical prompts for 330 tasks across 7 families, 990 paired task-seed samples per arm. Seeds
+    42,137,2026, temperature 0.7, top-p 0.95, Medium effort, 3072 generated tokens, 6144-token context,
+    3-second execution limit. Target N about 10^10 to 10^13. The distinct seed-42 pilot scored 4/35.
+    Self Harmony got 242/990 and Base got 117/990, a gain of 12.63 points overall and 11.33 points on
+    unseen families (106/300 against 72/300). The paired task bootstrap 95% interval is +10.10 to +15.15
+    points. A two-sided test swapping complete tasks between models gives p=1.37e-15 overall and
+    p=0.000806 on unseen families. Tasks solved at least once rose from 79 to 139 of 330. The point
+    labels below retain the published two-sided exact McNemar tests on individual task-seed pairs.
+    Repeated seeds on a task may be dependent. Point units are percent. Baseline is Base unless the
+    label names the Self Harmony checkpoint. A seed-42 point is the seed-42 slice of a three-seed run or
+    a run scored at seed 42 only. First-schedule points come from the first training round, one epoch at
+    5e-6. Every numbered arm trained three epochs at 8e-5. Standalone seed-42 points are separate runs
+    of the same checkpoints and are not in the pooled counts.
   points:
+    - {label: "Paired H200 · Two families absent from training · 96 workers", baseline: 23.67, value: 38.00}
     - {label: "Arm 2 · Self Harmony overall accuracy (paired p=4.11e-18)", baseline: 11.82, value: 24.44}
     - {label: "Arm 1 · Frontier code only overall accuracy (paired p=0.7)", baseline: 11.82, value: 12.42}
     - {label: "Arm 3b · Compressed frontier Harmony overall accuracy (paired p=0.057)", baseline: 11.82, value: 14.55}
@@ -138,14 +141,9 @@ finetune:
   recipe: "harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml"
   command: >-
     mkdir -p /tmp/gptoss_mirage &&
-    docker run --rm --gpus device=0 --ipc=host --entrypoint python3 -w /workspace
-    -v "$PWD:/workspace:ro" -v /tmp/gptoss_mirage:/tmp/gptoss_mirage -e HF_HOME=/tmp/gptoss_mirage/hf
-    public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0
-    -m harmony_mirage.datasets harvest_self --cache-dir /tmp/gptoss_mirage/cache &&
     whitehalo shell --auto-pull --gpus 0 --env-file none --scratch /tmp/gptoss_mirage --repo "$PWD"
     --image public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash -ec '
-    python3 -m harmony_mirage.datasets build_datasets --self-only --cache-dir /tmp/gptoss_mirage/cache
-    --output-dir /tmp/gptoss_mirage/datasets &&
+    python3 -m harmony_mirage.release &&
     python3 scripts/training/sft.py harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml --report_to=none'
   dataset: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo"
   dataset_code: "harmony_mirage/datasets.py"
@@ -153,7 +151,7 @@ finetune:
     - "Local vLLM: unsloth/gpt-oss-20b-BF16 (Arm 2 and offline GRPO rollouts)"
     - "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (teacher comparisons only)"
     - "Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 (shortened the teacher reasoning for Arm 3b only)"
-  eval_command: "python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split all --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
+  eval_command: "python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
   eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/eval_tasks.jsonl"
   post: "<X_POST_URL>"
 
@@ -172,34 +170,105 @@ writeup: "https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena"
 artifacts:
   - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/verified_metrics.json"
   - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/trajectories.tar.gz"
-agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}, {name: "Claude", model: "claude-fable-5-2"}]
+  - "harmony_mirage/evidence"
+agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}, {name: "Claude", model: "claude-fable-5-2"}, {name: "Codex", model: "GPT-6"}]
 notes: >-
-  Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss.
-  The merged BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1
-  name the Base runs and the first training round, and mirage2 and m2 name the final round.
-  The recipe uses merge_expert_lora_on_save: true. Operator estimates are about $25 for Modal
-  (pilot, harvest, training and evaluation) and $3 for Nebius Token Factory (teacher comparisons).
-  Arm 2 used $0 in external teacher APIs. Hugging Face hosts the model, dataset and static Space.
-  run.minutes is empty because the command has not been timed from a clean checkout. The Modal jobs
-  that ran this evaluation took 61 minutes for Self Harmony and 63 minutes for Base, each on one H200
-  with the model read from a Modal volume. The evaluator loads both Hub models, weights and tokenizer,
-  at the revisions in extra. eval_command selects vLLM, the measured backend, and stops without it.
-  eval_data lists the 330 evaluation prompts with their oracle integers.
+  Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss. The merged
+  BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1 name the
+  Base runs and the first training round, and mirage2 and m2 name the final round. The recipe uses
+  merge_expert_lora_on_save: true. Operator estimates are about $25 for Modal (pilot, harvest, training
+  and evaluation) and $3 for Nebius Token Factory (teacher comparisons). Arm 2 used $0 in external
+  teacher APIs. Hugging Face hosts the model, dataset and static Space. The retrain command stages the
+  exact 69-row release at the revision and digest in extra, then runs the same Halo SFT recipe.
+  Generating fresh rollouts with dataset_code can change the selected examples. The current evaluation
+  is archived under harmony_mirage/evidence/heldout. It used the eight named source files at the
+  revision in extra. Both Hub IDs and model revisions were fixed, with the trained snapshot verified
+  against the public file hashes. With cached weights the measured Python evaluator took 307.44 seconds
+  for Base and 291.81 for Self Harmony, 599.31 seconds for the complete pair inside the container. These
+  figures omit model downloads and source staging. We checked the run.command shell wrapper and argument
+  selection on both clean git checkouts separately from GPU inference. The eval_data file includes all
+  330 original questions. Select the 100 labeled eval_ood_family. The original full-panel jobs took 61
+  and 63 minutes for Self Harmony and Base with four workers, scoring 242/990 (24.44%) and 117/990
+  (11.82%) respectively. The original 100-question slice scored 106 and 72 out of 300. The paired check
+  cost $0.87252665 on Modal (about $0.87). Across 300 paired draws Base generated 789,644 tokens and
+  Self Harmony generated 769,187. A syntactically valid Python block appeared on 84 Base draws and 133
+  Self Harmony draws. In 52 draws both met that condition. Base solved 45 of these and Self Harmony
+  solved 50. In 113 paired draws exactly one model supplied syntactically valid code. They account for
+  38 of the 43 net additional passes. The syntax flags depend on the generated response, so this
+  breakdown is descriptive. The separate 69-prompt comparison in harmony_mirage/evidence used 27 updates
+  and the same H200 engine, seeds and token ceiling. All three follow-up reports used 96 concurrent
+  requests against four originally. Teacher final messages gave 128/990, self final messages 237/990,
+  and rerunning the submitted checkpoint gave 246/990. Self minus teacher final messages gained 11.01
+  points (95% task bootstrap 8.59 to 13.43). Analysis plus final versus self final alone gained 0.91
+  points (95% interval -2.12 to +3.94). Average generated tokens were 477, 746 and 2,620 respectively.
+  On coupled recurrences the last two models scored 2 and 59 out of 195. Of 990 champion task-seed
+  outcomes, 202 changed between the two serving runs. Follow-up Modal compute cost $4.694 and additional
+  Nebius teacher requests cost an estimated $0.2234. These checks used clab for independent CPU and A100
+  validation. Only the 100-question H200 pair contributes to the headline. The follow-up teacher
+  training uses eight extra final messages outside the pinned public dataset. Its score logs are here,
+  with source checksums in the evidence folder. Independent follow-up on one A100 with vLLM 0.34.0, a
+  fixed date, context 9,216 and one draw on each of 280 new tasks. At 3,072 generated tokens, Base and
+  Self Harmony scored 25 and 67 at medium effort, 126 and 114 at low. The measured change in the
+  advantage was -19.29 points (paired task bootstrap 95% interval -27.50 to -11.07). At medium effort
+  and 8,192 tokens, they scored 112 and 131. With reworded questions and a displayed JSON object, each
+  scored 4/280 at 3,072 under the original no-stdin verifier. In independent greedy checks at medium
+  effort on 192 questions apiece, Base, Self Harmony, self final-only and teacher final-only scored 160,
+  161, 93 and 140 on ARC-Challenge and 178, 183, 18 and 21 on GSM8K. These single-draw diagnostics and
+  their software are in harmony_mirage/probes. They are outside result.points. An exploratory external
+  library of the published training programs, qualified using the 350 training-pool answers, solved
+  90/330 with no model inference. On the remaining 240 questions, Self Harmony scored 201 against 109
+  over 720 draws, a gain of 12.78 points. A broader rule for substituting numeric inputs solved 153/330
+  after a diagnostic repair. On the remaining 177, Self Harmony scored 133 against 92 over 531 draws, a
+  gain of 7.72 points (paired task bootstrap 95% interval 3.95 to 11.68). This library has access to
+  solutions during inference. These retrospective controls are outside the competition metric. See
+  harmony_mirage/probes/LIBRARY.md. For a prospective A100 check we used the first 280 new questions for
+  development and drew 280 further questions from previously unused same-family answer functions. On
+  development the low-effort standard prompt repeated at 113 for Base and 115 for Self Harmony. A
+  low-effort planning prompt won on both sides, 120 and 145. We locked this choice before scoring
+  confirmation. On confirmation Base solved 122 and Self Harmony 138 (gain 5.71 points, 95% task
+  interval -0.71 to 12.14). They used 390,240 and 439,688 generated tokens respectively, plus 101,254
+  prompt tokens each. The unselected standard prompt scored 108 and 137. A fixed three-prompt retry
+  policy capped at 3,072 total generated tokens gave 129 and 138. At 9,216 it gave 151 and 165. These
+  are paired one-draw checks with no new training. In the repeated greedy GSM8K comparison, Self Harmony
+  scored 181/192 naturally and 15 with a forced final opener. Self final-only scored 18 naturally, 17
+  with a forced final opener and 180 with the analysis opener. Self Harmony also scored 180 with that
+  opener. On ARC the forced analysis scores were 143 for self final-only and 155 for Self Harmony.
+  Supplying three header tokens can change both the response and actual computation under the same cap.
+  The aligned public training library solved 154/280 on confirmation. A separate system used 268 labeled
+  development examples from all families. It learned a parser and selected ten extra programs sampled
+  from the public base and submitted models. It solved 330/330 original questions, 280/280 confirmation
+  questions and 8,878 additional stress cases within these generators. This system uses stored code at
+  inference. Its results are separate from checkpoint accuracy. See harmony_mirage/probes/COMPILED.md.
 limitations: >-
-  Arm 2 still truncated 596/990 (60.2%), against 72.32% for Base. Every arm, Base included, solved
-  0/120 poly_weighted_sum samples. Self traces exist only for the 69 tasks Base solved at least once
-  in four tries. Arms 1 and 3b truncated only 0.3% to 1.5% but scored below Base on unseen families.
-  Arm 3b kept the same final code as Arm 1 and Arm 3a, with teacher thinking shortened 8.3-fold in
-  characters. That step ran as a one-off script outside the repository, so the Arm 3b rows are
-  published but dataset_code does not rebuild them.
-  Full SFT datasets differ in family mix, task count and code. This is one training seed, and the SFT
-  schedule was changed once, after the first round's seed-42 scores on this evaluation set.
-  No refreshed-rollout GRPO control or broad regression suite was measured. Seed-42 ablations use
-  the seed-42 slice of the pooled champion report. First-schedule SFT used one epoch at 5e-6.
-  Standalone seed-42 runs of Arms 1, 2 and 3b scored 30/330, 86/330 and 51/330, against 33, 86 and 53
-  for the seed-42 slice of their three-seed runs. 23, 50 and 20 task outcomes differed between the two
-  runs, so a seed does not fix the samples on this vLLM setup. The headline uses the three-seed runs.
+  This is a repeated benchmark. The two families in the headline do not occur in training. All 100
+  same-family answer functions are distinct and the 100 questions have no exact match to selected
+  training wording after numerals are masked. The prior full-panel scores influenced the training
+  schedule. Even the held-out families use the same task generator. The following truncation and overlap
+  counts refer to the earlier 330-question panel. Arm 2 still truncated 596/990 (60.2%), against 72.32%
+  for Base. Every arm, Base included, solved 0/120 poly_weighted_sum samples. Self traces exist only for
+  the 69 tasks Base solved at least once in four tries. Arms 1 and 3b truncated only 0.3% to 1.5% but
+  scored below Base on unseen families. Arm 3b kept the same final code as Arm 1 and Arm 3a, with
+  teacher thinking shortened 8.3-fold in characters. That step ran as a one-off script outside the
+  repository, so the Arm 3b rows are published but dataset_code does not rebuild them. Full SFT datasets
+  differ in family mix, task count and code. This is one training seed, and the SFT schedule was changed
+  once, after the first round's seed-42 scores on this evaluation set. Two test problems with distinct
+  text and input parameters have the same answer function of N as a selected training problem. Seven
+  match the 350-problem candidate pool. Omitting all seven gives 239/969 for Self Harmony versus 117/969
+  for Base, a gain of 12.59 points. Shared family templates remain. After masking decimal numerals, 132
+  of 330 test questions repeat training wording and account for 84 of the 125 additional solves. On the
+  other 198 questions, the gain is 6.90 points (95% task bootstrap interval 3.54 to 10.44). Prompt
+  overlap and task family are confounded. In follow-up trials the advantage depended on reasoning effort
+  and on how inputs were supplied. The schedule and prompts in the follow-up comparison match, but
+  program length, style and number of supervised tokens differ. No refreshed-rollout GRPO control or
+  broad regression suite was measured. Seed-42 ablations use the seed-42 slice of the pooled champion
+  report. First-schedule SFT used one epoch at 5e-6. Standalone seed-42 runs of Arms 1, 2 and 3b scored
+  30/330, 86/330 and 51/330, against 33, 86 and 53 for the seed-42 slice of their three-seed runs. 23,
+  50 and 20 task outcomes differed between the two runs, so a seed does not fix the samples on this vLLM
+  setup. The headline uses the three-seed runs.
 extra:
+  dataset_revision: "89492053bfde65f18b16f32dbc2214c5856253f6"
+  training_sha256: "2c09b311fd17ef1da036324afde17bf76f5921c7141250dc6457b43b23e88e71"
   model: "unsloth/gpt-oss-20b-BF16"
   model_revision: "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
   checkpoint_revision: "a5b7060dd0cd8540fee989e9270ea209d8d5b3cb"
+  evaluator_revision: "413808a5232a8591c3ae4ea2be9d1f81950cded9"

@@ -1,0 +1,17 @@
+{
+  "base.channels.json.gz": "4a5373a9d8f98fe23fb627e9a8127793ab42f71c2df241f3d6b44017073e9331",
+  "base.confirmation.json.gz": "1f3d289cb75aed6907b4e5f37dfcfc0509e0ee356878f8b85b3e4093ef9158de",
+  "base.development.json.gz": "b63e9a0a19e19c0479e5d6a268578ba1b090dc32e5e27ea0cacd2d209da134ae",
+  "decision.json": "a4e6b9f7c5376920635c302e010204a20fcb1052772d75877251f1ba02ecff9d",
+  "design.json": "110921d6e4e446cb35890ca0be5277f1fc1c7ed58dc565dd2bed4636ae4a20e9",
+  "harmony.channels.json.gz": "95c0c57d5826f849c7c73d38ac1754088f2ce50581304b30360db8ea6894729b",
+  "harmony.confirmation.json.gz": "92e6844d01c7013d4ebf1b050e5bfca30eb45f040a0cac2d4207cf553c82bc41",
+  "harmony.development.json.gz": "5407d1de93220c63bb1264f2f346bd75051f52a5742a3abfb341afbf3eb4316c",
+  "midpoint.channels.json.gz": "651e94085a9508c57c55eade7071838c211350d61ef02fe82dd3735f60b979f2",
+  "midpoint.confirmation.json.gz": "c6338792f1349b1b9a9ac29f9e8a26b2638f24208beddd15ef7a8f62a85690c5",
+  "midpoint.development.json.gz": "95d761ab5341b229c80e55ed1f8323fb066ad0690a3dac4581edb17c37fc6871",
+  "openings.json": "75a455ad80babd93b2b48034a321578343521be284ff35996a65d2122994f672",
+  "self_code.channels.json.gz": "b97684ea02c853aa23e4da8e30aa47b31b3a1492f93dabba44c3b730b215f6b1",
+  "self_code.confirmation.json.gz": "64e2599ab8d4d6f16fc3ba9e72182f288ad38fa6435521243125c4f969ca2f73",
+  "self_code.development.json.gz": "51cba98c049fe2817db5d7f5916c237daa3c7906359f8b7b82dd7d5795064e08"
+}

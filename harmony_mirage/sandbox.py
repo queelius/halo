@@ -43,7 +43,8 @@ def extract_python(content: str) -> str | None:
     return None
 
 
-def score(content: str, answer: int, timeout: float = 3.0) -> Verdict:
+def execute(content: str, timeout: float = 3.0) -> int | Verdict:
+    """Return a parsed integer, or the execution failure. This operation has no access to a target."""
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("timeout must be positive and finite")
     code = extract_python(content)
@@ -78,4 +79,11 @@ def score(content: str, answer: int, timeout: float = 3.0) -> Verdict:
         raw = output.read(4097).strip()
         if not re.fullmatch(rb"[+-]?[0-9]+", raw):
             return Verdict("invalid_output")
-        return Verdict("pass" if int(raw) == answer else "wrong_answer")
+        return int(raw)
+
+
+def score(content: str, answer: int, timeout: float = 3.0) -> Verdict:
+    result = execute(content, timeout)
+    if isinstance(result, Verdict):
+        return result
+    return Verdict("pass" if result == answer else "wrong_answer")

@@ -1,0 +1,50 @@
+{
+  "base": {
+    "scores_sha256": "250d15ce96050ddab700e46f24ebcd02f0100d2ab95c6e2f0d14341e1dda5f65",
+    "gzip_sha256": "63313f6998633a31daef61d4508e15ccee84ded74c56390f58f11ca13492b587",
+    "response_file_sha256": "f0260a8714daf6d4931967b354fac1412ccfd47250faed768194ecbfb3d9e9b9",
+    "observations": 1784
+  },
+  "self": {
+    "scores_sha256": "52f37174dd106218704d9bbe7050ebfc026d47e86eb05b76fab075879e95f47f",
+    "gzip_sha256": "d746f55c9485f2242828801c1075d13ad23fa5e08323b1660ad04f0b558c8982",
+    "response_file_sha256": "4a587dacfe83840ad01632875aaa6dbddf22292fa6199c9e414acfa93f6f72af",
+    "observations": 1784
+  },
+  "base_low": {
+    "scores_sha256": "af114c2e8bd7e9152d045714074f61aed82f330b73c3f7044412a59a19db7e1f",
+    "gzip_sha256": "b24b9ec0442eb7a31da10bdafb412a8957f9a67ad8d7809dfa09685c99acef95",
+    "response_file_sha256": "43d2862094538aec3781769bf64b07470c98011b79387f1d39244897bf56af84",
+    "observations": 560
+  },
+  "self_low": {
+    "scores_sha256": "614cb1eb880b44a25fa6604e82d207c5f7d5c92b0d656b1f90d5222eed11b9ca",
+    "gzip_sha256": "01c059503eff7646307cf72c3bd89d898a3a78faee8072790e566cf81573ad7c",
+    "response_file_sha256": "0e8be8d0e7a04d910c23017ff5670975bebb13e4c2b5a735bc6ae6964d8fe5d5",
+    "observations": 560
+  },
+  "code_self": {
+    "scores_sha256": "991e85c03cd3b5dfd8b2913864025895c2728fcf7ac7ba1d1094fc19b4ee6748",
+    "gzip_sha256": "db9875fbda061960657afabe3338e7e9a2fbeecb1ffe4f04191c114d91200537",
+    "response_file_sha256": "b839d83e16e2e60ac7be20715f519bf622fbf6635dbdfe4923d96c906500abcc",
+    "observations": 1504
+  },
+  "code_teacher": {
+    "scores_sha256": "ea39c2532a7037d76eefab4acf2bec889aa4bfe752adb92e1f18e900df3930a6",
+    "gzip_sha256": "29aa6ca01cfc783c119a056648d41305f97cd8cbf9c02fcd41294bc63ed20009",
+    "response_file_sha256": "b008bd4b0fb1f794a41cda419e61d1af3181fedc26fc4d3f90313603b8998c89",
+    "observations": 1504
+  },
+  "base_alt": {
+    "scores_sha256": "23dc24b89cd794ab1f078e64379b4a5cd6132f153d247868af28c7d526c214e2",
+    "gzip_sha256": "e7b867e4f366b701c31c9762b14656a26a172b74f82ac6b9e364b8c1f30ef766",
+    "response_file_sha256": "7fa7f2b15ba0038dbf5a210c61365db34e4f4b3ce91f252a75d8bc7eadf4eb9c",
+    "observations": 1400
+  },
+  "self_alt": {
+    "scores_sha256": "eaf977dfa0694f49bab48d24788976596b01376cef9c559275b0be78f625b79e",
+    "gzip_sha256": "2d5dbd90ea2dc0c00f72e90f430a4102683b43921b99d3185329c579ebab0e70",
+    "response_file_sha256": "b746d495df86af54ad0d33d571a80359b48bb1c4c68a05ccba4741b8628818b4",
+    "observations": 1400
+  }
+}

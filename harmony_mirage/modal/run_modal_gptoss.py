@@ -3,6 +3,8 @@
 SFT arm names are frontier_code_only, self_harmony and frontier_harmony.
 Train offline GRPO with --action train --arm harmony --init-arm base|frontier_harmony.
 Use --matching stratified to select the family-count-matched SFT data.
+For evaluation only, --eval-source-run reads another run's checkpoint while
+writing results inside --run-id. The default evaluation uses four workers.
 """
 
 import json
@@ -261,14 +263,37 @@ def train(run_id: str, arm: str, init_arm: str, matching: str, smoke: bool = Fal
 
 
 @app.function(image=serve_image, gpu="H200", cpu=4, volumes=mounts, timeout=24 * 3600)
-def evaluate(run_id: str, arm: str, init_arm: str, matching: str, split: str, seeds: str):
+def evaluate(
+    run_id: str,
+    arm: str,
+    init_arm: str,
+    matching: str,
+    split: str,
+    seeds: str,
+    workers: int = 4,
+    eval_source_run: str = "",
+):
     volume.reload()
     run = _run_path(run_id)
     seed_ids = [int(x) for x in seeds.split(",")]
-    model_args = [] if arm == "base" else ["--model", str(_checkpoint(_output(run, arm, init_arm, matching)))]
-    path = run / "evals" / f"{arm}-{init_arm}-{matching}-{split}-{'-'.join(map(str, seed_ids))}.json"
+    source = _run_path(eval_source_run) if eval_source_run else run
+    model_args = [] if arm == "base" else ["--model", str(_checkpoint(_output(source, arm, init_arm, matching)))]
+    suffix = "" if workers == 4 else f"-workers{workers}"
+    path = run / "evals" / f"{arm}-{init_arm}-{matching}-{split}-{'-'.join(map(str, seed_ids))}{suffix}.json"
     _invoke(
-        "-m", f"{PACKAGE}.eval", "--backend", "vllm", *model_args, "--split", split, "--seeds", seeds, "--output", path
+        "-m",
+        f"{PACKAGE}.eval",
+        "--backend",
+        "vllm",
+        *model_args,
+        "--split",
+        split,
+        "--seeds",
+        seeds,
+        "--workers",
+        workers,
+        "--output",
+        path,
     )
     volume.commit()
     return {"report": str(path), "by_split": json.loads(path.read_text())["by_split"]}
@@ -332,6 +357,8 @@ def main(
     matching: str = "intersection",
     split: str = "all",
     seeds: str = "",
+    workers: int = 4,
+    eval_source_run: str = "",
     max_pilot_acc: float = 0.80,
     teacher_model: str = "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
     attempts: int = 2,
@@ -343,6 +370,12 @@ def main(
     run = _run_path(run_id)
     if arm != "base":
         _output(run, arm, init_arm, matching)
+    if action in {"eval", "pilot"} and workers < 1:
+        raise ValueError("--workers must be positive")
+    if eval_source_run:
+        _run_path(eval_source_run)
+        if action != "eval" or arm == "base":
+            raise ValueError("--eval-source-run requires --action eval and a trained --arm")
     if action == "smoke":
         smoke_id = f"{run_id}-smoke-{uuid.uuid4().hex[:8]}"
         smoke_fixtures.remote(smoke_id)
@@ -352,7 +385,7 @@ def main(
     elif action == "pilot":
         if not 0 <= max_pilot_acc <= 1:
             raise ValueError("--max-pilot-acc must be in [0, 1]")
-        result = evaluate.remote(run_id, "base", "base", "intersection", "pilot", seeds or "42")
+        result = evaluate.remote(run_id, "base", "base", "intersection", "pilot", seeds or "42", workers)
         if result["by_split"]["pilot"]["exact_acc"] > max_pilot_acc:
             raise RuntimeError(f"Base pilot accuracy exceeded {max_pilot_acc:.1%}. {result}")
     elif action == "harvest_frontier":
@@ -369,7 +402,9 @@ def main(
     elif action == "eval":
         if arm == "base":
             init_arm, matching = "base", "intersection"
-        result = evaluate.remote(run_id, arm, init_arm, matching, split, seeds or "42,137,2026")
+        result = evaluate.remote(
+            run_id, arm, init_arm, matching, split, seeds or "42,137,2026", workers, eval_source_run
+        )
     elif action == "upload_hf":
         if not (repo_id or dataset_repo) or (repo_id and arm == "base"):
             raise ValueError("Supply a trained --arm and --repo-id or --dataset-repo")
