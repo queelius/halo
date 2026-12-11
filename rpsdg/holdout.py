@@ -38,7 +38,7 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def circuit_key(user: str) -> str:
+def parse_circuit(user: str) -> Circuit:
     """Reconstruct gates from public text before comparing topology signatures."""
     section = user.split("\n\n")[1].splitlines()
     inputs = tuple(section[0].split(": ", 1)[1].split(", "))
@@ -59,9 +59,14 @@ def circuit_key(user: str) -> str:
         raise ValueError("No complete circuit found")
     graph = tuple(gates)
     value = compute_topology_hash(inputs, graph, outputs)
-    if Circuit(inputs, graph, outputs, value).render_text() != user.split("\n\n")[1]:
+    circuit = Circuit(inputs, graph, outputs, value)
+    if circuit.render_text() != user.split("\n\n")[1]:
         raise ValueError("Circuit parse did not round trip")
-    return value
+    return circuit
+
+
+def circuit_key(user: str) -> str:
+    return parse_circuit(user).topology_hash
 
 
 def arithmetic(source: str) -> sp.Expr:
@@ -91,6 +96,14 @@ def probe(expr: sp.Expr) -> np.ndarray:
         return np.array([[float(mp.log(abs(v / base))), float(mp.arg(v / base))] for v in values])
 
 
+def near_matches(fingerprints: np.ndarray, target: np.ndarray) -> np.ndarray:
+    """Index the candidates, allowing for the cut in the phase at ±pi."""
+    delta = fingerprints - target
+    mag = np.max(np.abs(delta[:, :, 0]), axis=1)
+    phase = np.max(np.abs(np.sin(delta[:, :, 1] * 0.5)), axis=1)
+    return np.flatnonzero((mag < 1e-8) & (phase < 1e-8))
+
+
 def proportional_pairs(train: list[str], test: list[str]) -> list[dict[str, Any]]:
     """Screen the entire cross product and independently simplify proposed pairs."""
     train_expr = [arithmetic(s) for s in train]
@@ -98,11 +111,7 @@ def proportional_pairs(train: list[str], test: list[str]) -> list[dict[str, Any]
     fingerprints = np.stack([probe(e) for e in train_expr])
     found = []
     for j, expr in enumerate(test_expr):
-        values = probe(expr)
-        delta = fingerprints - values
-        mag = np.max(np.abs(delta[:, :, 0]), axis=1)
-        phase = np.max(np.abs(np.sin(delta[:, :, 1] * 0.5)), axis=1)
-        for i in np.flatnonzero((mag < 1e-8) & (phase < 1e-8)):
+        for i in near_matches(fingerprints, probe(expr)):
             a = train_expr[i].rewrite(sp.log)
             b = expr.rewrite(sp.log)
             ratio = sp.simplify(a / b)
@@ -143,8 +152,8 @@ def training_questions(data: Path):
     return texts, circuits, formulas, dict(counts), hashes
 
 
-def audit(data: Path) -> dict:
-    texts, circuits, formulas, counts, hashes = training_questions(data)
+def training_expressions(formulas: set[str]) -> list[str]:
+    """Parse only the public, synthetic user tasks. Preserve source order by prompt."""
     prefix, suffix = make_calculus_user_prompt("_INTEGRAND_").split("_INTEGRAND_")
     expressions = []
     for user in sorted(formulas):
@@ -156,6 +165,12 @@ def audit(data: Path) -> dict:
         expressions.append(str(expr))
     if len(set(expressions)) != len(formulas):
         raise ValueError("Several formulas reduce to the same polynomial or function")
+    return expressions
+
+
+def audit(data: Path) -> dict:
+    texts, circuits, formulas, counts, hashes = training_questions(data)
+    expressions = training_expressions(formulas)
     ood = load_ood_integrals()
     pairs = proportional_pairs(expressions, [r["integrand_str"] for r in ood])
     for p in pairs:

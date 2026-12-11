@@ -1,0 +1,54 @@
+{
+  "matches": {
+    "anonymous_inputs": [],
+    "shape": [
+      "040aa15b5c18a239",
+      "1126ca298769bd5e",
+      "3a1c963d27793206",
+      "3e93380e1ea5f290",
+      "5b5373802ecc59a2",
+      "61e7b8bb0404070e",
+      "7096d0eb8d3c8d37",
+      "780d75881f0c87d4",
+      "9c29da2d7e4e1d01",
+      "a06d8f2c416b3b6d",
+      "aba82e474d020de2",
+      "b2b3739cae590ec4",
+      "b8dae1563fea7945",
+      "ba01e6ba76e47b7e",
+      "d33208cc89f1e12d",
+      "dd16691a620836ff"
+    ],
+    "topology": []
+  },
+  "sources": {
+    "grpo_arm3c_lex3072.jsonl": "e4cdf79b14cafadc04f0dcfc0c2971198a46518f551ccd2e51d91a04280e1c08",
+    "sft_arm2_v3.jsonl": "c2aa2f32e30196832c253d59f0222a42e9ec9d106c1b534d0a098a2a70baec01"
+  },
+  "within": [
+    {
+      "confirmed": true,
+      "left": "ood_0059",
+      "ratio": "1",
+      "right": "ood_0064"
+    },
+    {
+      "confirmed": false,
+      "left": "ood_0065",
+      "ratio": "sqrt(x**2 - 4)/sqrt(4 - x**2)",
+      "right": "ood_0067"
+    },
+    {
+      "confirmed": false,
+      "left": "ood_0073",
+      "ratio": "sqrt(x**2 - 1)/sqrt(1 - x**2)",
+      "right": "ood_0075"
+    },
+    {
+      "confirmed": true,
+      "left": "ood_0002",
+      "ratio": "1/2",
+      "right": "ood_0134"
+    }
+  ]
+}

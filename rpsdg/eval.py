@@ -8,7 +8,7 @@ Usage examples:
   python -m rpsdg.eval --split ood_integrals --api-base http://127.0.0.1:8000/v1 \
       --model meta-models/Muse-Glimmer-30B --seeds 42,137,2026 --output eval_summary.json
 
-  # 3. Evaluate on infinite fresh unseen judge items (disjoint seeds):
+  # 3. Evaluate on generated items with a training-overlap screen:
   python -m rpsdg.eval --split fresh --seed 999 --api-base http://127.0.0.1:8000/v1 \
       --model meta-models/Muse-Glimmer-30B --max-samples 100
 """
@@ -33,7 +33,6 @@ if __package__ in (None, ""):
 from rpsdg.calculus import (
     detect_hindsight_leak,
     extract_boxed,
-    generate_calculus_split,
     load_ood_integrals,
     verify_calculus_response,
 )
@@ -61,14 +60,9 @@ def load_eval_split(
         n_ext = max_samples if (max_samples is not None and max_samples > 0) else 90
         items = generate_circuit_split("extrap", count=n_ext, seed=seed)
     elif split == "fresh":
-        calc_n = max(1, (max_samples // 2) if max_samples else 60)
-        circ_n = max(3, (max_samples - calc_n) if max_samples else 60)
-        t3 = calc_n // 3
-        t4 = calc_n // 3
-        t5 = calc_n - t3 - t4
-        calc_items = generate_calculus_split("fresh", {3: t3, 4: t4, 5: t5}, seed=seed, exclude_ood=True)
-        circ_items = generate_circuit_split("fresh", count=circ_n, seed=seed)
-        items = calc_items + circ_items
+        from rpsdg.fresh import generate_fresh
+
+        items = generate_fresh(seed, max_samples if max_samples and max_samples > 0 else 120)
     elif split == "heldout":
         from rpsdg.holdout import heldout_integrals
 
@@ -81,6 +75,14 @@ def load_eval_split(
     if max_samples is not None and max_samples > 0 and split != "fresh":
         items = items[:max_samples]
     return items
+
+
+def panel_references(split: str, seeds: list[int], max_samples: int | None) -> dict[int, list[dict]]:
+    if split == "fresh":
+        from rpsdg.fresh import fresh_panels
+
+        return fresh_panels(seeds, max_samples if max_samples and max_samples > 0 else 120)
+    return {s: load_eval_split(split, seed=s, max_samples=max_samples) for s in seeds}
 
 
 def score_single_item(
@@ -252,8 +254,23 @@ def score_predictions_file(
         raise ValueError("No saved predictions")
     scored: list[dict[str, Any]] = []
     per_seed = []
+    seeds = list(by_seed)
+    if split == "fresh":
+        # The set of seeds and requested size determine which duplicates get
+        # replaced. Preserve them even when replaying a subset in another order.
+        recorded = next(iter(by_seed.values()))[0].get("fresh_panel")
+        if any(r.get("fresh_panel") != recorded for group in by_seed.values() for r in group):
+            raise ValueError("Mixed fresh panels")
+        if recorded is not None:
+            seeds = recorded["seeds"]
+            if not isinstance(seeds, list) or not all(type(v) is int for v in seeds) or not by_seed.keys() <= set(seeds):
+                raise ValueError("Invalid fresh seeds")
+            if max_samples and max_samples > 0 and max_samples != recorded["size"]:
+                raise ValueError("Fresh sample count differs from saved panel")
+            max_samples = recorded["size"]
+    panels = panel_references(split, seeds, max_samples)
     for row_seed, rows in by_seed.items():
-        items = load_eval_split(split, seed=row_seed, max_samples=max_samples)
+        items = panels[row_seed]
         refs = {item["problem_id"]: item for item in items}
         if len(refs) != len(items):
             raise ValueError(f"Duplicate reference id for seed {row_seed}")
@@ -483,8 +500,9 @@ def main(argv: list[str] | None = None) -> None:
         per_seed: list[dict[str, Any]] = []
         all_preds_to_save: list[dict[str, Any]] = []
 
+        panels = panel_references(args.split, seeds, args.max_samples)
         for s in seeds:
-            items = load_eval_split(args.split, seed=s, max_samples=args.max_samples)
+            items = panels[s]
             if args.api_base:
                 preds = _generate_via_api(
                     items,
@@ -521,10 +539,11 @@ def main(argv: list[str] | None = None) -> None:
             per_seed.append(seed_summary)
             if args.save_predictions:
                 for item, pred, sc in zip(items, preds, scored, strict=True):
-                    all_preds_to_save.append(
-                        {**pred, "seed": s, "verified_ok": sc["ok"], "strict_ok": sc["strict_ok"],
-                         "visible_only": args.visible_only}
-                    )
+                    record = {**pred, "seed": s, "verified_ok": sc["ok"], "strict_ok": sc["strict_ok"],
+                              "visible_only": args.visible_only}
+                    if args.split == "fresh":
+                        record["fresh_panel"] = {"seeds": sorted(seeds), "size": len(items)}
+                    all_preds_to_save.append(record)
 
         if args.save_predictions:
             args.save_predictions.parent.mkdir(parents=True, exist_ok=True)

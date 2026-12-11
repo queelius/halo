@@ -1,0 +1,152 @@
+{
+  "heldout": {
+    "hardware": "name, memory.total [MiB], driver_version\nNVIDIA H200, 143771 MiB, 620.70.06\n",
+    "inputs": {
+      "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja": "d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56",
+      "rpsdg/__init__.py": "3acf719b6126863ccfb784e985070bce41f0b4e2449b51515ca5b63f974ed843",
+      "rpsdg/artifacts/holdout.json": "17e172db1a9ad92dfaca2e943394a29d5cebc516480f4373d928c0b97bb633d9",
+      "rpsdg/calculus.py": "ceed41b0981d8c8c745b4cc108b2895b0df5fa6faa5183a0e66f8291ce8a7407",
+      "rpsdg/circuits.py": "638f3193e7dd66e63c277c54349161ff04a1ffafb5bf17c3190fc3541bf93a2f",
+      "rpsdg/data/ood_integrals_142.jsonl": "9e7db7e06e09ba0985ecfb4729395f23ee3d2012cebc67237574fb3130a27d17",
+      "rpsdg/eval.py": "6a39f133eadea07d6d0dcbb31f71a32c414b64256152e88761034173ac9033a5",
+      "rpsdg/holdout.py": "9d9508b4f4e62d569090199d0bfda6d487444f0501f491cdd6ad44deee204d17",
+      "rpsdg/prompts.py": "fb8846fec9080ec2805eed2054ad75b8731256069867169e4725ed55badd0bae",
+      "rpsdg/scripts/__init__.py": "43cc9a0e79fb429a0d0f80b799808924892a82dd8b34e05440352abb6ed73b35",
+      "rpsdg/scripts/eval_vllm.py": "27ced696a4d8d7646952b147a6724557fdc2944bc23669d9cca569c3485160f9"
+    },
+    "results": {
+      "base": {
+        "cmd": [
+          "/usr/local/bin/python",
+          "rpsdg/scripts/eval_vllm.py",
+          "--split",
+          "heldout",
+          "--visible-only",
+          "--seeds",
+          "42,137,2026",
+          "--concurrency",
+          "96",
+          "--model",
+          "meta-models/Muse-Glimmer-30B",
+          "--revision",
+          "1297fd7dfeac4598948a5d15886968435c81c2b7",
+          "--output",
+          "base.json",
+          "--save-predictions",
+          "base.jsonl"
+        ],
+        "seconds": 649.2574473459999,
+        "sha256": {
+          "base.json": "f0ba677e8274f156049beaa971104964d9d57ed4d74d751a5b7708d8153f08e7",
+          "base.jsonl": "70c8531d2ae6928f8200b2905d7b8515003accc23e2c9df10387895f09047afc"
+        }
+      },
+      "trained": {
+        "cmd": [
+          "/usr/local/bin/python",
+          "rpsdg/scripts/eval_vllm.py",
+          "--split",
+          "heldout",
+          "--visible-only",
+          "--seeds",
+          "42,137,2026",
+          "--concurrency",
+          "96",
+          "--model",
+          "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+          "--revision",
+          "1c1abc77de7df45dca2575f3cd9d13487dc51ae6",
+          "--output",
+          "trained.json",
+          "--save-predictions",
+          "trained.jsonl"
+        ],
+        "seconds": 590.0421622419999,
+        "sha256": {
+          "trained.json": "8f736eb489486a5e856b40bb548c25093cfc35dcb766ce6098a4ed478b23ea47",
+          "trained.jsonl": "d79dd8c6cb7087377d6ccb811df60db50a53783e17fe957dc963ce7f59afa713"
+        }
+      }
+    },
+    "versions": {
+      "sympy": "1.14.0",
+      "torch": "2.13.0+cu130",
+      "transformers": "5.19.0",
+      "vllm": "0.32.0"
+    }
+  },
+  "job": {
+    "exit_code": 0,
+    "image": "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+    "seconds": 1239.490590314
+  },
+  "long": {
+    "hardware": "name, memory.total [MiB], driver_version\nNVIDIA A100 80GB PCIe, 81920 MiB, 620.70.06\n",
+    "template_hash": "d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56",
+    "versions": {
+      "sympy": "1.14.0",
+      "torch": "2.13.0",
+      "transformers": "5.19.0",
+      "vllm": "0.32.0"
+    }
+  },
+  "reconstruction": {
+    "comparisons": {
+      "reconstruction": {
+        "elements": 29776626688,
+        "tensors": 1436
+      },
+      "rl_update": {
+        "elements": 23746052096,
+        "elements_different": 7442176684,
+        "max_abs_difference": 0.000244140625,
+        "tensors": 364,
+        "tensors_different": 364
+      },
+      "sft_update": {
+        "elements": 23746052096,
+        "elements_different": 17328597089,
+        "max_abs_difference": 0.0010528564453125,
+        "tensors": 364,
+        "tensors_different": 364
+      },
+      "total_update": {
+        "elements": 23746052096,
+        "elements_different": 17406402709,
+        "max_abs_difference": 0.00102996826171875,
+        "tensors": 364,
+        "tensors_different": 364
+      }
+    },
+    "models": {
+      "base": {
+        "repo": "meta-models/Muse-Glimmer-30B",
+        "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7"
+      },
+      "trained": {
+        "repo": "queelius/muse-glimmer-30b-self-rpsdg-grpo",
+        "revision": "1c1abc77de7df45dca2575f3cd9d13487dc51ae6"
+      }
+    },
+    "modules": {
+      "down_proj": 52,
+      "gate_proj": 52,
+      "k_proj": 52,
+      "o_proj": 52,
+      "q_proj": 52,
+      "up_proj": 52,
+      "v_proj": 52
+    },
+    "shas": {
+      "adapters/arm2-v3-sft/adapter_config.json": "79cfeefbe165ca7da46f727ead60487d99b756ee9048638567258d87771f2683",
+      "adapters/arm2-v3-sft/adapter_model.safetensors": "961ceeca74cd81314d6880dec058f87fe3d15747572f9b44a838868bf72c8129",
+      "adapters/arm3c-lex3072-ckpt30/adapter_config.json": "55e096f5815c81d22667b69289629bd3f528f3a17b9e582951094a08cf51c626",
+      "adapters/arm3c-lex3072-ckpt30/adapter_model.safetensors": "47d578d8e9a0ae38fe3923a6b81a3017af21b51f0a63a119469ee0552f1ad4ff"
+    },
+    "torch": "2.13.0+cu130"
+  },
+  "rows": {
+    "heldout": "53532060168288bc328112b395174a07c30140d800c7ab74a7b2ef1e3f8c46cd",
+    "long": "2f3468280a49c809268d528cf053943d09dd650eda8e3c189e795191c9a18536"
+  }
+}

@@ -1710,7 +1710,7 @@ def generate_calculus_split(
 ) -> list[dict[str, Any]]:
     """Deterministically generate a verified, deduped symbolic integration split.
 
-    Disjoint split salts guarantee train/val/test_id/test_extrap/fresh never collide.
+    Split salts separate RNG streams. Use rpsdg.fresh for a training and test overlap screen.
     """
     if split not in _SPLIT_SALTS:
         raise ValueError(f"Unknown calculus split '{split}'; expected one of {sorted(_SPLIT_SALTS)}")
