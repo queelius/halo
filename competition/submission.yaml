@@ -16,7 +16,7 @@ run:
     model=queelius/gemma-4-26b-a4b-prepend-ast-witness;
     if [ ! -f witness_rl/eval.py ]; then
     model=google/gemma-4-26B-A4B-it;
-    ref=7656a08e403f761ade5035580ebbb2e54a2b12fb;
+    ref=c265d99b476973e9a310ff550a0c6c6b4b8d73f1;
     harness=$(mktemp -d);
     cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
     if git cat-file -e "$ref:witness_rl/eval.py" 2>/dev/null; then
@@ -104,7 +104,7 @@ finetune:
   eval_command: >-
     python3 -m witness_rl.eval --model queelius/gemma-4-26b-a4b-prepend-ast-witness
     --placement prepend --split all --seeds 42,137,2026 --output /tmp/gemma_eval.json
-  eval_data: "https://github.com/queelius/halo/tree/7656a08e403f761ade5035580ebbb2e54a2b12fb/witness_rl"
+  eval_data: "https://github.com/queelius/halo/tree/c265d99b476973e9a310ff550a0c6c6b4b8d73f1/witness_rl"
   post: "<X_POST_URL>"
 
 partner:
@@ -124,18 +124,23 @@ artifacts:
   - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/verified_metrics.json"
   - "https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo/blob/main/trajectories.tar.gz"
 agents:
+  - {name: "Claude", model: "claude-fable-5-2"}
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Antigravity", model: "gemini-4-neon-high"}
 notes: >-
   Team lead @queelius, Alexander Richard Towell, Southern Illinois University Edwardsville (SIUE).
   Acknowledged 2026-12-10. Public fork branch work-gemma. Substantial AI assistance from Claude, Codex and Antigravity.
-  This work builds on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055.
+  This work builds on Towell’s Track 1 experiments EXP-018, EXP-040, EXP-044, EXP-049 and EXP-055
+  (https://github.com/queelius/verification-stack).
   Operator-reported cost was about $9.0 on Modal, one H200, and $0 in external API fees. Hugging Face hosts
   the merged model, dataset and static writeup. No teacher generations.
   The AST audit took 0.053 ms per completion at the median on a local CPU, timed on all 4,800 rollouts after warmup.
   The evaluator uses the bundled data and seeded two-stage generator. On a clean base checkout, run.command
-  reads the pinned evaluator from the participant’s Git history or public fork. Recreating the training pool
-  needs a fresh /tmp/gemma_outputs/datasets. The single-epoch recipe keeps one epoch checkpoint.
+  reads the pinned evaluator from the participant’s Git history or public fork. The evaluator loads the base
+  and the released checkpoint at the revisions under extra, and --revision overrides them. The recorded
+  evaluations of the trained models scored merged directories on the training volume, so those reports name
+  a local path and no revision. Recreating the training pool needs a fresh /tmp/gemma_outputs/datasets.
+  The single-epoch recipe keeps one epoch checkpoint.
   The measured run used vLLM for generation and Halo hopper-1.3.0 for training. Wall-clock rerun time is unmeasured.
 limitations: >-
   Echo means the first nonspace character is <. In the base and inline answer-only runs, 187/300 and 196/300
