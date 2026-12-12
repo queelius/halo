@@ -1,7 +1,7 @@
 # Halo Competition submission: competition/submission.yaml (Submission #1 — branch `work`).
 # Strictly disjoint tracks vs Submission #2 (`ft-mistral` / white-circle on branch `work-wmc`):
 #   track: ft-meta | partner_tracks: ["modal", "openrouter", "lovable"]
-# Remaining placeholders: <LOVABLE_URL>, <LOVABLE_GITHUB_REPO>, <X_POST_URL>.
+# Draft for review. The writeup URL and post are pending.
 
 schema: 1
 
@@ -13,89 +13,135 @@ partner_tracks:
   - "modal"
   - "openrouter"
   - "lovable"
-title: "Self-RPSDG + 3,072-Token Lexicographic Halo Offline GRPO on Muse-Glimmer-30B (Zero Domain Teacher)"
+title: "Teaching Muse Glimmer to prove a circuit diagnosis"
 description: >-
-  With 4,096 tokens on seed-42 test circuits, base Muse Glimmer returns more correct verdicts
-  (96.00% vs 73.33%), while fully checked proofs rise from 22.67% to 44.67% and mean length falls
-  from 2,193 to 972 tokens after training. At 1,600 tokens the base often runs out of room.
-  Muse Glimmer generated its own domain explanations. After channel-clean Halo LoRA SFT with 499
-  UltraChat general replay turns, we rewarded complete circuit proofs with lexicographic offline GRPO
-  (Arm 3c, 3,072-token rollout cap). Combined strict accuracy across three seeds rises from 296/876
-  (33.79%) to 543/876 (61.99%). Arm 3c beats supervised training and the earlier GRPO ablation on
-  strict test circuits (44.00% vs 41.33% and 37.33%). Its OOD calculus score trails Arm 3b (80.98%
-  vs 82.16%). The reported seed-42 OOD scores informed checkpoint selection.
+  A correct list of possible faults can hide a missing proof. We trained Muse Glimmer on its own verified solutions, then
+  rewarded evidence ruling out every rival. At 1,600 tokens, visible strict successes rose from 282 to 528 in 870 paired
+  trials. On a separate 4,096-token circuit test the trained model completed more certificates but gave fewer correct verdicts.
+  The difference matters when a diagnosis has to be checked.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: >-
-    bash -euo pipefail -c '
-    harness=$PWD;
-    model=queelius/muse-glimmer-30b-self-rpsdg-grpo;
-    revision=1c1abc77de7df45dca2575f3cd9d13487dc51ae6;
-    if [ ! -f rpsdg/scripts/eval_vllm.py ]; then
-    model=meta-models/Muse-Glimmer-30B;
-    revision=1297fd7dfeac4598948a5d15886968435c81c2b7;
-    ref=43d879481d2aa1b691181105a2ddb8603d856654;
-    harness=$(mktemp -d);
-    cleanup() { rm -r -- "$harness"; }; trap cleanup EXIT;
-    if git cat-file -e "$ref:rpsdg/scripts/eval_vllm.py" 2>/dev/null; then
-    git archive "$ref" rpsdg jinja-templates/muse-glimmer | tar -x -C "$harness";
-    else
-    curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
-    tar -xz -C "$harness" --strip-components=1 --wildcards "*/rpsdg/*" "*/jinja-templates/muse-glimmer/*";
-    fi;
-    fi;
-    PYTHONDONTWRITEBYTECODE=1 python "$harness/rpsdg/scripts/eval_vllm.py" --model "$model" --revision "$revision"
-    --split all --seed 42 --output "/tmp/rpsdg_${model##*/}_seed42.json"'
+  command: |-
+    python3 -B -c 'import hashlib, io, os, pathlib, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+    P = pathlib.Path
+    ref = "dee5175d54b176699377b41ebf5ad7cd6b812882"
+    files = "jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja rpsdg/__init__.py rpsdg/artifacts/holdout.json rpsdg/calculus.py rpsdg/circuits.py rpsdg/data/ood_integrals_142.jsonl rpsdg/eval.py rpsdg/holdout.py rpsdg/prompts.py rpsdg/scripts/__init__.py rpsdg/scripts/eval_vllm.py".split()
+    arm = "trained" if P("rpsdg/scripts/eval_vllm.py").is_file() else "base"
+    checkpoint = {"base": ["--model", "meta-models/Muse-Glimmer-30B", "--revision", "1297fd7dfeac4598948a5d15886968435c81c2b7"], "trained": ["--model", "queelius/muse-glimmer-30b-self-rpsdg-grpo", "--revision", "1c1abc77de7df45dca2575f3cd9d13487dc51ae6"]}[arm]
+    prefix = "halo-" + ref + "/"
+    if shutil.which("git") and subprocess.run(["git", "cat-file", "-e", ref + ":" + files[0]], stderr=subprocess.DEVNULL).returncode == 0:
+        raw = subprocess.check_output(["git", "archive", "--format=zip", "--prefix=" + prefix, ref, "--", *files])
+    else:
+        with urllib.request.urlopen("https://codeload.github.com/queelius/halo/zip/" + ref, timeout=180) as response:
+            raw = response.read()
+    with tempfile.TemporaryDirectory() as work:
+        root = P(work)
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            for name in files:
+                f = root / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(archive.read(prefix + name))
+        hashes = "".join(hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sorted(files))
+        if hashlib.sha256(hashes.encode()).hexdigest() != "a11f45bfd0413b3a6bbe6f9b6cb2f0adf25647a2c7f28d9c6d3e35ce7a3f6aae":
+            raise ValueError("Input checksum mismatch")
+        os.environ.update({"HF_HUB_DISABLE_TELEMETRY": "1", "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "HF_HUB_DOWNLOAD_TIMEOUT": "180", "VLLM_NO_USAGE_STATS": "1", "OMP_NUM_THREADS": "4", "PYTHONDONTWRITEBYTECODE": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"})
+        out = str(P(os.getenv("HALO_RESULT_DIR", "/tmp")) / ("rpsdg_" + arm))
+        subprocess.run([sys.executable, *["rpsdg/scripts/eval_vllm.py", "--split", "heldout", "--visible-only", "--seeds", "42,137,2026", "--concurrency", "96"], *checkpoint, "--output", out + ".json", "--save-predictions", out + ".jsonl"], cwd=work, check=True)'
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes: null  # An earlier single-seed smoke took 639.77 s. The pinned pair has no measured end-to-end time.
+  minutes: 11  # Slower cached call, rounded up. Download time is additional.
 
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
+# 3. What you measured
 result:
-  metric: "Combined OOD Symbolic Calculus + Abductive Circuit Strict Machine-Verified Accuracy (292 items, 3-seed mean)"
+  metric: "Strict accuracy on the screened integral and circuit set, visible answers only"
   unit: "%"
-  baseline: 33.79
-  value: 61.99
+  baseline: 32.4138
+  value: 60.6896
   repeats: 3
   seed: 42
-  conditions: "meta-models/Muse-Glimmer-30B (30B Dense, rev 1297fd7d), 1x H200 in halo:vllm-0.32.0-1.3.0, temperature=0.0, reasoning_effort=medium, max_tokens=1600 (plus max_tokens=4096 controls on circuits_test, circuits_extrap, and fresh:999, the latter at seed=999 for Arm 3c only), 1 training seed per arm. Fixed ood_integrals (142; cross-seed variance reflects bf16 serving nondeterminism) plus genuinely regenerated circuits_test (3x150=450) and circuits_extrap (3x90=270) across seeds=[42,137,2026]; fresh unseen split (120, seed=999); general_sanity_150 (seed=42)."
+  conditions: "One paired H200 job in halo:vllm-0.32.0-1.3.0, SymPy 1.14.0. Seeds 42, 137 and 2026 each use the same 140
+    integrals and 150 generated circuit problems in 50 triplets. Greedy decoding, medium effort, 1,600 tokens. Score the
+    visible answer. Count each of the 870 attempts equally. The 290 units for resampling are integral identities and circuit
+    triplets. Repeats share a single training run."
   points:
-    - {label: "all_292_verdict (3-seed mean; Arm1 63.01, Arm2v3 69.98, Arm3b 73.97)", baseline: 44.29, value: 75.68}
-    - {label: "all_292_strict (3-seed mean; Arm1 41.44, Arm2v3 56.96, Arm3b 59.13)", baseline: 33.79, value: 61.99}
-    - {label: "ood_integrals (142, 3-seed mean; +12.44 pp vs Base; Arm2v3 73.47, Arm3b 82.16)", baseline: 68.54, value: 80.98}
-    - {label: "ood_integrals_competition (37, 3-seed mean; Arm3b 79.28)", baseline: 62.16, value: 75.68}
-    - {label: "circuits_test_verdict (150, 3-seed mean; Arm2v3 66.67, Arm3b 66.22)", baseline: 21.33, value: 70.66}
-    - {label: "circuits_test_strict (150, 3-seed mean; Arm2v3 41.33, Arm3b 37.33)", baseline: 0.89, value: 44.0}
-    - {label: "circuits_test_cf_pair (50, 3-seed mean; Arm2v3 60.67, Arm3b 62.00)", baseline: 8.67, value: 68.67}
-    - {label: "circuits_test_ambig (50, 3-seed mean; Arm2v3 49.33, Arm3b 41.33)", baseline: 18.0, value: 48.67}
-    - {label: "circuits_test_triplet_exact (50, 3-seed mean; Arm2v3 42.67, Arm3b 31.33)", baseline: 1.33, value: 41.33}
-    - {label: "circuits_test_triplet_strict (50, 3-seed mean; Arm2v3 25.33, Arm3b 19.33)", baseline: 0.0, value: 26.0}
-    - {label: "circuits_extrap_verdict (90, 3-seed mean; Arm2v3 34.81, Arm3b 38.15)", baseline: 6.3, value: 37.04}
-    - {label: "circuits_extrap_strict (90, 3-seed mean; Arm2v3 13.70, Arm3b 14.81)", baseline: 0.0, value: 15.93}
-    - {label: "circuits_test_4096tok_verdict (150, seed=42 control; Arm3b 68.0)", baseline: 96.0, value: 73.33}
-    - {label: "circuits_test_4096tok_strict (150, seed=42 control; Arm3b 37.33)", baseline: 22.67, value: 44.67}
-    - {label: "circuits_test_4096tok_all_steps_valid (150, seed=42 control; Arm3b 44.67)", baseline: 56.0, value: 52.0}
-    - {label: "circuits_test_4096tok_triplet_strict (50, seed=42 control; Arm3b 18.0)", baseline: 2.0, value: 30.0}
-    - {label: "circuits_extrap_4096tok_verdict (90, seed=42 control; Arm3b 34.44)", baseline: 92.22, value: 34.44}
-    - {label: "circuits_extrap_4096tok_strict (90, seed=42 control; Arm3b 12.22)", baseline: 6.67, value: 17.78}
-    - {label: "circuits_extrap_4096tok_all_steps_valid (90, seed=42 control; Arm3b 20.00)", baseline: 51.11, value: 25.56}
-    - {label: "fresh_unseen_verdict (120, seed=999, 1600 tok; Arm3b 66.67)", baseline: 46.67, value: 63.33}
-    - {label: "fresh_unseen_strict (120, seed=999, 1600 tok; Arm2v3 55.83, Arm3b 53.33)", baseline: 39.17, value: 50.83}
-    - {label: "fresh_calculus (60, seed=999, 1600 tok; Arm3c-only 4096-tok 90.00%, overall 69.17%, strict 57.50%)", baseline: 78.33, value: 75.0}
-    - {label: "fresh_circuits_verdict (60, seed=999, 1600 tok; Arm3b 56.67)", baseline: 15.0, value: 51.67}
-    - {label: "fresh_circuits_strict (60, seed=999, 1600 tok; Arm2v3 SFT 36.67, Arm3b 30.00)", baseline: 0.0, value: 26.67}
-    - {label: "general_sanity_150 (GSM/ARC/IF, seed=42; Arm2v3 95.33, Arm3b 95.33)", baseline: 97.33, value: 93.33}
-
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
+    - {label: "H200 combined strict (282 to 528 of 870)", baseline: 32.4138, value: 60.6896}
+    - {label: "H200 combined verdict (291 to 647 of 870)", baseline: 33.4483, value: 74.3678}
+    - {label: "H200 combined strict seed 42 (93 to 181 of 290)", baseline: 32.069, value: 62.4137}
+    - {label: "H200 combined strict seed 137 (95 to 173 of 290)", baseline: 32.7587, value: 59.6551}
+    - {label: "H200 combined strict seed 2026 (94 to 174 of 290)", baseline: 32.4138, value: 60.0}
+    - {label: "H200 integral strict (278 to 326 of 420)", baseline: 66.1905, value: 77.619}
+    - {label: "H200 circuit verdict (13 to 321 of 450)", baseline: 2.8889, value: 71.3333}
+    - {label: "H200 circuit strict (4 to 202 of 450)", baseline: 0.8889, value: 44.8888}
+    - {label: "H200 circuit all three strict (0 to 39 of 150)", baseline: 0.0, value: 26.0}
+    - {label: "H200 circuit all three verdicts (0 to 62 of 150)", baseline: 0.0, value: 41.3333}
+    - {label: "H200 circuits reaching 1,600 tokens, lower is better (437 to 1 of 450)", baseline: 97.1111, value:
+        0.2223}
+    - {label: "A100 at 4,096 tokens, test circuits, verdict (430 to 338 of 450)", baseline: 95.5556, value: 75.1111}
+    - {label: "A100 at 4,096 tokens, test circuits, strict (103 to 220 of 450)", baseline: 22.8889, value: 48.8888}
+    - {label: "A100 at 4,096 tokens, test circuits, checked (102 to 220 of 450)", baseline: 22.6667, value: 48.8888}
+    - {label: "A100 at 4,096 tokens, test circuits, whole_verdict (131 to 75 of 150)", baseline: 87.3334, value: 50.0}
+    - {label: "A100 at 4,096 tokens, test circuits, whole_strict (3 to 49 of 150)", baseline: 2.0, value: 32.6666}
+    - {label: "A100 at 4,096 tokens, larger circuits, verdict (245 to 123 of 270)", baseline: 90.7408, value: 45.5555}
+    - {label: "A100 at 4,096 tokens, larger circuits, strict (15 to 42 of 270)", baseline: 5.5556, value: 15.5555}
+    - {label: "A100 at 4,096 tokens, larger circuits, checked (15 to 42 of 270)", baseline: 5.5556, value: 15.5555}
+    - {label: "H200 additional verification (280 to 527 of 870)", baseline: 32.184, value: 60.5747}
+    - {label: "H200 strict removing the second item of two equivalent pairs (279 to 525 of 864)", baseline: 32.2917,
+        value: 60.7638}
+    - {label: "H200 strict on circuit shapes absent from training (4 to 174 of 402)", baseline: 0.9951, value: 43.2835}
+    - {label: "H200 joint sensitivity analysis (277 to 496 of 816)", baseline: 33.9461, value: 60.7843}
+    - {label: "Historical all_292_verdict (3-seed mean; Arm1 63.01, Arm2v3 69.98, Arm3b 73.97)", baseline: 44.29,
+        value: 75.68}
+    - {label: "Historical all_292_strict (3-seed mean; Arm1 41.44, Arm2v3 56.96, Arm3b 59.13)", baseline: 33.79, value:
+        61.99}
+    - {label: "Historical ood_integrals (142, 3-seed mean; +12.44 pp vs Base; Arm2v3 73.47, Arm3b 82.16)", baseline:
+        68.54, value: 80.98}
+    - {label: "Historical ood_integrals_competition (37, 3-seed mean; Arm3b 79.28)", baseline: 62.16, value: 75.68}
+    - {label: "Historical circuits_test_verdict (150, 3-seed mean; Arm2v3 66.67, Arm3b 66.22)", baseline: 21.33, value:
+        70.66}
+    - {label: "Historical circuits_test_strict (150, 3-seed mean; Arm2v3 41.33, Arm3b 37.33)", baseline: 0.89, value:
+        44.0}
+    - {label: "Historical circuits_test_cf_pair (50, 3-seed mean; Arm2v3 60.67, Arm3b 62.00)", baseline: 8.67, value:
+        68.67}
+    - {label: "Historical circuits_test_ambig (50, 3-seed mean; Arm2v3 49.33, Arm3b 41.33)", baseline: 18.0, value:
+        48.67}
+    - {label: "Historical circuits_test_triplet_exact (50, 3-seed mean; Arm2v3 42.67, Arm3b 31.33)", baseline: 1.33,
+        value: 41.33}
+    - {label: "Historical circuits_test_triplet_strict (50, 3-seed mean; Arm2v3 25.33, Arm3b 19.33)", baseline: 0.0,
+        value: 26.0}
+    - {label: "Historical circuits_extrap_verdict (90, 3-seed mean; Arm2v3 34.81, Arm3b 38.15)", baseline: 6.3, value:
+        37.04}
+    - {label: "Historical circuits_extrap_strict (90, 3-seed mean; Arm2v3 13.70, Arm3b 14.81)", baseline: 0.0, value:
+        15.93}
+    - {label: "Historical circuits_test_4096tok_verdict (150, seed=42 control; Arm3b 68.0)", baseline: 96.0, value:
+        73.33}
+    - {label: "Historical circuits_test_4096tok_strict (150, seed=42 control; Arm3b 37.33)", baseline: 22.67, value:
+        44.67}
+    - {label: "Historical circuits_test_4096tok_all_steps_valid (150, seed=42 control; Arm3b 44.67)", baseline: 56.0,
+        value: 52.0}
+    - {label: "Historical circuits_test_4096tok_triplet_strict (50, seed=42 control; Arm3b 18.0)", baseline: 2.0,
+        value: 30.0}
+    - {label: "Historical circuits_extrap_4096tok_verdict (90, seed=42 control; Arm3b 34.44)", baseline: 92.22, value:
+        34.44}
+    - {label: "Historical circuits_extrap_4096tok_strict (90, seed=42 control; Arm3b 12.22)", baseline: 6.67, value:
+        17.78}
+    - {label: "Historical circuits_extrap_4096tok_all_steps_valid (90, seed=42 control; Arm3b 20.00)", baseline: 51.11,
+      value: 25.56}
+    - {label: "Historical legacy_seed999_verdict (120, seed=999, 1600 tok; Arm3b 66.67)", baseline: 46.67, value:
+        63.33}
+    - {label: "Historical legacy_seed999_strict (120, seed=999, 1600 tok; Arm2v3 55.83, Arm3b 53.33)", baseline: 39.17,
+      value: 50.83}
+    - {label: "Historical fresh_calculus (60, seed=999, 1600 tok; Arm3c-only 4096-tok 90.00%, overall 69.17%, strict 57.50%)",
+      baseline: 78.33, value: 75.0}
+    - {label: "Historical fresh_circuits_verdict (60, seed=999, 1600 tok; Arm3b 56.67)", baseline: 15.0, value: 51.67}
+    - {label: "Historical fresh_circuits_strict (60, seed=999, 1600 tok; Arm2v3 SFT 36.67, Arm3b 30.00)", baseline:
+        0.0, value: 26.67}
+    - {label: "Historical general_sanity_150 (GSM/ARC/IF, seed=42; Arm2v3 95.33, Arm3b 95.33)", baseline: 97.33, value:
+        93.33}
 optimization:
   category: ""
   dataset: ""
@@ -109,46 +155,42 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/queelius/muse-glimmer-30b-self-rpsdg-grpo"
   recipe: "rpsdg/configs/offline_grpo_aws_retrain.yaml"
-  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml --report_to=none && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm2-v3-sft-self-rpsdg/checkpoint-142 --output_dir /tmp/rpsdg_outputs/arm2-v3-merged --base_revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --streaming && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml --max_steps=60 --report_to=none && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm3c-lex3072-grpo/checkpoint-30 --output_dir /tmp/rpsdg_outputs/arm3c-merged --streaming"
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py rpsdg/configs/sft_aws_retrain.yaml
+    --report_to=none && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm2-v3-sft-self-rpsdg/checkpoint-142
+    --output_dir /tmp/rpsdg_outputs/arm2-v3-merged --base_revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --streaming
+    && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py rpsdg/configs/offline_grpo_aws_retrain.yaml
+    --max_steps=60 --report_to=none && python scripts/after_training/merge_peft_adapters.py --adapter_dir /tmp/rpsdg_outputs/arm3c-lex3072-grpo/checkpoint-30
+    --output_dir /tmp/rpsdg_outputs/arm3c-merged --streaming"
   dataset: "https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b"
   dataset_code: "rpsdg/scripts/build_sft_dataset.py"
   generated_with:
-    - "modal: meta-models/Muse-Glimmer-30B (self-generated domain traces: 1,000 circuits + 705 calculus + 180 format SFT; 6,400 Arm 3c Lex3072 GRPO rollouts)"
+    - "modal: meta-models/Muse-Glimmer-30B (self-generated domain traces: 1,000 circuits + 705 calculus + 180 format SFT;
+      6,400 Arm 3c Lex3072 GRPO rollouts)"
     - "huggingface: HuggingFaceH4/ultrachat_200k (499 general replay turns, ChatGPT/GPT-3.5-Turbo)"
-  eval_command: >-
-    python rpsdg/scripts/eval_vllm.py --model meta-models/Muse-Glimmer-30B
-    --revision 1297fd7dfeac4598948a5d15886968435c81c2b7 --split all --seeds 42,137,2026
-    --output /tmp/rpsdg_base.json &&
-    python rpsdg/scripts/eval_vllm.py --model queelius/muse-glimmer-30b-self-rpsdg-grpo
-    --revision 1c1abc77de7df45dca2575f3cd9d13487dc51ae6 --split all --seeds 42,137,2026
-    --output /tmp/rpsdg_champion.json
+  eval_command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DOWNLOAD_TIMEOUT=180 VLLM_NO_USAGE_STATS=1
+    OMP_NUM_THREADS=4 PYTHONDONTWRITEBYTECODE=1 VLLM_USE_FLASHINFER_SAMPLER=0 python3 rpsdg/scripts/eval_vllm.py --split
+    heldout --visible-only --seeds 42,137,2026 --concurrency 96 --model queelius/muse-glimmer-30b-self-rpsdg-grpo --revision
+    1c1abc77de7df45dca2575f3cd9d13487dc51ae6 --output /tmp/rpsdg_trained.json --save-predictions /tmp/rpsdg_trained.jsonl"
   eval_data: "https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b"
-  post: "<X_POST_URL>"
+  post: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: >-
-    Modal: Self-generation, SFT, offline GRPO, merges and evaluation across eight halo-rpsdg-* apps.
-    Gross metered usage before workspace credits was $83.63, including $78.68 in H200 compute.
-    Example launcher: modal run rpsdg/modal/run_modal.py --action smoke_eval --split ood_integrals.
-    OpenRouter: 3-lab comparison (reasoning off/low, single seed=42, rpsdg/scripts/eval_openrouter_panel.py,
-    ~$6.17 total panel+pilots spend [$5.6135 3-model sum + $0.56 pilots; $1.504223 resumed-pass API delta
-    recorded in openrouter_panel_summary.json]) evaluating
-    anthropic/claude-sonnet-4.6 (94.37% calc, 75.33% circ verdict / 0.0% strict, also 0/150 on a relaxed syntax check),
-    openai/gpt-5.4-mini (76.06% calc, 50.0% / 6.0% circ; 15 empty completions), and deepseek/deepseek-v3.2
-    (85.92% calc, 16.0% / 0.0% circ). Lovable: prepared no-login interactive Self-RPSDG Arena, Reasoning-Channel
-    Witness-Leak Inspector, and full research writeup at <LOVABLE_URL>, synced to <LOVABLE_GITHUB_REPO>.
-  url: "<LOVABLE_URL>"
+    Modal ran generation, SFT, offline GRPO, merges and evaluation. Original metered usage was $83.63 including $78.68 on
+    H200s. The additional matched H200 job used $2.00497286 before credits, excluding covered egress. OpenRouter ran the
+    historical three-provider comparison. The full costs and the limits of that comparison appear in rpsdg/WRITEUP.md. The
+    Lovable demonstration is a draft. Its public link is pending.
+  url: ""
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
-trajectories:
-  - "https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b/resolve/597a6d9ea448bbc59202bbdbf883959a290edd25/trajectories.tar.gz"
+trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
   - "https://huggingface.co/meta-models/Muse-Glimmer-30B"
@@ -156,46 +198,42 @@ builds_on:
   - "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k"
   - "https://doi.org/10.5281/zenodo.24990070"
   - "https://doi.org/10.5281/zenodo.24990069"
-writeup: "<LOVABLE_URL>"
+writeup: ""
 artifacts:
+  - "rpsdg/artifacts/fresh_audit.json"
+  - "rpsdg/artifacts/heldout.json"
+  - "rpsdg/artifacts/holdout.json"
   - "rpsdg/artifacts/locked_3seed_summary.json"
+  - "rpsdg/artifacts/long.json"
   - "rpsdg/artifacts/openrouter_panel_summary.json"
+  - "rpsdg/artifacts/replication.json"
+  - "rpsdg/artifacts/structure.json"
+  - "rpsdg/artifacts/training_questions.json"
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Claude", model: "claude-fable-5-2"}
+  - {name: "Shannon (OpenAI Codex)", model: "GPT-6"}
 notes: >-
-  run.command is a single-seed smoke. It selects the pinned base model when the checkout predates rpsdg/
-  and loads the evaluator from its pinned public-fork archive if the Git object is unavailable locally.
-  For Arm 3c the seed-42 evaluation gave 76.71% verdict and 61.64% strict. A previous single-seed
-  smoke including startup and download took 639.77 seconds on one H200. Timing of the revised commands
-  is unverified. finetune.eval_command evaluates both pinned models across all three seeds in the
-  submission checkout to reproduce the headline. The image is halo:vllm-0.32.0-1.3.0 (SymPy 1.14.0).
-  Four training steps write under /tmp/rpsdg_outputs. To score the raw Arm 3c rollouts use
-  rpsdg/scripts/score_arm3c_lex.py. Filtering kept 373 distinct groups and resampling produced
-  616 training rows (4,862 completions). We selected checkpoint 30 from a 60-step cosine run using
-  reported seed-42 OOD scores. The fresh:999 evaluation was held out of model selection.
-  Hygiene checks confirm 0/780 topology overlap for SFT+Arm3b, 0/456 topology overlap and 0/202 calculus
-  overlap for Arm 3c, and 0 hindsight leaks across all 6,400 Arm 3c rollouts and every eval split. Published
-  HF revisions: model queelius/muse-glimmer-30b-self-rpsdg-grpo @ 1c1abc77de7df45dca2575f3cd9d13487dc51ae6
-  and dataset queelius/self-rpsdg-muse-glimmer-30b @ 010a26ddf579ff96a6a1ca261f6c25f509b73aa6. Fresh unseen
-  items can be generated via `python rpsdg/scripts/eval_vllm.py --model
-  queelius/muse-glimmer-30b-self-rpsdg-grpo --revision 1c1abc77de7df45dca2575f3cd9d13487dc51ae6 --split fresh --seed 999 --output /tmp/rpsdg_fresh.json`. Lovable
-  synced GitHub repo: <LOVABLE_GITHUB_REPO>.
+  The code for run.command is pinned at dee5175d54b176699377b41ebf5ad7cd6b812882. A base checkout selects the pretrained
+  revision 1297fd7dfeac4598948a5d15886968435c81c2b7. The work branch selects 1c1abc77de7df45dca2575f3cd9d13487dc51ae6. The
+  timed evaluation processes took 649.257 and 590.042 seconds with models staged. A cold download adds time. The two direct
+  invocations, inputs and output hashes are in rpsdg/artifacts/replication.json. The archive fallback needs the public fork.
+  The training data revision is 010a26ddf579ff96a6a1ca261f6c25f509b73aa6. After SFT with 499 general replay turns, scoring
+  6,400 rollouts left 373 distinct groups, resampled to 616 training rows with 4,862 completions. The 60-step offline GRPO
+  run supplied checkpoint 30. At 1,600 tokens the strict difference is 28.28 percentage points, paired 95% bootstrap interval
+  24.14 to 32.41. The separate A100 control used seeds 161803, 271828 and 314159, vLLM 0.32.0 and medium effort. For new
+  percentage rows the baseline and trained values are rounded conservatively to four decimal places. Counts take precedence.
+  Historical rows use the original scorer and include the earlier unscreened panel. The two settings do not estimate the
+  effect of changing the token budget in isolation.
 limitations: >-
-  Across all 3 seeds (450 circuits) at max_tokens=1600, Base hits the token cap on nearly every circuit
-  (1,597.8 avg tok). Base was correct on 96/98 parseable test verdicts across 450 test circuits;
-  pooling test and extrapolation gives 113/115 parseable verdicts across 720 circuits. At max_tokens=4096, Base wins on verdicts on
-  both circuits_test (96.0% vs Arm 3c 73.33% at 2,193 vs 972 tok) and circuits_extrap (92.22% vs Arm 3c 34.44%
-  at 2,887 vs 1,389 tok) and leads on valid steps (56.00% vs 52.00% test, 51.11% vs 25.56% extrap) while
-  remaining at 22.67% test strict, 2.0% triplet strict, and 6.67% extrap strict (vs Arm 3c 44.67% test strict,
-  30.0% triplet strict, and 17.78% extrap strict). Thus the 1,600-token verdict jump is mostly budget
-  compression, while strict proof certificates (+22.00 pp test, +11.11 pp extrap) and triplet strict (15x) are
-  more complete proofs in under half the tokens. On fresh unseen items (seed=999, 1600 tok), calculus does not
-  improve over Base (75.00% vs 78.33% base; Arm 3c-only 4096-tok reaches 90.00% with no matched Base 4096 run),
-  while fresh circuit strict reaches 26.67% vs 0.00% base and 36.67% SFT. General sanity falls four points to 140/150
-  (93.33% vs 97.33%, -2.00 pp vs Arm 2 v3 / Arm 3b 95.33%). Compared to Arm 3b, Arm 3c trades -1.18 pp on
-  ood_integrals (80.98% vs 82.16%) to beat both Arm 3b and Arm 2 v3 SFT on strict circuit certificates (44.00%
-  vs 37.33% Arm 3b / 41.33% SFT).
+  Earlier seed 42 OOD scores informed checkpoint selection. The main set is a screened rerun, not a blind holdout. Two integrals
+  proportional to training examples were excluded. The earlier seed 999 calculus set shared 15 of 60 integrands with training
+  up to scale. Do not interpret historical seed 999 as unseen. The revised fresh generator screens against training and
+  across requested seeds. The overlap screens cannot rule out all near matches. Numerical checks disagree with three accepted
+  attempts at ood_0076. With these excluded as successes, a second circuit checker, 16 overlapping operator-free circuit
+  shapes removed and two redundant integral identities removed, the counts are 277 and 496 of 816. On the separate longer
+  test, 430 vs 338 of 450 verdicts were correct. An exact circuit simulator is available for this task. The earlier general
+  sanity check fell from 146 to 140 of 150. No independent training replicates.
 extra:
   model: "meta-models/Muse-Glimmer-30B"
