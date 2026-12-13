@@ -114,3 +114,7 @@ def test_duplicate_and_changed_prompt(tmp_path):
         audit_answers.assess(({"prompt_hash": "1"}, {}, {"base": {"prompt_hash": "2"}}))
     with pytest.raises(ValueError, match="Unknown"):
         list(audit_answers.reference("bad"))
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

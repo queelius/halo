@@ -1,6 +1,6 @@
 # Halo Competition submission: competition/submission.yaml (Submission #1 — branch `work`).
 # Strictly disjoint tracks vs Submission #2 (`ft-mistral` / white-circle on branch `work-wmc`):
-#   track: ft-meta | partner_tracks: ["modal", "openrouter", "lovable"]
+#   track: ft-meta | partner_tracks: ["modal", "openrouter"]
 # Draft for review. The writeup URL and post are pending.
 
 schema: 1
@@ -12,13 +12,12 @@ track: "ft-meta"
 partner_tracks:
   - "modal"
   - "openrouter"
-  - "lovable"
-title: "Teaching Muse Glimmer to prove a circuit diagnosis"
+title: "How Muse Glimmer handles shorter proofs and new integrals"
 description: >-
   A correct list of possible faults can hide a missing proof. We trained Muse Glimmer on its own verified solutions, then
   rewarded evidence ruling out every rival. At 1,600 tokens, visible strict successes rose from 282 to 528 in 870 paired
   trials. On a separate 4,096-token circuit test the trained model completed more certificates but gave fewer correct verdicts.
-  The difference matters when a diagnosis has to be checked.
+  Adding the same procedure for both checkpoints reversed the proof gain. On 480 new integrals, training improved 354 to 390.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -89,6 +88,29 @@ result:
     - {label: "A100 at 4,096 tokens, larger circuits, verdict (245 to 123 of 270)", baseline: 90.7408, value: 45.5555}
     - {label: "A100 at 4,096 tokens, larger circuits, strict (15 to 42 of 270)", baseline: 5.5556, value: 15.5555}
     - {label: "A100 at 4,096 tokens, larger circuits, checked (15 to 42 of 270)", baseline: 5.5556, value: 15.5555}
+    - {label: "A100 at 4,096 tokens, with procedure, verdict (437 to 330 of 450)", baseline: 97.1112, value: 73.3333}
+    - {label: "A100 at 4,096 tokens, with procedure, strict (379 to 223 of 450)", baseline: 84.2223, value: 49.5555}
+    - {label: "A100 at 4,096 tokens, with procedure, checked (379 to 223 of 450)", baseline: 84.2223, value: 49.5555}
+    - {label: "A100 at 4,096 tokens, with procedure, whole proof triplets (89 to 50 of 150)", baseline: 59.3334, value: 33.3333}
+    - {label: "A100 at 4,096 tokens, reversed, verdict (417 to 255 of 450)", baseline: 92.6667, value: 56.6666}
+    - {label: "A100 at 4,096 tokens, reversed, strict (75 to 125 of 450)", baseline: 16.6667, value: 27.7777}
+    - {label: "A100 at 4,096 tokens, reversed, checked (71 to 125 of 450)", baseline: 15.7778, value: 27.7777}
+    - {label: "A100 at 4,096 tokens, reversed, whole proof triplets (1 to 5 of 150)", baseline: 0.6667, value: 3.3333}
+    - {label: "A100 at 4,096 tokens, low effort, verdict (421 to 335 of 450)", baseline: 93.5556, value: 74.4444}
+    - {label: "A100 at 4,096 tokens, low effort, strict (45 to 213 of 450)", baseline: 10.0, value: 47.3333}
+    - {label: "A100 at 4,096 tokens, low effort, checked (41 to 213 of 450)", baseline: 9.1112, value: 47.3333}
+    - {label: "A100 at 4,096 tokens, low effort, whole proof triplets (0 to 50 of 150)", baseline: 0.0, value: 33.3333}
+    - {label: "A100 at 1,600 tokens, new integrals, strict (354 to 390 of 480)", baseline: 73.75, value: 81.25}
+    - {label: "A100 at 1,600 tokens, new integrals, checked (351 to 387 of 480)", baseline: 73.125, value: 80.625}
+    - {label: "A100 at 1,600 tokens, repeated integrals, strict (273 to 329 of 420)", baseline: 65.0, value: 78.3333}
+    - {label: "A100 at 1,600 tokens, repeated integrals, checked (271 to 327 of 420)", baseline: 64.5239, value: 77.8571}
+    - {label: "A100 at 1,600 tokens, affine substitutions, strict (162 to 237 of 417)", baseline: 38.849, value: 56.8345}
+    - {label: "A100 at 1,600 tokens, affine substitutions, checked (152 to 228 of 417)", baseline: 36.4509, value: 54.6762}
+    - {label: "A100 at 1,600 tokens, both original and edit (132 to 202 of 417)", baseline: 31.6547, value: 48.4412}
+    - {label: "A100 at 1,600 tokens, tier 2 (111 to 116 of 120)", baseline: 92.5, value: 96.6666}
+    - {label: "A100 at 1,600 tokens, tier 3 (103 to 114 of 120)", baseline: 85.8334, value: 95.0}
+    - {label: "A100 at 1,600 tokens, tier 4 (71 to 92 of 120)", baseline: 59.1667, value: 76.6666}
+    - {label: "A100 at 1,600 tokens, tier 5 (69 to 68 of 120)", baseline: 57.5, value: 56.6666}
     - {label: "H200 additional verification (280 to 527 of 870)", baseline: 32.184, value: 60.5747}
     - {label: "H200 strict removing the second item of two equivalent pairs (279 to 525 of 864)", baseline: 32.2917,
         value: 60.7638}
@@ -181,8 +203,7 @@ partner:
   used: >-
     Modal ran generation, SFT, offline GRPO, merges and evaluation. Original metered usage was $83.63 including $78.68 on
     H200s. The additional matched H200 job used $2.00497286 before credits, excluding covered egress. OpenRouter ran the
-    historical three-provider comparison. The full costs and the limits of that comparison appear in rpsdg/WRITEUP.md. The
-    Lovable demonstration is a draft. Its public link is pending.
+    historical three-provider comparison for $6.1725 including pilots. The full costs and limits appear in rpsdg/WRITEUP.md.
   url: ""
   video: ""
 
@@ -200,6 +221,7 @@ builds_on:
   - "https://doi.org/10.5281/zenodo.24990069"
 writeup: ""
 artifacts:
+  - "rpsdg/artifacts/controls.json.gz"
   - "rpsdg/artifacts/fresh_audit.json"
   - "rpsdg/artifacts/heldout.json"
   - "rpsdg/artifacts/holdout.json"
@@ -225,7 +247,10 @@ notes: >-
   24.14 to 32.41. The separate A100 control used seeds 161803, 271828 and 314159, vLLM 0.32.0 and medium effort. For new
   percentage rows the baseline and trained values are rounded conservatively to four decimal places. Counts take precedence.
   Historical rows use the original scorer and include the earlier unscreened panel. The two settings do not estimate the
-  effect of changing the token budget in isolation.
+  effect of changing the token budget in isolation. On the same 450 A100 circuits, procedure guidance reversed strict
+  success from 379 base to 223 trained. In a separate A100 evaluation at 1,600 tokens with medium effort, 480 fresh
+  integrals from seeds 487163, 145129 and 690741 gained 7.50 points (paired 95% interval 4.17 to 11.04). See
+  rpsdg/controls.py for the separate comparison and three omitted edit IDs.
 limitations: >-
   Earlier seed 42 OOD scores informed checkpoint selection. The main set is a screened rerun, not a blind holdout. Two integrals
   proportional to training examples were excluded. The earlier seed 999 calculus set shared 15 of 60 integrands with training
@@ -234,6 +259,6 @@ limitations: >-
   attempts at ood_0076. With these excluded as successes, a second circuit checker, 16 overlapping operator-free circuit
   shapes removed and two redundant integral identities removed, the counts are 277 and 496 of 816. On the separate longer
   test, 430 vs 338 of 450 verdicts were correct. An exact circuit simulator is available for this task. The earlier general
-  sanity check fell from 146 to 140 of 150. No independent training replicates.
+  sanity check fell from 146 to 140 of 150. No independent training replicates. The fresh integral gain varies by tier.
 extra:
   model: "meta-models/Muse-Glimmer-30B"

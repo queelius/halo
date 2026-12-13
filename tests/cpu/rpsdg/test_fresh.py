@@ -95,3 +95,7 @@ def test_joint_screen_stable_across_replay(tmp_path, monkeypatch):
     preds.write_text(json.dumps(data) + "\n" + json.dumps(dict(data, fresh_panel=None)))
     with pytest.raises(ValueError, match="Mixed"):
         score_predictions_file(preds, split="fresh")
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
