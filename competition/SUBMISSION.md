@@ -35,7 +35,7 @@ The manifest's `run.command` selects the base or submission by checkout. We used
 
 We also used Modal and OpenRouter.
 
-[Public writeup](https://huggingface.co/spaces/queelius/muse-proof-and-calculus) · [Submission branch](https://github.com/queelius/halo/tree/work) · [Checkpoint](https://huggingface.co/queelius/muse-glimmer-30b-self-rpsdg-grpo) · [Data](https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b)
+[X post](https://x.com/queelius/status/2132191912656289811) · [Public writeup](https://huggingface.co/spaces/queelius/muse-proof-and-calculus) · [Submission branch](https://github.com/queelius/halo/tree/work) · [Checkpoint](https://huggingface.co/queelius/muse-glimmer-30b-self-rpsdg-grpo) · [Data](https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b)
 
 ## Acknowledgment
 

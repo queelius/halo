@@ -190,7 +190,7 @@ finetune:
     heldout --visible-only --seeds 42,137,2026 --concurrency 96 --model queelius/muse-glimmer-30b-self-rpsdg-grpo --revision
     1c1abc77de7df45dca2575f3cd9d13487dc51ae6 --output /tmp/rpsdg_trained.json --save-predictions /tmp/rpsdg_trained.jsonl"
   eval_data: "https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b"
-  post: ""
+  post: "https://x.com/queelius/status/2132191912656289811"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -206,7 +206,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
