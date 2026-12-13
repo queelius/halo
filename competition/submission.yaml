@@ -4,27 +4,61 @@ track: "ft-gpt-oss"
 partner_tracks: []
 title: "When verified self-training helps GPT-OSS"
 description: >-
-  Halo SFT on 69 verified self-generated examples changed GPT-OSS accuracy from 23.67% to 38.00% on two
-  puzzle families absent from training. On a separate arithmetic control, a three-token analysis opener
-  raised the self final-only model from 18 to 180 correct answers out of 192.
+  We trained GPT-OSS to write programs by preserving its own verified solutions. On two families absent
+  from training, exact accuracy rose from 23.67% to 38.00%. On fresh questions at low effort, ten of
+  eleven additional solves on those families came from recurrences.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 run:
   # On the base checkout use the base model. Both sides load the same evaluator revision.
-  command: >-
-    bash -euo pipefail -c '
-    model=queelius/gpt-oss-20b-self-harmony-mirage; output=/tmp/gptoss_eval.json;
-    if [ ! -f harmony_mirage/eval.py ]; then model=unsloth/gpt-oss-20b-BF16; output=/tmp/gptoss_base_eval.json; fi;
-    ref=413808a5232a8591c3ae4ea2be9d1f81950cded9;
-    d=$(mktemp -d /tmp/gptoss.XXXXXXXX); cleanup() { rm -r -- "$d"; }; trap cleanup EXIT;
-    if git cat-file -e "$ref:harmony_mirage/eval.py" 2>/dev/null; then
-    git archive "$ref" harmony_mirage jinja-templates/gpt-oss | tar -x -C "$d";
-    else curl -fsSL "https://github.com/queelius/halo/archive/$ref.tar.gz" |
-    tar -xz -C "$d" --strip-components=1 --wildcards "*/harmony_mirage/*" "*/jinja-templates/gpt-oss/*"; fi;
-    cd "$d"; export HF_HOME="${HF_HOME:-/tmp/gptoss_mirage/hf}" PYTHONDONTWRITEBYTECODE=1 VLLM_NO_USAGE_STATS=1;
-    python3 -m harmony_mirage.eval --backend vllm --model "$model" --split eval_ood_family
-    --workers 96 --seeds 42,137,2026 --output "$output"'
-  config: "harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml"
+  command: |-
+    python3 -B -c '
+    import hashlib, json, os, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+    from pathlib import Path
+    os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_DOWNLOAD_TIMEOUT="180", VLLM_NO_USAGE_STATS="1", PYTHONDONTWRITEBYTECODE="1")
+    rev = "413808a5232a8591c3ae4ea2be9d1f81950cded9"
+    pins = {
+        "harmony_mirage/__init__.py": "77d2e6c4091517030e6f32edb7e6d43cc98c6b2c9d046199b0dc574979ea0e36",
+        "harmony_mirage/_worker.py": "73916ae92cdcf0a869da60550b41940c119e7fa6dc62b962d485c341376cf758",
+        "harmony_mirage/eval.py": "d1a2e28dde5e9f752d1be587e0e39527dc3826823bde538111f408588934edb8",
+        "harmony_mirage/families.py": "3babe3cd1d63a3149dfebc9a80d6c8af54f861be613f33e873a06eb2d0dd7dd9",
+        "harmony_mirage/inference.py": "13ce8fb29093390321a9dccb367d2bf060158b5d3e0a217b63a3065326bc0fff",
+        "harmony_mirage/sandbox.py": "120896c94c158fc1a86bf968be9e36effbbb463ee398b436b2ba700725abc85a",
+        "harmony_mirage/toolkits.py": "8c20d9ce71f0dabe870b642f0222fd652ada39e4fc7fec3425e192cdefd6c2b6",
+        "jinja-templates/gpt-oss/gpt-oss-harmony.jinja": "6566a72c2c66e6068eedd07917918b45ce2b25288feb68d265772f2422f8f229"
+    }
+    trained = Path("harmony_mirage/eval.py").is_file()
+    model = "queelius/gpt-oss-20b-self-harmony-mirage" if trained else "unsloth/gpt-oss-20b-BF16"
+    revision = "a5b7060dd0cd8540fee989e9270ea209d8d5b3cb" if trained else "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
+    out = Path("/tmp/gptoss_eval.json" if trained else "/tmp/gptoss_base_eval.json")
+    with tempfile.TemporaryDirectory(prefix="harmony-") as tmp:
+        if shutil.which("git") and subprocess.run(["git", "cat-file", "-e", rev + ":harmony_mirage/eval.py"], stderr=subprocess.DEVNULL).returncode == 0:
+            files = {p: subprocess.check_output(["git", "show", f"{rev}:{p}"]) for p in pins}
+        else:
+            src, _ = urllib.request.urlretrieve("https://codeload.github.com/queelius/halo/zip/" + rev, tmp + "/halo.zip")
+            with zipfile.ZipFile(src) as archive:
+                files = {p: archive.read(f"halo-{rev}/{p}") for p in pins}
+        for path, raw in files.items():
+            if hashlib.sha256(raw).hexdigest() != pins[path]:
+                raise SystemExit("Evaluator checksum mismatch")
+            file = Path(tmp) / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(raw)
+        sys.path.insert(0, tmp)
+        from harmony_mirage.eval import get_split, main, PINNED_REVISIONS
+        if PINNED_REVISIONS.get(model) != revision:
+            raise SystemExit("Model mismatch")
+        target = Path(tmp) / "scores.json"
+        main(["--backend", "vllm", "--model", model, *sys.argv[1:], "--output", str(target)])
+        report = json.loads(target.read_bytes())
+        rows = report["samples"]
+        keys = {(r["task_id"],r["prompt_sha256"],r["seed"]) for r in rows}
+        expected = {(t.task_id,hashlib.sha256(t.prompt.encode()).hexdigest(),s) for t in get_split("eval_ood_family") for s in (42,137,2026)}
+        if report["model"] != model or report["revision"] != revision or len(rows) != 300 or len(keys) != 300 or keys != expected or any(r["finish_reason"] not in ("stop","length") for r in rows):
+            raise SystemExit("Incomplete evaluation or wrong model")
+        out.write_bytes(target.read_bytes())
+    ' --split eval_ood_family --workers 96 --seeds 42,137,2026
+  config: ""
   gpus: 1
   hardware: "H200"
   minutes: 6  # Slower cached evaluator call, rounded up. Excludes a cold model download.
@@ -44,7 +78,7 @@ result:
     tokens, context 6,144 and three seconds for Python. Base solved 71/300 and Self Harmony 114/300. The
     difference is +14.33 percentage points (95% paired task bootstrap interval +8.33 to +20.33,
     two-sided whole-task sign-flip test p=1.4e-05). The three draws stay together when resampling a task
-    within a family. The first point is this result. The remaining points preserve the earlier
+    within a family. The first point is this result. The following percentage points preserve the earlier
     four-worker reports, including the 330-task benchmark described below. The main panel is a
     replication on the same questions as that historical subset. We selected the split after examining
     earlier results and training overlap. Historical evaluation. One H200, Halo 1.3.0 with vLLM 0.32.0.
@@ -56,7 +90,7 @@ result:
     points. A two-sided test swapping complete tasks between models gives p=1.37e-15 overall and
     p=0.000806 on unseen families. Tasks solved at least once rose from 79 to 139 of 330. The point
     labels below retain the published two-sided exact McNemar tests on individual task-seed pairs.
-    Repeated seeds on a task may be dependent. Point units are percent. Baseline is Base unless the
+    Repeated seeds on a task may be dependent. Units are percent except explicit counts. Baseline is Base unless the
     label names the Self Harmony checkpoint. A seed-42 point is the seed-42 slice of a three-seed run or
     a run scored at seed 42 only. First-schedule points come from the first training round, one epoch at
     5e-6. Every numbered arm trained three epochs at 8e-5. Standalone seed-42 points are separate runs
@@ -128,6 +162,36 @@ result:
     - {label: "Standalone seed-42 run, Arm 2 · Self Harmony, 86/330 (paired p=5.27e-06); its three-seed run scored 86/330 at seed 42", baseline: 14.24, value: 26.06}
     - {label: "Standalone seed-42 run, Arm 3b · Compressed frontier Harmony, 51/330 (paired p=0.672); its three-seed run scored 53/330 at seed 42", baseline: 14.24, value: 15.45}
 
+    - {label: "A100 confirmation, single/plan, all, exact count / 280", baseline: 122, value: 138}
+    - {label: "A100 confirmation, single/plan, all, integer count / 280", baseline: 227, value: 214}
+    - {label: "A100 confirmation, single/plan, same_two, exact count / 80", baseline: 41, value: 52}
+    - {label: "A100 confirmation, single/plan, same_two, integer count / 80", baseline: 73, value: 78}
+    - {label: "A100 confirmation, single/plan, other_five, exact count / 200", baseline: 81, value: 86}
+    - {label: "A100 confirmation, single/plan, other_five, integer count / 200", baseline: 154, value: 136}
+    - {label: "A100 confirmation, single/plan, high_order_recurrence, exact count / 40", baseline: 6, value: 16}
+    - {label: "A100 confirmation, single/plan, high_order_recurrence, integer count / 40", baseline: 37, value: 39}
+    - {label: "A100 confirmation, single/plan, non_linear_count, exact count / 40", baseline: 35, value: 36}
+    - {label: "A100 confirmation, single/plan, non_linear_count, integer count / 40", baseline: 36, value: 39}
+    - {label: "A100 confirmation, single/standard, all, exact count / 280", baseline: 108, value: 137}
+    - {label: "A100 confirmation, single/standard, all, integer count / 280", baseline: 208, value: 208}
+    - {label: "A100 confirmation, single/standard, same_two, exact count / 80", baseline: 36, value: 48}
+    - {label: "A100 confirmation, single/standard, same_two, integer count / 80", baseline: 71, value: 70}
+    - {label: "A100 confirmation, single/standard, other_five, exact count / 200", baseline: 72, value: 89}
+    - {label: "A100 confirmation, single/standard, other_five, integer count / 200", baseline: 137, value: 138}
+    - {label: "A100 confirmation, single/standard, high_order_recurrence, exact count / 40", baseline: 5, value: 14}
+    - {label: "A100 confirmation, single/standard, high_order_recurrence, integer count / 40", baseline: 38, value: 35}
+    - {label: "A100 confirmation, single/standard, non_linear_count, exact count / 40", baseline: 31, value: 34}
+    - {label: "A100 confirmation, single/standard, non_linear_count, integer count / 40", baseline: 33, value: 35}
+    - {label: "A100 confirmation, single/direct, all, exact count / 280", baseline: 109, value: 129}
+    - {label: "A100 confirmation, single/direct, all, integer count / 280", baseline: 212, value: 223}
+    - {label: "A100 confirmation, single/direct, same_two, exact count / 80", baseline: 40, value: 45}
+    - {label: "A100 confirmation, single/direct, same_two, integer count / 80", baseline: 73, value: 74}
+    - {label: "A100 confirmation, single/direct, other_five, exact count / 200", baseline: 69, value: 84}
+    - {label: "A100 confirmation, single/direct, other_five, integer count / 200", baseline: 139, value: 149}
+    - {label: "A100 confirmation, single/direct, high_order_recurrence, exact count / 40", baseline: 6, value: 8}
+    - {label: "A100 confirmation, single/direct, high_order_recurrence, integer count / 40", baseline: 36, value: 35}
+    - {label: "A100 confirmation, single/direct, non_linear_count, exact count / 40", baseline: 34, value: 37}
+    - {label: "A100 confirmation, single/direct, non_linear_count, integer count / 40", baseline: 37, value: 39}
 
 optimization:
   category: ""
@@ -140,20 +204,18 @@ finetune:
   checkpoint: "https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage"
   recipe: "harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml"
   command: >-
-    mkdir -p /tmp/gptoss_mirage &&
-    whitehalo shell --auto-pull --gpus 0 --env-file none --scratch /tmp/gptoss_mirage --repo "$PWD"
-    --image public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash -ec '
+    export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=180 &&
     python3 -m harmony_mirage.release &&
-    python3 scripts/training/sft.py harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml --report_to=none'
+    python3 scripts/training/sft.py harmony_mirage/configs/sft_arm2_self_harmony_aws_retrain.yaml --report_to=none
   dataset: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo"
   dataset_code: "harmony_mirage/datasets.py"
   generated_with:
     - "Local vLLM: unsloth/gpt-oss-20b-BF16 (Arm 2 and offline GRPO rollouts)"
     - "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (teacher comparisons only)"
     - "Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 (shortened the teacher reasoning for Arm 3b only)"
-  eval_command: "python3 -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
-  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/eval_tasks.jsonl"
-  post: "<X_POST_URL>"
+  eval_command: "HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=180 VLLM_NO_USAGE_STATS=1 python3 -B -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
+  eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/89492053bfde65f18b16f32dbc2214c5856253f6/eval_tasks.jsonl"
+  post: ""
 
 partner:
   used: ""
@@ -168,11 +230,23 @@ builds_on:
   - "Halo: https://github.com/whitecircle/halo"
 writeup: "https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena"
 artifacts:
-  - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/verified_metrics.json"
-  - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/main/trajectories.tar.gz"
+  - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/89492053bfde65f18b16f32dbc2214c5856253f6/verified_metrics.json"
+  - "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/89492053bfde65f18b16f32dbc2214c5856253f6/trajectories.tar.gz"
   - "harmony_mirage/evidence"
+  - "harmony_mirage/WRITEUP.md"
+  - "harmony_mirage/probes/transfer.py"
 agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}, {name: "Claude", model: "claude-fable-5-2"}, {name: "Codex", model: "GPT-6"}]
 notes: >-
+  In the paired H200 panel, recurrence solves rose from 22 to 52 of 150 and nonlinear counts from
+  49 to 62 of 150. For the later A100 confirmation counts see harmony_mirage/probes/transfer.py.
+  These are one-draw checks at low effort, cap 3,072. They do not enter the three-seed result.
+  Development selected single/plan for both checkpoints. The split by family is retrospective.
+  Across the two families excluded from training, 41 to 52 correct out of 80 means 15 gains and
+  4 losses, +13.75 pp with 95% paired task interval +3.75 to +23.75. Of 72 pairs with two integer
+  outputs, correct answers rose from 41 to 49. Generated tokens rose from 83,213 to 94,861 on the 80.
+  Ten of eleven net gains came from coupled recurrences. Over all 280 the interval includes zero.
+  The checksummed run command uses the exact evaluator at the revision below. For a shallow checkout
+  the archive becomes available on the public fork when the branch is published.
   Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss. The merged
   BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1 name the
   Base runs and the first training round, and mirage2 and m2 name the final round. The recipe uses
