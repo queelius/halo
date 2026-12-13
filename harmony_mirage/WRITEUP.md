@@ -4,11 +4,11 @@ Team lead: @queelius
 
 Alexander Richard Towell, SIUE · `ft-gpt-oss` · White Circle Halo Competition
 
-I asked GPT-OSS to write programs for 350 puzzles. I ran each program and checked its answer. I kept one solution for each of the 69 puzzles it solved. Those 69 examples were the entire training set.
+I asked GPT-OSS to write programs for 350 puzzles. I kept one working solution for each of the 69 puzzles it solved. Those 69 programs were the entire training set.
 
-I tested two kinds of puzzles I left out of training. Each model had three tries on each of 100 puzzles. The original model gave **71 correct answers in 300 tries**. After training, it gave **114**. I picked these two kinds after seeing the broader results.
+I tested two kinds of puzzles left out of training. I chose them after seeing the broader results. Each model had three tries on each of 100 puzzles. I gave each program three seconds to print the answer. Correct answers rose from **71 to 114 out of 300**.
 
-Most of the gain came on puzzles about number sequences. On those the score rose from 22 to 52 in 150 tries. To count, a program had to run and print the right number within three seconds.
+In many cases, only one model produced code that Python could read. Those cases accounted for 38 of the 43 extra passes.
 
 ## One of the puzzles
 
@@ -56,6 +56,8 @@ The earlier [effort study](probes/README.md) used different questions. At medium
 
 We trained on just the final messages for the same 69 prompts, with either DeepSeek or self-generated solutions. On the original 990 draws the teacher finals scored 128, self finals 237 and Self Harmony 246. The last difference had a paired task interval of −2.12 to +3.94 points. Style and lengths differ. Eight extra teacher messages would be needed to rebuild that auxiliary arm. The submitted checkpoint uses only the pinned public rows.
 
+The [question generator](probes/probe_tasks.py) records the revisions and checks file hashes for GSM8K and ARC-Challenge.
+
 We also tried 192 arithmetic problems from GSM8K. The original model and Self Harmony each got 181 right. A version trained on final answers alone got 18. We then gave it the three tokens that start the analysis. Its score rose to 180. This also changed how many tokens it used. On ARC, Base scored 167 and Self Harmony 162 of 192. Keeping the analysis affected how the model began its reply. The programming scores alone give little reason to prefer it.
 
 A [separate solver](probes/COMPILED.md) learned a parser and stored ten extra programs using labels from all families. It solved all 280 confirmation questions. If only these generators matter, use that specialized system. Its input information and inference procedure differ from the checkpoint's.
@@ -64,7 +66,13 @@ A [separate solver](probes/COMPILED.md) learned a parser and stored ten extra pr
 
 For a CPU audit of the low-effort table, run `python3 -m harmony_mirage.probes.transfer`. It checks the development selection and source identities, pairs tasks by input and seed, and reports all three prompts. See [reproduction notes](probes/REPRODUCE.md) for the other controls.
 
-For the primary result, save [the manifest](../competition/submission.yaml) as `/tmp/submission.yaml`. In the Halo vLLM image run the command in [SUBMISSION.md](../competition/SUBMISSION.md) from the base commit and from `work-gptoss`. Both load the same eight files by digest from the measured revision. A shallow checkout needs the public branch archive. Compare the reports on the submission checkout.
+For the primary result, save [the manifest](../competition/submission.yaml) as `/tmp/submission.yaml`. In the Halo vLLM image, run this [command](../competition/SUBMISSION.md) twice. Run it once from the base commit and once from `work-gptoss`.
+
+```bash
+python3 -c 'import subprocess,sys,yaml; subprocess.run(["bash","-ec",yaml.safe_load(open(sys.argv[1]))["run"]["command"]],check=True)' /tmp/submission.yaml
+```
+
+Both runs load the same eight files by digest from the measured revision. A shallow checkout needs the public branch archive. Compare the reports on the submission checkout.
 
 ```bash
 python3 -m harmony_mirage.paired /tmp/gptoss_base_eval.json /tmp/gptoss_eval.json
@@ -86,6 +94,10 @@ The [submission branch](https://github.com/queelius/halo/tree/work-gptoss) conta
 
 ## Platforms used
 
-Modal provided H200 compute, about $25 for the original study, $0.87 for the paired rerun and $4.694 for other checks. Nebius Token Factory provided DeepSeek and Qwen for comparison arms, about $3 plus $0.2234 estimated. The submitted arm used $0 of teacher APIs. clab provided independent CPU and A100 checks. Hugging Face hosts the [checkpoint](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage), [dataset](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo) and [Space](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena).
+Modal provided H200 compute, about $25 for the original study, $0.87 for the paired rerun and $4.694 for other checks.
+
+For comparisons we used `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast` on Nebius Token Factory. Only arm 3b used `Qwen/Qwen3-30B-A3B-Instruct-2507` to shorten the teacher’s reasoning. The estimated costs were about $3 plus $0.2234.
+
+The submitted arm used $0 of teacher APIs. clab provided independent CPU and A100 checks. Hugging Face hosts the [checkpoint](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage), [dataset](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo) and [Space](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena).
 
 Claude Fable 5.2 reviewed the report and post.
