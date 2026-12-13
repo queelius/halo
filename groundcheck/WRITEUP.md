@@ -4,11 +4,13 @@ Team lead: @queelius
 
 Alexander Richard Towell · White Circle Halo Competition · `ft-nemotron` · Firecrawl, Nebius and Modal
 
-When a model quotes a document, I want to find those words on the page. I asked Nemotron to check 360 claims against technical documents. In one run, **131 replies** quoted text I couldn’t find word for word. After training, that fell to **29**.
+When a model quotes a document, I want to find those words on the page. In one run, **131 replies** from Nemotron quoted words I couldn’t find. After training, that fell to **29**.
 
-The documents came from 21 sites we left out of training. We ran the test three times. To pass, a reply needed the right verdict and the required evidence. Passes rose from **504 to 769 of 1,080 replies**.
+I tested 360 claims three times each against documents from 21 sites left out of training. First replies with the right verdict and evidence rose from **504 to 769 out of 1,080**.
 
-The main benefit was getting usable evidence on the first try. In a replay, the original model could match 769 passes with 458 extra calls. With the same repair, the trained model reached 844 with 145 extra calls. It still missed more contradictions than the original model.
+In a replay, the original model matched 769 with 458 extra calls. The trained model reached 844 with 145 extra calls. It still missed more contradictions.
+
+On an earlier general test, the score fell from 120 to 107 out of 150. Accepting single letters on multiple-choice questions narrowed the gap to three.
 
 ## What counts as a pass
 
@@ -89,7 +91,9 @@ Nebius served `nvidia/Nemotron-3-Ultra-550b-a55b` with thinking disabled to gene
 
 We ran Halo 1.3.0 on one H200 with grouped expert LoRA, attention and Mamba adapters. Supervised fine-tuning used rank 32, scale parameter 64, a learning rate of 0.00005 and 75 updates. We sampled eight completions on each of 458 training prompts. A full pass earned 1. A correct verdict with valid citations that missed another check earned 0.4. The verdict alone earned 0.15. An ordinary miss scored 0. An invalid citation scored −0.25. Removing constant-reward groups left 169 for offline GRPO. The second stage used a learning rate of 0.00001, KL coefficient 0.04 and 90 updates. Halo merged the adapters on save.
 
-The historical supervised model already passed 255 of 360 web items at seed 42. The final model passed 258 in that run. Most of the observed change preceded offline GRPO. The historical general check fell from 120 to 107 of 150. Accepting bare ARC letters changed those counts to 131 and 128. A second test changed one fact on 216 pairs of unrelated instructions. Individual answers improved from 159 to 172 of 432 while solving both versions fell from 26 to 22 pairs. The [diagnostics](DIAGNOSTICS.md) give the scoring details and the results with thinking enabled.
+The historical supervised model already passed 255 of 360 web items at seed 42. The final model passed 258 in that run. Most of the observed change preceded offline GRPO.
+
+The historical general check fell from 120 to 107 of 150. Accepting bare ARC letters changed those counts to 131 and 128. A second test changed one fact on 216 pairs of unrelated instructions. Individual answers improved from 159 to 172 of 432 while solving both versions fell from 26 to 22 pairs. The [diagnostics](DIAGNOSTICS.md) give the scoring details and the results with thinking enabled.
 
 ## Further tests with different evidence
 
