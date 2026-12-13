@@ -34,8 +34,8 @@ partner_tracks: []
 title: "Last Call. Which fields did the customer ask to change?"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Score one decision per field from the original record and reply. Count a request as correct
-  only when every field decision matches the update."
+description: "Before reading a proposed edit, a Qwen3 adapter predicts which fields the customer asked to change.
+  A request only passes the metric when the entire set matches. A controlled test separates mentions from changes."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -55,11 +55,12 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -B -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo
+    --out /tmp/lastcall-eval.json" # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes:          # how long the command takes on that hardware
+  hardware: "RTX 6000 PRO" # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 5        # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,22 +70,136 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline:         # headline number WITHOUT your change (base commit, or the base model)
-  value:            # the same WITH it
-  repeats:          # how many times you measured each side. At least 3.
-  seed:
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "Exact changed-field sets, pooled across three field orders" # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "correct requests out of 891"
+  baseline: 2       # headline number WITHOUT your change (base commit, or the base model)
+  value: 762        # the same WITH it
+  repeats: 3        # how many times you measured each side. At least 3.
+  seed: 31793
+  conditions: "One checkpoint. Three field permutations (42, 137, 2026) on the same 297 corrections in 286 dialogues
+    from 14 held-out SGD services. Shared RTX PRO 6000 job. BF16 SDPA batch 96. First-token Yes vs No, all fields
+    exact. The conservative overlap screen was added after scoring the original 464 cases. Auxiliary points
+    use their stated denominators and one original order unless specified." # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:           # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
 # ------------------------------------------------------------------------------------------------------------
+  - label: "strict, seed 42, out of 297"
+    baseline: 1
+    value: 250
+  - label: "strict, seed 137, out of 297"
+    baseline: 0
+    value: 257
+  - label: "strict, seed 2026, out of 297"
+    baseline: 1
+    value: 255
+  - label: "strict, greedy first token, out of 891"
+    baseline: 3
+    value: 760
+  - label: "original, seed 42, out of 464"
+    baseline: 1
+    value: 412
+  - label: "original, seed 137, out of 464"
+    baseline: 1
+    value: 419
+  - label: "original, seed 2026, out of 464"
+    baseline: 2
+    value: 416
+  - label: "original, greedy first token, out of 1392"
+    baseline: 4
+    value: 1245
+  - label: "original, all orders, out of 1392"
+    baseline: 4
+    value: 1247
+  - label: "similarity below 0.9, all orders, out of 1254"
+    baseline: 4
+    value: 1111
+  - label: "similarity below 0.8, all orders, out of 1095"
+    baseline: 2
+    value: 957
+  - label: "similarity below 0.6, all orders, out of 591"
+    baseline: 1
+    value: 496
+  - label: "similarity below 0.5, all orders, out of 282"
+    baseline: 1
+    value: 237
+  - label: "All native test requests, out of 1154"
+    baseline: 1
+    value: 1093
+  - label: "Native approvals, out of 577"
+    baseline: 0
+    value: 569
+  - label: "Held-out service approvals, out of 439"
+    baseline: 0
+    value: 432
+  - label: "All native corrections, out of 577"
+    baseline: 1
+    value: 524
+  - label: "Multi-field corrections, out of 95"
+    baseline: 0
+    value: 89
+  - label: "Held-out corrections, original field order, out of 464"
+    baseline: 1
+    value: 416
+  - label: "Edits touching an unfamiliar field, out of 243"
+    baseline: 0
+    value: 207
+  - label: "blind, original order, out of 464"
+    baseline: 0
+    value: 7
+  - label: "renamed, original order, out of 464"
+    baseline: 2
+    value: 370
+  - label: "opaque, original order, out of 464"
+    baseline: 3
+    value: 276
+  - label: "anonymous, original order, out of 464"
+    baseline: 0
+    value: 23
+  - label: "names, original order, out of 464"
+    baseline: 31
+    value: 416
+  - label: "reverse, original order, out of 464"
+    baseline: 4
+    value: 417
+  - label: "useronly, original order, out of 464"
+    baseline: 2
+    value: 350
+  - label: "Reworded prompt scope, out of 464"
+    baseline: 0
+    value: 225
+  - label: "Reworded prompt brief, out of 464"
+    baseline: 41
+    value: 84
+  - label: "Reworded prompt mention, out of 464"
+    baseline: 0
+    value: 56
+  - label: "Reworded prompt binary, out of 464"
+    baseline: 76
+    value: 6
+  - label: "MultiWOZ dev, out of 282"
+    baseline: 0
+    value: 149
+  - label: "MultiWOZ test, out of 320"
+    baseline: 1
+    value: 145
+  - label: "SGD development, out of 640"
+    baseline: 0
+    value: 631
+  - label: "General forced letters, out of 216"
+    baseline: 60
+    value: 57
+  - label: "General generated strict, out of 432"
+    baseline: 0
+    value: 99
+  - label: "General generated loose, out of 432"
+    baseline: 88
+    value: 119
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
   # A reference row gives it (README, "Measuring an optimization").
@@ -103,15 +218,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/queelius/lastcall-qwen3-06b-halo" # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  recipe: "lastcall/sft.yaml" # path of the Halo config you trained with
+  command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -B -m lastcall.train" # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/queelius/lastcall-halo" # where your FULL training dataset is, on HuggingFace
+  dataset_code: "lastcall/corpus.py" # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -B -m lastcall.eval --model
+    queelius/lastcall-qwen3-06b-halo --out /tmp/lastcall-eval.json" # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/queelius/lastcall-halo/tree/1b997d2f72eaab43af547af6c7f13e84a29132fd" # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -160,14 +276,27 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts:          # paths with logs, traces or profiles
+- "lastcall/artifacts"
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
 - name: "OpenAI Codex"
   model: "GPT-6"
-notes: "Private work in progress. Results, code and access links pending." # free form: anything else the judges should know
-limitations: "The model checks which fields change. It cannot validate new values or authorize a transaction." # free form: where it does not help, what it costs, what you did not test
+notes: "Draft evaluator. Clean base bootstrap pending. Private candidate. The public links and final review
+  remain pending. Replace --model with Qwen/Qwen3-0.6B for the base. Training used a local byte-checked snapshot.
+  Job durations were under five minutes including training. The run budget is an estimate for warm public caches.
+  Detailed baselines, v2 and failures in lastcall/WRITEUP.md."             # free form: anything else the judges should know
+limitations: "A specialist for a fixed question. The base model often changes too many fields. Giving it examples
+  and the exact count recovers 203/297 versus 253/297 for the adapter without the count, in original order.
+  The adapter gets both sides of just 2/472 controlled prior-value pairs. It flags fields only. It cannot validate
+  values, carry out actions or establish authorization. Repeated orders do not measure training variance."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
 extra:              # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
-  model: Qwen/Qwen3-0.6B
+  model: "Qwen/Qwen3-0.6B"
+  revision: "c1899de289a04d12100db370d81485cdf75e47ca"
+  adapter_revision: "34c1750bfd13fe9e6eb643d6bf7a0bbb81849e4b"
+  data_revision: "1b997d2f72eaab43af547af6c7f13e84a29132fd"
+  image: "public.ecr.aws/whitecircle/halo:blackwell-1.3.0"
+  contrast: "The second adapter is an ablation. Literal repetition veto off for the headline."
+  fast_audit: "python -m lastcall.audit"

@@ -1,0 +1,10 @@
+{%- for message in messages -%}
+    {%- if message.role == 'assistant' -%}
+        {{- message.content + '<|im_end|>' -}}
+    {%- else -%}
+        {{- '<|im_start|>' + message.role + '\n' + message.content + '<|im_end|>\n' -}}
+        {%- if message.role == 'user' -%}
+            {{- '<|im_start|>assistant\n<think>\n\n</think>\n\n' -}}
+        {%- endif -%}
+    {%- endif -%}
+{%- endfor -%}

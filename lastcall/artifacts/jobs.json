@@ -1,0 +1,349 @@
+{
+  "events": {
+    "patch": [
+      "LC 4.2 verified weights c1899de289a04d12100db370d81485cdf75e47ca",
+      "LC 4.2 all inputs match",
+      "LC 4.2 saved actual.yaml 1203 4b0504055adb0d",
+      "LC 95.2 saved run.log 58789 5ea45f7ffe4ba3",
+      "LC 95.2 saved adapter_config.json 1192 c2d39e3e7c331d",
+      "LC 95.2 saved adapter_model.safetensors 20237256 93f08a33f9bb27",
+      "LC 95.2 saved trainer_state.json 27868 9c41b32c467728",
+      "LC 95.2 saved adapter_config.json 1192 c2d39e3e7c331d",
+      "LC 95.3 saved adapter_model.safetensors 20237256 70de9b0b14ac67",
+      "LC 95.3 saved trainer_state.json 14290 94f956991a9e07",
+      "LC 102.6 saved environment.json 142 25347a99ea71b5",
+      "LC 108.4 dev-base-main 4.25 all=0/640 edit=0/320 keep=0/320 one=0/260 several=0/60 fresh=0/112 familiar=0/208 fresh_keep=0/99 unseen_field=0/28 open 0",
+      "LC 108.4 saved dev-base-main.json 220090 ecf900499e3d46",
+      "LC 113.4 dev-fit-main 4.98 all=631/640 edit=311/320 keep=320/320 one=253/260 several=58/60 fresh=106/112 familiar=205/208 fresh_keep=99/99 unseen_field=26/28 open 631",
+      "LC 113.4 saved dev-fit-main.json 222812 a9f610879e6c94",
+      "LC 113.7 base general 60 216 17",
+      "LC 113.8 saved forced-base.json 27052 11e59024e8f22f",
+      "LC 114.3 fit general 57 216 57",
+      "LC 114.3 saved forced-fit.json 26467 3907cec070a093",
+      "LC 114.3 development gate True",
+      "LC 114.3 saved decision.json 4838 bdadd0ce33fcfe",
+      "LC 119.8 test-base-main 5.5 all=1/1154 edit=1/577 keep=0/577 one=1/482 several=0/95 fresh=1/464 familiar=0/113 fresh_keep=0/439 unseen_field=0/243 open 2",
+      "LC 119.8 saved test-base-main.json 394033 022d54641d505a",
+      "LC 128.8 test-fit-main 8.98 all=1093/1154 edit=524/577 keep=569/577 one=435/482 several=89/95 fresh=416/464 familiar=108/113 fresh_keep=432/439 unseen_field=207/243 open 1093",
+      "LC 128.8 saved test-fit-main.json 398874 08c5a9694dca32",
+      "LC 142.4 test-base-examples 13.56 all=55/1154 edit=32/577 keep=23/577 one=28/482 several=4/95 fresh=25/464 familiar=7/113 fresh_keep=19/439 unseen_field=8/243 open 57",
+      "LC 142.4 saved test-base-examples.json 392426 8e8209f729388c",
+      "LC 144.3 transfer-base-main 1.88 all=1/320 edit=1/320 one=1/304 several=0/16 fresh=1/320 unseen_field=1/320 open 0",
+      "LC 144.3 saved transfer-base-main.json 131366 680cb3dae3f8cf",
+      "LC 147.3 transfer-fit-main 3.03 all=145/320 edit=145/320 one=142/304 several=3/16 fresh=145/320 unseen_field=145/320 open 146",
+      "LC 147.3 saved transfer-fit-main.json 131957 f3c44440527d4f",
+      "LC 153.8 saved generated-base.json 39823 1efa1f26178dcc",
+      "LC 156.7 saved generated-fit.json 17006 507959d489620e",
+      "LC 165.0 test-fit-blind 8.32 all=574/1154 edit=7/577 keep=567/577 one=7/482 several=0/95 fresh=7/464 familiar=0/113 fresh_keep=429/439 unseen_field=7/243 open 571",
+      "LC 165.0 saved test-fit-blind.json 394338 f8fd96fec7609e",
+      "LC 170.1 test-base-blind 5.06 all=0/1154 edit=0/577 keep=0/577 one=0/482 several=0/95 fresh=0/464 familiar=0/113 fresh_keep=0/439 unseen_field=0/243 open 0",
+      "LC 170.1 saved test-base-blind.json 395158 6ca1c7eae42265",
+      "LC 180.1 test-fit-renamed 9.94 all=1042/1154 edit=467/577 keep=575/577 one=393/482 several=74/95 fresh=370/464 familiar=97/113 fresh_keep=437/439 unseen_field=178/243 open 1041",
+      "LC 180.1 saved test-fit-renamed.json 398377 6f646aa2a695f9",
+      "LC 186.3 test-base-renamed 6.22 all=2/1154 edit=2/577 keep=0/577 one=2/482 several=0/95 fresh=2/464 familiar=0/113 fresh_keep=0/439 unseen_field=1/243 open 1",
+      "LC 186.3 saved test-base-renamed.json 393862 556c6c40b941fb",
+      "LC 195.2 test-fit-reverse 8.95 all=1090/1154 edit=523/577 keep=567/577 one=437/482 several=86/95 fresh=417/464 familiar=106/113 fresh_keep=431/439 unseen_field=208/243 open 1089",
+      "LC 195.2 saved test-fit-reverse.json 398832 171b148e21ff05",
+      "LC 200.7 test-base-reverse 5.48 all=4/1154 edit=4/577 keep=0/577 one=4/482 several=0/95 fresh=4/464 familiar=0/113 fresh_keep=0/439 unseen_field=3/243 open 3",
+      "LC 200.7 saved test-base-reverse.json 394069 a8d94fb2e6504a",
+      "LC 210.0 test-fit-opaque 9.27 all=931/1154 edit=356/577 keep=575/577 one=298/482 several=58/95 fresh=276/464 familiar=80/113 fresh_keep=437/439 unseen_field=90/243 open 920",
+      "LC 210.0 saved test-fit-opaque.json 396634 73f0fba8ba60b4",
+      "LC 215.7 test-base-opaque 5.65 all=3/1154 edit=3/577 keep=0/577 one=3/482 several=0/95 fresh=3/464 familiar=0/113 fresh_keep=0/439 unseen_field=0/243 open 4",
+      "LC 215.7 saved test-base-opaque.json 393779 8420c728cdc6e7",
+      "LC 224.6 test-fit-anonymous 8.98 all=609/1154 edit=32/577 keep=577/577 one=32/482 several=0/95 fresh=23/464 familiar=9/113 fresh_keep=439/439 unseen_field=8/243 open 605",
+      "LC 224.6 saved test-fit-anonymous.json 396023 e349ed60955e61",
+      "LC 230.1 test-base-anonymous 5.49 all=219/1154 edit=0/577 keep=219/577 one=0/482 several=0/95 fresh=0/464 familiar=0/113 fresh_keep=164/439 unseen_field=0/243 open 236",
+      "LC 230.1 saved test-base-anonymous.json 391432 6d9192d056ce93",
+      "LC 237.0 test-fit-useronly 6.84 all=1010/1154 edit=434/577 keep=576/577 one=359/482 several=75/95 fresh=350/464 familiar=84/113 fresh_keep=438/439 unseen_field=164/243 open 1006",
+      "LC 237.0 saved test-fit-useronly.json 397338 74b64252889ce6",
+      "LC 241.3 test-base-useronly 4.3 all=3/1154 edit=2/577 keep=1/577 one=2/482 several=0/95 fresh=2/464 familiar=0/113 fresh_keep=1/439 unseen_field=1/243 open 3",
+      "LC 241.3 saved test-base-useronly.json 394092 50e11d66128d1a",
+      "LC 250.0 test-fit-names 8.68 all=1097/1154 edit=523/577 keep=574/577 one=441/482 several=82/95 fresh=416/464 familiar=107/113 fresh_keep=437/439 unseen_field=211/243 open 1096",
+      "LC 250.0 saved test-fit-names.json 398055 2fc70b0a8ea5da",
+      "LC 255.5 test-base-names 5.53 all=151/1154 edit=34/577 keep=117/577 one=29/482 several=5/95 fresh=31/464 familiar=3/113 fresh_keep=89/439 unseen_field=21/243 open 162",
+      "LC 255.5 saved test-base-names.json 392177 d9d6a5cfde3317",
+      "LC 262.9 dev-base-examples 7.38 all=32/640 edit=24/320 keep=8/320 one=21/260 several=3/60 fresh=13/112 familiar=11/208 fresh_keep=3/99 unseen_field=1/28 open 33",
+      "LC 262.9 saved dev-base-examples.json 219384 2629877b5da488",
+      "LC 267.4 transfer-base-examples 4.48 all=7/320 edit=7/320 one=7/304 several=0/16 fresh=7/320 unseen_field=7/320 open 13",
+      "LC 267.4 saved transfer-base-examples.json 130505 3b24b64fc75dc6",
+      "LC 267.4 saved complete.json 52 b4dcaca9fb4c09",
+      "LC 267.4 complete"
+    ],
+    "echo": [
+      "LC 4.3 verified weights c1899de289a04d12100db370d81485cdf75e47ca",
+      "LC 4.3 all inputs match",
+      "LC 4.3 saved actual.yaml 1207 7417ae27a450b6",
+      "LC 95.3 saved run.log 58862 2c82911615bfd7",
+      "LC 95.3 saved adapter_config.json 1192 13b9c850389244",
+      "LC 95.4 saved adapter_model.safetensors 20237256 3056b0ecf9c2c9",
+      "LC 95.4 saved trainer_state.json 27789 83066f05bff558",
+      "LC 95.4 saved adapter_config.json 1192 13b9c850389244",
+      "LC 95.4 saved adapter_model.safetensors 20237256 41d45097892146",
+      "LC 95.4 saved trainer_state.json 14218 830079aa6aa36b",
+      "LC 102.7 saved environment.json 142 25347a99ea71b5",
+      "LC 107.3 fresh-base-main 2.78 all=0/282 edit=0/282 one=0/273 several=0/9 fresh=0/282 unseen_field=0/282 open 1",
+      "LC 107.3 saved fresh-base-main.json 114939 cca77d84aef23a",
+      "LC 109.9 fresh-first-main 2.59 all=149/282 edit=149/282 one=146/273 several=3/9 fresh=149/282 unseen_field=149/282 open 150",
+      "LC 109.9 saved fresh-first-main.json 115482 8a96fe29753a05",
+      "LC 112.4 fresh-second-main 2.49 all=161/282 edit=161/282 one=157/273 several=4/9 fresh=161/282 unseen_field=161/282 open 161",
+      "LC 112.4 saved fresh-second-main.json 115522 34d1dfcccf2f44",
+      "LC 114.7 seed42-base-main 2.27 all=1/464 edit=1/464 one=1/406 several=0/58 fresh=1/464 unseen_field=1/243 open 1",
+      "LC 114.7 saved seed42-base-main.json 162357 3cc23090ae3c87",
+      "LC 118.4 seed42-first-main 3.68 all=412/464 edit=412/464 one=359/406 several=53/58 fresh=412/464 unseen_field=203/243 open 410",
+      "LC 118.4 saved seed42-first-main.json 164079 6163769999b893",
+      "LC 122.1 seed42-second-main 3.68 all=404/464 edit=404/464 one=353/406 several=51/58 fresh=404/464 unseen_field=195/243 open 404",
+      "LC 122.1 saved seed42-second-main.json 163966 3afa0a5063cfdc",
+      "LC 124.3 seed137-base-main 2.26 all=1/464 edit=1/464 one=1/406 several=0/58 fresh=1/464 unseen_field=0/243 open 2",
+      "LC 124.3 saved seed137-base-main.json 162347 d69513433d98ee",
+      "LC 128.0 seed137-first-main 3.67 all=419/464 edit=419/464 one=366/406 several=53/58 fresh=419/464 unseen_field=209/243 open 419",
+      "LC 128.0 saved seed137-first-main.json 164153 8eda98cb50585c",
+      "LC 131.7 seed137-second-main 3.68 all=408/464 edit=408/464 one=355/406 several=53/58 fresh=408/464 unseen_field=199/243 open 408",
+      "LC 131.7 saved seed137-second-main.json 163912 2cf04e791861da",
+      "LC 134.0 seed2026-base-main 2.25 all=2/464 edit=2/464 one=2/406 several=0/58 fresh=2/464 unseen_field=1/243 open 1",
+      "LC 134.0 saved seed2026-base-main.json 162325 26da3fc8047e2b",
+      "LC 137.6 seed2026-first-main 3.68 all=416/464 edit=416/464 one=363/406 several=53/58 fresh=416/464 unseen_field=207/243 open 416",
+      "LC 137.6 saved seed2026-first-main.json 164142 ff4b05e05f42e8",
+      "LC 141.3 seed2026-second-main 3.68 all=405/464 edit=405/464 one=354/406 several=51/58 fresh=405/464 unseen_field=194/243 open 405",
+      "LC 141.3 saved seed2026-second-main.json 163963 387cbd5fc28a9d",
+      "LC 150.3 test-second-main 9.01 all=1088/1154 edit=512/577 keep=576/577 one=428/482 several=84/95 fresh=407/464 familiar=105/113 fresh_keep=438/439 unseen_field=196/243 open 1088",
+      "LC 150.3 saved test-second-main.json 398853 cba8cdc676e1af",
+      "LC 156.8 contrast-first-main 6.43 all=426/944 edit=426/565 keep=0/379 one=340/472 several=86/93 fresh=329/427 familiar=97/138 fresh_keep=0/313 unseen_field=138/183 open 427",
+      "LC 156.8 saved contrast-first-main.json 316147 93a51f0a5df884",
+      "LC 163.2 contrast-second-main 6.42 all=818/944 edit=441/565 keep=377/379 one=357/472 several=84/93 fresh=345/427 familiar=96/138 fresh_keep=311/313 unseen_field=147/183 open 816",
+      "LC 163.2 saved contrast-second-main.json 317337 eb8f82be0077bc",
+      "LC 163.8 second general 55 216 55",
+      "LC 163.8 saved forced-second.json 26433 07127732ea072b",
+      "LC 168.1 saved generated-second.json 15931 e166c7dcd3e5cb",
+      "LC 170.2 unseen-base-scope 2.04 all=0/464 edit=0/464 one=0/406 several=0/58 fresh=0/464 unseen_field=0/243 open 0",
+      "LC 170.2 saved unseen-base-scope.json 163000 fb3dd2ef27087a",
+      "LC 173.5 unseen-first-scope 3.31 all=225/464 edit=225/464 one=199/406 several=26/58 fresh=225/464 unseen_field=74/243 open 193",
+      "LC 173.5 saved unseen-first-scope.json 160599 1e2b389deceace",
+      "LC 177.0 unseen-second-scope 3.52 all=368/464 edit=368/464 one=331/406 several=37/58 fresh=368/464 unseen_field=200/243 open 371",
+      "LC 177.0 saved unseen-second-scope.json 161742 edd2d89a1e8243",
+      "LC 178.4 unseen-base-brief 1.44 all=41/464 edit=41/464 one=33/406 several=8/58 fresh=41/464 unseen_field=24/243 open 39",
+      "LC 178.4 saved unseen-base-brief.json 160901 d9dae7d21cf146",
+      "LC 180.4 unseen-first-brief 1.99 all=84/464 edit=84/464 one=74/406 several=10/58 fresh=84/464 unseen_field=17/243 open 71",
+      "LC 180.4 saved unseen-first-brief.json 161224 0086dfdd29de7b",
+      "LC 182.4 unseen-second-brief 1.98 all=249/464 edit=249/464 one=227/406 several=22/58 fresh=249/464 unseen_field=103/243 open 245",
+      "LC 182.4 saved unseen-second-brief.json 161397 de782f01796346",
+      "LC 183.6 unseen-base-mention 1.17 all=0/464 edit=0/464 one=0/406 several=0/58 fresh=0/464 unseen_field=0/243 open 0",
+      "LC 183.6 saved unseen-base-mention.json 163052 266dee537ebcf2",
+      "LC 185.2 unseen-first-mention 1.61 all=56/464 edit=56/464 one=51/406 several=5/58 fresh=56/464 unseen_field=15/243 open 40",
+      "LC 185.2 saved unseen-first-mention.json 161533 669976aaed18f8",
+      "LC 186.8 unseen-second-mention 1.61 all=118/464 edit=118/464 one=97/406 several=21/58 fresh=118/464 unseen_field=32/243 open 115",
+      "LC 186.8 saved unseen-second-mention.json 161579 e2a5cf5a9a8074",
+      "LC 188.1 unseen-base-binary 1.31 all=76/464 edit=76/464 one=75/406 several=1/58 fresh=76/464 unseen_field=42/243 open 76",
+      "LC 188.1 saved unseen-base-binary.json 160918 dab3696e9bf9f8",
+      "LC 190.0 unseen-first-binary 1.89 all=6/464 edit=6/464 one=6/406 several=0/58 fresh=6/464 unseen_field=6/243 open 2",
+      "LC 190.0 saved unseen-first-binary.json 162413 5ab790fb7b4720",
+      "LC 191.9 unseen-second-binary 1.89 all=196/464 edit=196/464 one=191/406 several=5/58 fresh=196/464 unseen_field=98/243 open 187",
+      "LC 191.9 saved unseen-second-binary.json 161716 4df5da78e3fde5",
+      "LC 201.9 test-second-renamed 9.99 all=1076/1154 edit=501/577 keep=575/577 one=425/482 several=76/95 fresh=403/464 familiar=98/113 fresh_keep=437/439 unseen_field=203/243 open 1076",
+      "LC 201.9 saved test-second-renamed.json 398547 701781daef47ad",
+      "LC 210.2 test-second-blind 8.27 all=577/1154 edit=0/577 keep=577/577 one=0/482 several=0/95 fresh=0/464 familiar=0/113 fresh_keep=439/439 unseen_field=0/243 open 577",
+      "LC 210.2 saved test-second-blind.json 399279 b471029e29478e",
+      "LC 219.2 test-second-reverse 9.0 all=1081/1154 edit=506/577 keep=575/577 one=421/482 several=85/95 fresh=401/464 familiar=105/113 fresh_keep=437/439 unseen_field=193/243 open 1081",
+      "LC 219.2 saved test-second-reverse.json 398868 5d0f2dc88c176f",
+      "LC 228.5 test-second-opaque 9.31 all=976/1154 edit=399/577 keep=577/577 one=331/482 several=68/95 fresh=319/464 familiar=80/113 fresh_keep=439/439 unseen_field=138/243 open 971",
+      "LC 228.5 saved test-second-opaque.json 397137 3668e6ec20a007",
+      "LC 237.5 test-second-anonymous 9.02 all=696/1154 edit=119/577 keep=577/577 one=101/482 several=18/95 fresh=88/464 familiar=31/113 fresh_keep=439/439 unseen_field=30/243 open 690",
+      "LC 237.5 saved test-second-anonymous.json 396426 20e647dd0da610",
+      "LC 240.6 transfer-second-main 3.07 all=171/320 edit=171/320 one=170/304 several=1/16 fresh=171/320 unseen_field=171/320 open 170",
+      "LC 240.6 saved transfer-second-main.json 132082 2dd6b12a7cb602",
+      "LC 245.4 dev-second-main 4.83 all=625/640 edit=305/320 keep=320/320 one=254/260 several=51/60 fresh=105/112 familiar=200/208 fresh_keep=99/99 unseen_field=25/28 open 625",
+      "LC 245.4 saved dev-second-main.json 222770 6cc8e596980910",
+      "LC 249.1 fresh-base-examples 3.7 all=8/282 edit=8/282 one=8/273 several=0/9 fresh=8/282 unseen_field=8/282 open 7",
+      "LC 249.1 saved fresh-base-examples.json 114514 eec50c1f597a56",
+      "LC 258.3 test-first-main 9.2 all=1093/1154 edit=524/577 keep=569/577 one=435/482 several=89/95 fresh=416/464 familiar=108/113 fresh_keep=432/439 unseen_field=207/243 open 1093",
+      "LC 258.4 saved test-first-main.json 398874 08c5a9694dca32",
+      "LC 263.8 test-base-main 5.49 all=1/1154 edit=1/577 keep=0/577 one=1/482 several=0/95 fresh=1/464 familiar=0/113 fresh_keep=0/439 unseen_field=0/243 open 2",
+      "LC 263.8 saved test-base-main.json 394033 022d54641d505a",
+      "LC 263.8 saved complete.json 51 ce422d9e3723bd",
+      "LC 263.8 complete"
+    ]
+  },
+  "raw_hashes": {
+    "dev-base-examples": {
+      "patch": "2629877b5da488dff5b8d18cc65a44a01ce001337814230bb6b35e4642bb6c68"
+    },
+    "dev-base-main": {
+      "patch": "ecf900499e3d4666d51ead863d2e331268fc0768c0249e0d3a1687efb8eb388e"
+    },
+    "dev-first-main": {
+      "patch": "a9f610879e6c94792ceda3ca1f6ca7ca36d966a9abf82287a81af2f29f0fdcba"
+    },
+    "test-base-anonymous": {
+      "patch": "6d9192d056ce93af32d99b1c13df3658162778d0b47d908ebdad1ef449cb4878"
+    },
+    "test-base-blind": {
+      "patch": "6ca1c7eae422653579bcaeade6bb2201d26ece9b698465f567797610f6c598e9"
+    },
+    "test-base-examples": {
+      "patch": "8e8209f729388cbd432abe1323efb50fd992c13eeb6c58bf7bde46f125f786a9"
+    },
+    "test-base-main": {
+      "patch": "022d54641d505a3cba34550197e577884fb6e3568d3b2df8824819bc7d9476a3",
+      "echo": "022d54641d505a3cba34550197e577884fb6e3568d3b2df8824819bc7d9476a3"
+    },
+    "test-base-names": {
+      "patch": "d9d6a5cfde33171742499b88b9c5ee2cd3bbcca4f9f6fb20d527e38c3503c35e"
+    },
+    "test-base-opaque": {
+      "patch": "8420c728cdc6e71b30a5f3cc71161c426ec3442ed06e1651b534c598a9bc9c56"
+    },
+    "test-base-renamed": {
+      "patch": "556c6c40b941fbef65934323ed3b42400a00108f2bf2724d63aa0a25606cf6e0"
+    },
+    "test-base-reverse": {
+      "patch": "a8d94fb2e6504aac49b7e606e33a3914cec64f214286b1c9eb454f2744aeb647"
+    },
+    "test-base-useronly": {
+      "patch": "50e11d66128d1a79b190047c1e8e4678f5f100edafbc4a82fdc9a3c2abc869fb"
+    },
+    "test-first-anonymous": {
+      "patch": "e349ed60955e61e61f614d7ceafe3eacee01063ff3bcd26348acf4aaaa84a983"
+    },
+    "test-first-blind": {
+      "patch": "f8fd96fec7609e805f9cbc550cf95f66a1842d6c46f4358c8afde04fb6a12ec5"
+    },
+    "test-first-main": {
+      "patch": "08c5a9694dca32d50e0a22f5ffba9487ed5632be842335334d2cddd8554ece19",
+      "echo": "08c5a9694dca32d50e0a22f5ffba9487ed5632be842335334d2cddd8554ece19"
+    },
+    "test-first-names": {
+      "patch": "2fc70b0a8ea5da15078a5877831a5575ca18e1ff6c7f62cd7e3f039a7cd7976f"
+    },
+    "test-first-opaque": {
+      "patch": "73f0fba8ba60b4bbaa4d19240a7eb3e7b28ecdfce733d4814930966f3a677a97"
+    },
+    "test-first-renamed": {
+      "patch": "6f646aa2a695f9b4f0d95121fefd07a3a0e2eeefbd38b0bb185339bc322b0fed"
+    },
+    "test-first-reverse": {
+      "patch": "171b148e21ff056d082866302a169c8b3488d49057563dde7186dabeeaf85a7f"
+    },
+    "test-first-useronly": {
+      "patch": "74b64252889ce6c0b806e1ec42b915cb895854dbcf84db52c29538cea99cfa15"
+    },
+    "transfer-base-examples": {
+      "patch": "3b24b64fc75dc6bbd73fda9d177bddf46100b0f29396a774611b2e5b6ec0176a"
+    },
+    "transfer-base-main": {
+      "patch": "680cb3dae3f8cfc59b7fa2b1753ee2317166e6cd802b04605c8d0b79e35572a2"
+    },
+    "transfer-first-main": {
+      "patch": "f3c44440527d4f09b25987b85a9e4c72e284e7507e11dd9b06d88ad60373a9a8"
+    },
+    "contrast-first-main": {
+      "echo": "93a51f0a5df8848a67671dfa7b5266038bd65662e91070f584f0da1da7ec7010"
+    },
+    "contrast-second-main": {
+      "echo": "eb8f82be0077bc813c8a2a93972b455eee9f1f701d2daa8f98e11ebc1d25917b"
+    },
+    "dev-second-main": {
+      "echo": "6cc8e596980910546cad7efeb8785f661983f0162aa46d3284d1f65ec7ae8ac2"
+    },
+    "fresh-base-examples": {
+      "echo": "eec50c1f597a567e686e84ecd1db9f7996fede80d474184e1b1d771b22aea722"
+    },
+    "fresh-base-main": {
+      "echo": "cca77d84aef23ad9f115b300b9239f409504edf0789dc7b2ba46740245ed740c"
+    },
+    "fresh-first-main": {
+      "echo": "8a96fe29753a050b1a6dbfd68a7810f7c28228657376c87bd9031049943b0b05"
+    },
+    "fresh-second-main": {
+      "echo": "34d1dfcccf2f44fcd5df91fb79146f6892fab2fcb8672b10e9ef9a52c82a93d4"
+    },
+    "seed137-base-main": {
+      "echo": "d69513433d98eef1782ddd75a2d0837243cd3e60374e20dffe9620d6d13bdc3c"
+    },
+    "seed137-first-main": {
+      "echo": "8eda98cb50585c05d98d1e01eca3040afca5d94b1148273f3a74485f3dc6ef0c"
+    },
+    "seed137-second-main": {
+      "echo": "2cf04e791861da8613bbbe30c3cba19615527839d137b0a48002e73e1454e1f1"
+    },
+    "seed2026-base-main": {
+      "echo": "26da3fc8047e2b1325c0a8b1a175c82ee91e9884b20c852122d135f6832bab62"
+    },
+    "seed2026-first-main": {
+      "echo": "ff4b05e05f42e8cbc9d62eac1a354871e172fa594ca31a78be9c43ce2ee4678e"
+    },
+    "seed2026-second-main": {
+      "echo": "387cbd5fc28a9de82fc2527c47dc5a77af322aaa6492efd3f7a62b7ca31f5bee"
+    },
+    "seed42-base-main": {
+      "echo": "3cc23090ae3c87b632912b9cfeac30b8a6db9a2c02c9e890f9778567ad5cd1be"
+    },
+    "seed42-first-main": {
+      "echo": "6163769999b8931e3b7177436131f4e9f0013457a7f1f29e73652321b1518536"
+    },
+    "seed42-second-main": {
+      "echo": "3afa0a5063cfdcf1d7a417957bc970fb37b92422a0c14f52530182cda2b98b4b"
+    },
+    "test-second-anonymous": {
+      "echo": "20e647dd0da610909dcdd9e2cc760cbc2080b8c16afdb310a841f7b474c08fa3"
+    },
+    "test-second-blind": {
+      "echo": "b471029e29478e580178fd9ef9e874d7660bd0a3bf1d2f91be49549266e0c868"
+    },
+    "test-second-main": {
+      "echo": "cba8cdc676e1af705b44cea8ba3f658d8c7778ec596da13b00307b6000c53f3d"
+    },
+    "test-second-opaque": {
+      "echo": "3668e6ec20a0078fed42d3f029320b7beccf710aac1775da85959169d1997118"
+    },
+    "test-second-renamed": {
+      "echo": "701781daef47ad47dabaa1ddfb8883dec6e831e423eba3dce67e0bce2c24ffd2"
+    },
+    "test-second-reverse": {
+      "echo": "5d0f2dc88c176feb02f261543c180642ad734d015a80c9151d844e5999a17c4f"
+    },
+    "transfer-second-main": {
+      "echo": "2dd6b12a7cb602aa500b49091983471512151b76d3f37f1924bd00c649bb1565"
+    },
+    "unseen-base-binary": {
+      "echo": "dab3696e9bf9f8fa41872ac79c5c2a305dddad03fbf275c2b02e583adb890576"
+    },
+    "unseen-base-brief": {
+      "echo": "d9dae7d21cf14686bc5843410b8f366b9bab7f7d04261017d106ccdf4f5989a2"
+    },
+    "unseen-base-mention": {
+      "echo": "266dee537ebcf2cba67579d4803a5992634304147b321446f5c874f3fd5b640b"
+    },
+    "unseen-base-scope": {
+      "echo": "fb3dd2ef27087abe16542c22fcf16c08306593974bf8a4827554e6f6ce3838ca"
+    },
+    "unseen-first-binary": {
+      "echo": "5ab790fb7b47206e0f5e474d243daea7cecad0d7ba3266dcb54bd9c063ce8f51"
+    },
+    "unseen-first-brief": {
+      "echo": "0086dfdd29de7b6956b2c175cd815a94a2cb02f15ef5016bc4db3ada100b97f6"
+    },
+    "unseen-first-mention": {
+      "echo": "669976aaed18f815ebe735b3a918d320c3e936f98027f107003d78c04a11b774"
+    },
+    "unseen-first-scope": {
+      "echo": "1e2b389deceaceea63de6c551190c2e9b4c7303fe3d02295c13d1e1f8e18b0f6"
+    },
+    "unseen-second-binary": {
+      "echo": "4df5da78e3fde511326260083c73df36b8ec9b650e14b70c716bec7522dc1713"
+    },
+    "unseen-second-brief": {
+      "echo": "de782f017963461af0c72ff55682a53d7497f288a4f9fa6b03a77697b7c99819"
+    },
+    "unseen-second-mention": {
+      "echo": "e2a5cf5a9a8074fb9df8941fb4277c2be474f4e6205125746f1e356d2753a674"
+    },
+    "unseen-second-scope": {
+      "echo": "edd2d89a1e82435b2ba12d7f3e7267efee42f2aae455cac62a5c84b358fae2c4"
+    }
+  },
+  "similarity": {
+    "original": "99873c1ea3a361cb6d79b1194b5015ae54733836ae547279b09e1bce97df36f9",
+    "strict": "fc9d5dadafe40b81ee96840cdba5625251f01f67a1dc02a49c92d8af1607c7c0",
+    "requests": 464,
+    "retained": 297
+  }
+}
