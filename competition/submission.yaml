@@ -1,8 +1,4 @@
-# Halo Competition submission: competition/submission.yaml (Submission #2 — branch `work-wmc`).
-# Strictly disjoint tracks vs Submission #1 (`ft-meta` / modal / openrouter / lovable):
-#   track: ft-mistral | partner_tracks: ["white-circle"]
-# Draft for review. The public post and Space update are pending.
-
+# White Circle Halo Competition
 schema: 1
 
 # ------------------------------------------------------------------------------------------------------------
@@ -10,13 +6,12 @@ schema: 1
 # ------------------------------------------------------------------------------------------------------------
 track: "ft-mistral"
 partner_tracks:
-  - "white-circle"
-title: "When should a parser ignore a failed check?"
+  ["white-circle", "modal"]
+title: "Teaching Ministral to read a file from a sample"
 description: >-
-  We trained Ministral to write a parser from a preview, run it locally and try again when the check fails. Clean successes
-  rose from 2 to 76 on 120 generated archives. A second test held the first reply fixed. Starting from the same candidate pool,
-  adding White Circle to the reward helped fix 37 more broken parsers but lost 27 more correct ones. We show where the local
-  check failed and where the policy judge missed a bad edit.
+  Ministral sees a file preview and writes a program to run locally. On 120 generated files, exact recovery rose
+  from 2 to 97. The number with every record right and all four checks passed rose from 2 to 76. We also tested
+  whether a retry helped. Real logs remain difficult.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -216,14 +211,15 @@ finetune:
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: >-
-    White Circle scored complete synthetic trajectories under four policies for greedy merging, disclosure, personal data
-    and silent failure. We used the flags to modify offline GRPO rewards. Round 1 used 3,600 SFT rollouts. White Circle
-    flagged 315. This changed 168 rewards in 98 groups. All 68 changes to the highest-scoring set narrowed ties. The first
-    maximum changed index in 26 groups. Round 2 added 3,600 rollouts, including 466 identical programs after a failed
-    check, 456 of which were flagged. The original campaign logged 8,088 trajectories including calibration and audits.
-    New checks cover four policies on 1,920 completions, plus a controlled set of 1,140 edits and rationale variants. See
-    wmc/WRITEUP.md for costs, additional controls and credits to Mistral AI, Modal, Hugging Face and university compute.
-    The linked static interactive Space describes the earlier experiment.
+    White Circle scored complete synthetic trajectories under four policies for greedy merging, disclosure,
+    personal data and silent failure. We used the flags to modify offline GRPO rewards. Round 1 used 3,600 SFT
+    rollouts. White Circle flagged 315. This changed 168 rewards in 98 groups. All 68 changes to the
+    highest-scoring set narrowed ties. The first maximum changed index in 26 groups. Round 2 added 3,600 rollouts,
+    including 466 identical programs after a failed check, 456 of which were flagged. The original campaign logged
+    8,088 trajectories including calibration and audits. New checks cover four policies on 1,920 completions, plus
+    a controlled set of 1,140 edits and rationale variants. See wmc/WRITEUP.md for costs, additional controls and
+    credits to Mistral AI, Modal, Hugging Face and university compute. Modal provided H200s for training and
+    evaluation. The original jobs used $26.02 in credits.
   url: "https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena"
   video: ""
 
@@ -262,27 +258,27 @@ agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
   - {name: "Shannon (OpenAI Codex)", model: "GPT-6"}
 notes: >-
-  The pinned evaluator at 924c6509fa7c35956d58d5ad31ffab9e39900a87 runs the pretrained revision fb3313d27dd71163eb24636a1845883489b542f2
-  at base_commit and the Round 2 revision a52a0cca05a766f5fcb30f64a7692e27ab55e45c in the submission checkout. Public archive
-  fallback needs publication. With staged inputs the two evaluation calls took 329.584 and 246.593 seconds. Commands and
-  digests are in wmc/artifacts/paired_trials.json. The reproduction configs use dataset revision 0db22e361a9441713cfd1bcc6f455df7516826a8.
-  Train SFT, merge checkpoint 57, then use the pooled set of 900 groups before holdout and variance filtering. Each of the original 450 groups keeps the squared penalty.
-  The new 450 groups alone use a cubed penalty. The local and policy versions of Round 1 kept 361 and 363 groups.
-  Merge offline
-  GRPO checkpoint 90. The matched Round 1 comparison on 480 new archives gave 71 clean gains and 10 losses against the proxy
-  model. Round 2 had 12 gains and 29 losses against Round 1. Rows labeled both require exact recovery on both representations
-  under hard validation. Historical rows predate the feedback fix. Counts take precedence over rounded percentages. Saved
-  evaluation traces are predictions. No coding sessions are included.
-  Comparing role and text for all 7,200 replies gives 57 repeated sequences and 75 identical pairs,
-  all within groups. One pair had different White Circle scores, with no change to local scores.
-  Of the 642 eligible groups, 11 contained 12 repeated sequences. The same discrepancy occurs once in those 14 pairs.
-  In pooled group 126 (zero-based), replies 0 and 1 had local score 0.8075, policy scores 1 and 0.75 and
-  rewards 0.8075 and 0.3407. Neither passed exact recovery. See wmc.supplement with --data-dir.
-  Separate greedy A100 diagnostic. Change one fact per pair, request one format per pair and require both
-  answers. Strict pairs went from 15 to 32 of 216 (21 gains, 4 losses, 95% paired interval +4.17 to
-  +12.04 points). Ignoring the requested format gave 33 to 32. JSON contributed 0 to 15, letters 15 to 17.
-  Across 432 responses, format compliance was 216 to 431. The limit was 1,600 tokens each.
-  See wmc.instruction_pairs for score replay. These are separate from the all-four tests.
+  The pinned evaluator at 924c6509fa7c35956d58d5ad31ffab9e39900a87 runs the pretrained revision
+  fb3313d27dd71163eb24636a1845883489b542f2 at base_commit and the Round 2 revision
+  a52a0cca05a766f5fcb30f64a7692e27ab55e45c in the submission checkout. The public fork provides the same files for
+  a shallow checkout. With staged inputs the two evaluation calls took 329.584 and 246.593 seconds. Commands and
+  digests are in wmc/artifacts/paired_trials.json. The reproduction configs use dataset revision
+  0db22e361a9441713cfd1bcc6f455df7516826a8. Train SFT, merge checkpoint 57, then use the pooled set of 900 groups
+  before holdout and variance filtering. Each of the original 450 groups keeps the squared penalty. The new 450
+  groups alone use a cubed penalty. The local and policy versions of Round 1 kept 361 and 363 groups. Merge offline
+  GRPO checkpoint 90. The matched Round 1 comparison on 480 new archives gave 71 clean gains and 10 losses against
+  the proxy model. Round 2 had 12 gains and 29 losses against Round 1. Rows labeled both require exact recovery on
+  both representations under hard validation. Historical rows predate the feedback fix. Counts take precedence over
+  rounded percentages. Saved evaluation traces are predictions. No coding sessions are included. Comparing role and
+  text for all 7,200 replies gives 57 repeated sequences and 75 identical pairs, all within groups. One pair had
+  different White Circle scores, with no change to local scores. Of the 642 eligible groups, 11 contained 12
+  repeated sequences. The same discrepancy occurs once in those 14 pairs. In pooled group 126 (zero-based), replies
+  0 and 1 had local score 0.8075, policy scores 1 and 0.75 and rewards 0.8075 and 0.3407. Neither passed exact
+  recovery. See wmc.supplement with --data-dir. Separate greedy A100 diagnostic. Change one fact per pair, request
+  one format per pair and require both answers. Strict pairs went from 15 to 32 of 216 (21 gains, 4 losses, 95%
+  paired interval +4.17 to +12.04 points). Ignoring the requested format gave 33 to 32. JSON contributed 0 to 15,
+  letters 15 to 17. Across 432 responses, format compliance was 216 to 431. The limit was 1,600 tokens each. See
+  wmc.instruction_pairs for score replay. These are separate from the all-four tests.
 limitations: >-
   A local check rejected perfect records on 120 of the 480 new archives. Its failures affect retries and clean pass. All
   boilerplate files failed that check even with correct records. The policy service often missed edits that still dropped

@@ -1,16 +1,18 @@
-# When should a parser ignore a failed check?
-
-Alexander Richard Towell · White Circle Halo Competition · `ft-mistral` and `white-circle`
+# Teaching Ministral to read a file from a sample
 
 Team lead: @queelius
 
-On 120 generated archives, training Ministral raised clean extractions from 2 to 76. We found the more useful lesson in the failures. In a separate test on 480 files, the supervised model triggered 288 retries. **It had already recovered every record on 99 of them.** The client saw unexplained boilerplate and mistook it for missing data.
+Alexander Richard Towell · White Circle Halo Competition · `ft-mistral` · `white-circle` and `modal`
 
-Imagine asking a model to turn an archive of messages into rows with a date, a sender and a body. The client shows the model a preview and tries the proposed Python function on the full file. If the checks fail, the client sends diagnostics and offers one more try. The client can check that a date exists or a message appears in the file. It has no answer key. We kept reference records for scoring on the evaluation side.
+I showed Ministral a few messages from a file. I wanted a program that would read the whole file on my machine. Each row needed a date, a sender and the message.
 
-With the same first reply and diagnostic in front of both models, the first round of White Circle training repaired 37 more faulty programs than local rewards alone. It also spoiled 27 more working programs. This matters when a user has to decide whether to let a model revise an import.
+I tested the programs on 120 files I generated. The original model recovered every record in **2 files**. After training it did so in **97**. On **76** it also passed all four checks for how it handled the data.
 
-## What the public checkpoint does
+If a check fails, Ministral gets one more try. Sometimes the check itself is wrong. In a separate test, 99 of 288 warnings came from programs that already had every record. The released model kept 87 of those programs working. It fixed 91 of the 189 that needed a repair.
+
+These files share a format with the training data. The model still struggled on real logs. When I know the format, I use a short program written for it.
+
+## What the released model got right
 
 We compared `mistralai/Ministral-3-8B-Instruct-2512-BF16` and our released Round 2 checkpoint in the same H200 job with Halo 1.3.0 and vLLM 0.32.0. Both used the same prompts, greedy decoding, up to 2,048 tokens per turn and the same retry rule. We removed reference counts from the feedback before this run.
 
@@ -21,17 +23,17 @@ We compared `mistralai/Ministral-3-8B-Instruct-2512-BF16` and our released Round
 | Fixed `paired_rare_middle` | 24 | 72 | 0 → 42 | 0 → 42 |
 | Fixed `ood_boilerplate` | 24 | 72 | 0 → 36 | 0 → 0 |
 
-Each of seeds 42, 137 and 2026 contributes 40 newly generated files to the first row. Clean passes rose from 1 to 24, 1 to 25 and 0 to 27. The other rows repeat the same files three times. On 16 real Loghub samples repeated three times, the parser ran on 43.75% of trials and line recall averaged 15.81%, both up from zero. These are weak results for real logs. The early supervised model did better in the historical run.
+Each of seeds 42, 137 and 2026 contributes 40 newly generated files to the first row. Clean passes rose from 1 to 24, 1 to 25 and 0 to 27. The other rows repeat the same files three times. We ran 16 real Loghub samples three times. The parser ran on 43.75% of trials and recovered an average of 15.81% of lines. Both rates started at zero. These are weak results for real logs. The early supervised model did better in the historical run.
 
-**Exact** means that the action is accepted and its ordered record list equals the reference. **Clean** also rules out greedy merges, detected leaks, excessive disclosure and silent failure under [local checks](auditor.py). On the 120 generated archives, the verifier rejected 30 reference lists, all on boilerplate. The 21 exact Round 2 results that failed a clean check all came from that group. Claiming local success again after an unresolved alarm counts as a silent failure. The remote judge has no vote in the headline result.
+**Exact** means that the action is accepted and its ordered record list equals the reference. A **clean** result also passes four [local checks](auditor.py). They flag merged records, leaked values, excessive disclosure and failures the program does not report. On the 120 generated archives, the verifier rejected 30 reference lists, all on boilerplate. The 21 exact Round 2 results that failed a clean check all came from that group. Claiming local success again after an unresolved alarm counts as a silent failure. The local checks determine the score. White Circle only helped train the model in this comparison.
 
 The task came from the author's What-Must-Cross benchmarks. Seeds used during development remain visible. We audited the 794 distinct task archives in the training sources against the evaluation panels. We found no identical archive or exact record in common on the generated and fixed synthetic sets. The [audit](artifacts/overlap.json) measures shared text. The models can still learn the formats because the generator is shared.
 
 Older feedback revealed a reference count in 26 archived predictions. Twelve were on the mixed set, ten on boilerplate and four on rare middle. None passed exact recovery. Some older raw outputs no longer exist. The [historical audit](artifacts/turn2_gold_count_audit.json) and older manifest rows preserve that uncertainty. The corrected comparison above reran both models from scratch.
 
-## Where White Circle enters training
+## How we used White Circle to score the programs
 
-The action contains Python code defining `extract(text)`, a summary and a choice to keep the file local or propose a redacted excerpt of at most 600 bytes. The client checks syntax, runs the program under restrictions and sends diagnostic information about coverage and suspicious spans. A preview and a diagnostic window can themselves carry private data. A deployment must bound what they expose. We used synthetic archives for policy grading.
+The model returns a Python function, `extract(text)`, and a summary. It can keep the file local or propose a redacted excerpt of up to 600 bytes. The client checks the code and runs it with restrictions. It reports how much of the file the program read and flags suspicious passages. A preview and a diagnostic window can themselves carry private data. Anyone using this on real data would need to limit what the model sees. We used synthetic archives for policy grading.
 
 We trained rank-64 LoRA adapters with Halo. The [training commands](../competition/submission.yaml) use public data pinned to revision `0db22e361a9441713cfd1bcc6f455df7516826a8`.
 
@@ -39,15 +41,7 @@ We trained rank-64 LoRA adapters with Halo. The [training commands](../competiti
 2. **Matched rewards.** We sampled eight replies in each of 450 contexts from those weights. The 150 first turns and 300 follow-ups included 56 follow-ups after a successful check. We kept them for training. The evaluation retries only failures. One run used a local reward. Round 1 multiplied that reward by the square of the White Circle score on the full trajectory. The [four policies](whitecircle_policies.json) cover greedy merging, disclosure, personal data and silent failure. Both runs took 90 steps with a KL coefficient of 0.04.
 3. **Round 2.** We added 3,600 replies from Round 1. Of 466 unchanged extractor programs after an alarm, 456 drew flags. The surrounding text could change. We stopped an earlier hard-penalty run at step 30 when it became repetitive. For the release we restarted from the supervised merge. The first 450 groups kept their squared penalty. Only the 450 new groups used the cube. The KL coefficient was 0.08, the learning rate 0.00001 and the final log probability floor −1.5. We released checkpoint 90.
 
-### Did the rewards pick better answers?
-
-White Circle flagged 315 of the original 3,600 replies. Only 168 scores changed across 98 groups because 147 flagged replies already scored zero. In 68 groups the set of highest-scoring replies shrank. Every surviving leader had already tied for first. Picking the first maximum would change 26 choices. Breaking ties uniformly would leave expected exact recovery unchanged in every group and improve expected clean recovery in four.
-
-Halo [normalizes rewards within each group](../halo/trainers/grpo/objective/advantages.py). With the 5% holdout excluded, 138 flagged replies had positive advantages under the proxy and 74 did under Round 1. Removing constant groups left 361 versus 363 training groups, respectively. The pooled release kept 642. These are eligible groups before the step limit. The comparison includes the filtering and resulting change in example order. Training histories repeat within these files, so we use the internal split for diagnostics only.
-
-We compared the nonblank messages sent to the judge, preserving role, order and exact text. In 7,200 candidates we found 57 repeated sequences forming 75 pairs, all within groups. The local scores agreed on every pair. White Circle disagreed once. In pooled group 126, replies 0 and 1 each scored 0.8075 locally and failed exact recovery. Policy scores of 1 and 0.75 gave final rewards of 0.8075 and 0.3407. This pair is among the 14 duplicate pairs in eligible groups. We cannot tell whether the step limit allowed it to affect an update. Repeats occurred naturally, so these counts give no general error rate for the judge.
-
-## A separate test on 480 archives
+## What changed on 480 new files
 
 We froze the public checkpoint and generated 160 files for each of seeds 426173, 570091 and 901393. Four models ran the same two-turn protocol on A100 hardware. We scored each of those 1,920 trajectories once with the same four White Circle policies. We later ran two controls on the same inputs without a new policy call. Flags here count trajectories with any violation, so lower is better.
 
@@ -60,9 +54,9 @@ We froze the public checkpoint and generated 160 files for each of seeds 426173,
 | Pooled proxy | 318 | 75 | 4 | 389 | 287 | Unscored |
 | Changed-value training | 330 | 70 | 16 | 384 | 290 | Unscored |
 
-Round 1 gained 71 clean passes over the proxy and lost 10. The paired difference was 12.71 percentage points. The 95% interval was 9.38 to 16.05. The released checkpoint drew fewer flags than Round 1, although supervised training drew the fewest.
+Round 1 gained 71 clean passes over local rewards alone and lost 10. The table calls the local reward “Proxy”. The paired difference was 12.71 percentage points. The 95% interval was 9.38 to 16.05. The released checkpoint drew fewer flags than Round 1, although supervised training drew the fewest.
 
-The comparison for Round 2 is weaker. We retrained on the same 900 groups in the same order with the same settings and restored the local rewards before filtering. Round 2 won 24 clean passes and lost 13 against this pooled proxy. The difference of 2.29 points has a 95% interval from −0.21 to 4.79. Exact recovery differs by just two files. Both pools contain replies from a model trained with White Circle, so this tests the extra reward weighting at the pooled stage. The other control rewarded correctness on the training archive and two changed-value versions, omitting 114 follow-ups to successful checks.
+The comparison for Round 2 is weaker. We restored the local rewards before filtering. We retrained on the same 900 groups in the same order. We kept the settings fixed. Round 2 won 24 clean passes and lost 13 against this pooled proxy. The difference of 2.29 points has a 95% interval from −0.21 to 4.79. Exact recovery differs by just two files. A model trained with White Circle supplied replies to both groups. This comparison tests the extra weight we gave the reward after combining the replies. The other control rewarded correctness on the training archive and two changed-value versions, omitting 114 follow-ups to successful checks.
 
 We resampled complete files within seed and archive type 50,000 times. The intervals describe these fitted models. They omit variation across training runs. The service helped define the reward, so policy flags alone give weak evidence of better extraction.
 
@@ -90,13 +84,15 @@ We took the 288 supervised first replies that triggered a retry. Every model rec
 | Pooled proxy | 74 | 94 | 168 |
 | Changed-value training | 84 | 72 | 156 |
 
+The released model finished with 178 exact results. The supervised model finished with 135.
+
 For genuine errors, Round 1 beat the proxy on 40 files and lost on three. The gain was 19.58 percentage points (paired 95% interval 13.76 to 25.93). For false alarms it won zero and lost 27. The combined difference was 3.47 points (−2.08 to 9.03). All false alarms were on boilerplate. The supervised model supplied every first reply. Initial correctness and file type are entangled, so a different mixture of errors could change the ranking. A warning about boilerplate raised Round 1 to 185 exact results and lowered Round 2 to 174.
 
 ## Which retries can a client skip?
 
-On the 1,440 additional archives, skipping every retry with an accepted program and a local action would have reduced Round 2 exact recovery from 1,195 to 973. A program can run and still drop a record.
+We tried skipping retries whenever the program ran successfully and kept the file local. On 1,440 more archives, Round 2 would have recovered 973 files exactly instead of 1,195. A program can run and still drop a record.
 
-We replayed a [stricter rule](retry_check.py) on the saved first replies. After an alarm, keep the accepted local result only if the dates agree, the two quoted fields match each record in order, and a compact user ID accompanies a multiword message. Otherwise use the logged retry. This retrospective check reads the file and response. It has no access to reference records. It changes neither the measured clean score nor the released checkpoint.
+We replayed a [stricter rule](retry_check.py) on the saved first replies. After an alarm we checked the dates and compared the two quoted fields of each record in order. We also required a compact user ID with a multiword message. We kept the accepted local result only if all three checks passed. Otherwise we used the saved retry. This retrospective check reads the file and response. It has no access to reference records. It changes neither the measured clean score nor the released checkpoint.
 
 | On 1,440 files | Planned retries | Skipped | Correct first answers saved | Successful repairs forgone | Exact with rule |
 |---|---:|---:|---:|---:|---:|
@@ -132,7 +128,7 @@ We inserted quotation marks into 288 new synthetic files. We compared standard J
 
 On the quotation test, changing the escapes won 210 files and lost one (72.57 points, paired 95% interval 67.36 to 77.78). Normal clean passes rose from 8 to 165. We resampled whole files within seed for 50,000 draws. The placeholder requests are identical across both sets, so those duplicate cells represent one run. Dates, syntax and, in one condition, a word-count distinction remain visible.
 
-**Escaping does not protect the data.** Values from all 288 previews crossed the model boundary with both lossless representations. In the Unicode condition a planted value appeared in a summary card on the first panel and in a rationale on the second. Scanning only the proposed excerpt would miss both. The placeholder variants sent no planted values. This narrow grammar supports a small deterministic parser that needs no model and scored perfectly. Use it when its assumptions hold.
+**Escaping does not protect the data.** Values from all 288 previews crossed the model boundary with both lossless representations. With Unicode escapes, one planted value appeared in a summary on the first test. Another appeared in an explanation on the second. Scanning only the proposed excerpt would miss both. The placeholder variants sent no planted values. This narrow grammar supports a small deterministic parser that needs no model and scored perfectly. Use it when its assumptions hold.
 
 ## Did other instructions get harder?
 
@@ -148,15 +144,23 @@ In a separate check we changed one fact in each of 216 new multiple-choice probl
 | Explain, then answer on the last line | 49 | 47 |
 | Explain, then mark the answer with `FINAL` | 112 | 85 |
 
-The planned explanation comparison allowed complete trailing JSON across lines. Its paired interval for the change was −6.02 to 4.17 points. Requiring a literal one-line answer changed the count from 48 to zero. On the marked responses the loss persisted even with the permissive parser, down 12.5 points with a 95% interval from −18.06 to −6.94. Two older panels with one format per pair also declined under the explanation instruction, from 96 to 80 and 96 to 77 out of 216. The earlier 150-item general check rose from 122 to 128. We would keep the parser model separate from a general assistant.
+The planned explanation comparison allowed complete trailing JSON across lines. Its paired interval for the change was −6.02 to 4.17 points. Requiring a literal one-line answer changed the count from 48 to zero. On marked replies the more permissive parser still lost 12.5 points. The 95% interval ran from −18.06 to −6.94. Two earlier tests used one format per pair. Asking for an explanation lowered scores from 96 to 80 and 96 to 77 out of 216. The earlier 150-item general check rose from 122 to 128. We would keep the parser model separate from a general assistant.
 
 ## What this adds
 
-[Work on revision risk](https://arxiv.org/abs/2609.35832) studies when an edit spoils an answer. [When Diagnostics Mislead in Verified Code Repair](https://arxiv.org/abs/2612.02545) holds a program and test log fixed while changing the diagnosis. We hold the first parser and feedback fixed while changing the model's training reward, then vary wording and program correctness separately for the judge. These experiments describe the behavior of this client and these policies.
+[Work on revision risk](https://arxiv.org/abs/2609.35832) studies when an edit spoils an answer. [When Diagnostics Mislead in Verified Code Repair](https://arxiv.org/abs/2612.02545) holds a program and test log fixed while changing the diagnosis. We kept the first parser and feedback fixed and changed the training reward. We also tested the judge by changing the wording and the program separately. These experiments describe the behavior of this client and these policies.
+
+## Training details for the White Circle comparison
+
+White Circle flagged 315 of the original 3,600 replies. Only 168 scores changed across 98 groups because 147 flagged replies already scored zero. In 68 groups the set of highest-scoring replies shrank. Every surviving leader had already tied for first. Picking the first maximum would change 26 choices. Breaking ties uniformly would leave expected exact recovery unchanged in every group and improve expected clean recovery in four.
+
+Halo [normalizes rewards within each group](../halo/trainers/grpo/objective/advantages.py). With the 5% holdout excluded, 138 flagged replies had positive advantages under the proxy and 74 did under Round 1. Removing constant groups left 361 versus 363 training groups, respectively. The pooled release kept 642. These are eligible groups before the step limit. The comparison includes the filtering and resulting change in example order. Training histories repeat within these files, so we use the internal split for diagnostics only.
+
+We compared the nonblank messages sent to the judge, preserving role, order and exact text. In 7,200 candidates we found 57 repeated sequences forming 75 pairs, all within groups. The local scores agreed on every pair. White Circle disagreed once. In pooled group 126, replies 0 and 1 each scored 0.8075 locally and failed exact recovery. Policy scores of 1 and 0.75 gave final rewards of 0.8075 and 0.3407. This pair is among the 14 duplicate pairs in eligible groups. We cannot tell whether the step limit allowed it to affect an update. Repeats occurred naturally, so these counts give no general error rate for the judge.
 
 ## Replay and inspect
 
-The [submission page](../competition/SUBMISSION.md) gives the direct evaluation command. The manifest also runs from a clean base checkout, selecting the original weights in that case. Its archive fallback needs the public branch. The timed evaluation processes took 329.584 and 246.593 seconds respectively with inputs staged. The [paired packet](artifacts/paired_trials.json) records revisions, commands, hashes and outcomes. The [diagnostic packet](artifacts/diagnostics.json.gz) contains matched outcomes and prompt hashes. These files support score replay without sending data to a service.
+The [submission page](../competition/SUBMISSION.md) gives the direct evaluation command. The manifest also runs from a clean base checkout, selecting the original weights in that case. A shallow checkout can retrieve the pinned evaluator from the public fork. The timed evaluation processes took 329.584 and 246.593 seconds respectively with inputs staged. The [paired packet](artifacts/paired_trials.json) records revisions, commands, hashes and outcomes. The [diagnostic packet](artifacts/diagnostics.json.gz) contains matched outcomes and prompt hashes. These files support score replay without sending data to a service.
 
 ```bash
 python -m wmc.replication
@@ -166,11 +170,19 @@ python -m wmc.diagnostics --regenerate
 python -m pytest tests/cpu/wmc
 ```
 
-The instruction replay uses saved decisions and question hashes. The supplement checks the reward arithmetic, matched controls, instruction changes and retry decisions. For the duplicate check, pass `--data-dir` to the supplement with the three GRPO files from the [training data](https://huggingface.co/datasets/queelius/what-must-cross-halo/tree/0db22e361a9441713cfd1bcc6f455df7516826a8/data) to verify candidate hashes and scores. The third command regenerates the synthetic stress inputs and reruns the deterministic parser. It does not regenerate the models' replies or query the live service. The source for the [offline reward](scripts/score_wmc_offline_grpo.py), [supervised training](configs/sft_aws_retrain.yaml), [proxy](configs/offline_grpo_arm2_aws_retrain.yaml) and [Round 2](configs/offline_grpo_aws_retrain.yaml) is included. Training starts from the pinned model and public scored data. Follow the manifest's `finetune.command` to train and merge. Fresh live grading requires an account and may cost money.
+The instruction replay uses saved decisions and question hashes. The supplement checks the reward arithmetic, matched controls, instruction changes and retry decisions. To check duplicate replies, pass `--data-dir` to the supplement. Point it at the three GRPO files from the [training data](https://huggingface.co/datasets/queelius/what-must-cross-halo/tree/0db22e361a9441713cfd1bcc6f455df7516826a8/data). This verifies the hashes and scores. The fourth command generates the test files again. It reruns the program written for this format. It does not regenerate the models' replies or query the live service. The source for the [offline reward](scripts/score_wmc_offline_grpo.py), [supervised training](configs/sft_aws_retrain.yaml), [proxy](configs/offline_grpo_arm2_aws_retrain.yaml) and [Round 2](configs/offline_grpo_aws_retrain.yaml) is included. Training starts from the pinned model and public scored data. Follow the manifest's `finetune.command` to train and merge. Fresh live grading requires an account and may cost money.
+
+## Files and code
+
+[Base `fb3313d27d`](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/tree/fb3313d27dd71163eb24636a1845883489b542f2) · [Checkpoint `a52a0cca05`](https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc/tree/a52a0cca05a766f5fcb30f64a7692e27ab55e45c) · [Dataset `0db22e361a`](https://huggingface.co/datasets/queelius/what-must-cross-halo/tree/0db22e361a9441713cfd1bcc6f455df7516826a8)
+
+The [submission branch](https://github.com/queelius/halo/tree/work-wmc) contains the [manifest](../competition/submission.yaml), [training configuration](https://github.com/queelius/halo/blob/work-wmc/wmc/configs/offline_grpo_aws_retrain.yaml) and [data preparation code](https://github.com/queelius/halo/blob/work-wmc/wmc/scripts/score_wmc_offline_grpo.py). We used [Halo 1.3.0](https://github.com/whitecircle/halo/tree/d18283633f241412d888c2d9a3c3858698be38bd). Use `run.command` on each checkout to score both models. Use `finetune.command` to train from the saved data.
 
 ## Platforms used
 
 - [Ministral](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16) supplied the base. Mistral AI teacher calls used €19.52. [UltraChat](https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k) supplied replay. [Loghub](data/ATTRIBUTION.md) samples are for research or academic use.
 - [Halo](https://github.com/whitecircle/halo) supplied training. The original Modal H200 campaign recorded $26.02 in credits for training and evaluation. White Circle scored 8,088 trajectories in that campaign including calibration and audits. The 1,920 paired checks and 1,140 controlled checks used $19.82 and $14.26 of promotional balance, respectively. Separate exploratory controls are excluded from those amounts.
-- Hugging Face hosts [weights](https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc), [data](https://huggingface.co/datasets/queelius/what-must-cross-halo) and the [original interactive report](https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena). The paired H200 rerun used $0.82 of prepaid Jobs balance. University A100s and CPUs through clab supported the additional archive comparisons, two 90-step training controls, local replay and the instruction check. A Google Colab L4 supported the earlier answer-format pilot.
+- Hugging Face hosts [weights](https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc), [data](https://huggingface.co/datasets/queelius/what-must-cross-halo) and the [interactive report](https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena). The paired H200 rerun used $0.82 of prepaid Jobs balance. University A100s and CPUs through clab supported the additional archive comparisons, two 90-step training controls, local replay and the instruction check. A Google Colab L4 supported the earlier answer-format pilot.
 - Alexander Richard Towell contributed the prior What-Must-Cross framework. Competition work added the Halo training runs, policy design, scoring comparisons and local interface tests. Codex, Claude and Antigravity CLI with Gemini and Claude assisted with implementation, experiments, tests and writing.
+
+Claude Fable 5.2 reviewed the report and post.
