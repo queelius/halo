@@ -36,7 +36,7 @@ Alexander Richard Towell, SIUE, with substantial assistance from Claude, Codex a
 
 Modal supplied the training hardware.
 
-[Public writeup](https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-gemma) · [Checkpoint](https://huggingface.co/queelius/gemma-4-26b-a4b-prepend-ast-witness) · [Data](https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo)
+[X post](https://x.com/queelius/status/2132191951684321533) · [Public writeup](https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-gemma) · [Checkpoint](https://huggingface.co/queelius/gemma-4-26b-a4b-prepend-ast-witness) · [Data](https://huggingface.co/datasets/queelius/witness-rl-gemma4-halo)
 
 ## Acknowledgment
 

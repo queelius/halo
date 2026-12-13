@@ -326,7 +326,7 @@ finetune:
   eval_command: >-
     python3 -m witness_rl.reader_infer --model queelius/gemma-4-26b-a4b-prepend-ast-witness --studies heldout transfer --output-dir "$(mktemp -d)"
   eval_data: "https://github.com/queelius/halo/tree/work-gemma/witness_rl"
-  post: ""
+  post: "https://x.com/queelius/status/2132191951684321533"
 
 partner:
   used: >-
@@ -335,7 +335,7 @@ partner:
   url: "https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena"
   video: ""
 
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/queelius/verification-stack"
