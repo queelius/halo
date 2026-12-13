@@ -125,3 +125,7 @@ def test_recorded_channel_experiment():
     dummy["exposed"]["user"] = True
     with pytest.raises(ValueError):
         channel_stats.analyze(rows, draws=10)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

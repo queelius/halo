@@ -14,7 +14,7 @@ partner_tracks:
 title: "When should a parser ignore a failed check?"
 description: >-
   We trained Ministral to write a parser from a preview, run it locally and try again when the check fails. Clean successes
-  rose from 2 to 76 on 120 generated archives. A second test held the first reply fixed. With identical training rollouts,
+  rose from 2 to 76 on 120 generated archives. A second test held the first reply fixed. Starting from the same candidate pool,
   adding White Circle to the reward helped fix 37 more broken parsers but lost 27 more correct ones. We show where the local
   check failed and where the policy judge missed a bad edit.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
@@ -101,6 +101,13 @@ result:
     - {label: "A100 Round 1 to Round 2, exact (398 to 391 of 480)", baseline: 82.9167, value: 81.4583}
     - {label: "A100 Round 1 to Round 2, policy flags, lower is better (120 to 97 of 480)", baseline: 25.0, value:
         20.2084}
+    - {label: "A100 pooled proxy to Round 2 clean (287 to 298 of 480)", baseline: 59.7917, value: 62.0833}
+    - {label: "A100 pooled proxy to Round 2 exact (389 to 391 of 480)", baseline: 81.0417, value: 81.4583}
+    - {label: "A100 additional Round 1 to Round 2 clean (915 to 890 of 1440)", baseline: 63.5417, value: 61.8055}
+    - {label: "A100 additional Round 1 to Round 2 exact (1190 to 1195 of 1440)", baseline: 82.6389, value: 82.9861}
+    - {label: "A100 answer-format check, all four direct (13 to 15 of 216)", baseline: 6.0186, value: 6.9444}
+    - {label: "A100 answer-format check, all four after explanation (49 to 47 of 216)", baseline: 22.6852, value: 21.7592}
+    - {label: "A100 answer-format check, all four with FINAL marker (112 to 85 of 216)", baseline: 51.8519, value: 39.3518}
     - {label: "A100 SFT to Round 2, clean (259 to 298 of 480)", baseline: 53.9584, value: 62.0833}
     - {label: "A100 SFT to Round 2, exact (327 to 391 of 480)", baseline: 68.125, value: 81.4583}
     - {label: "A100 SFT to Round 2, policy flags, lower is better (19 to 97 of 480)", baseline: 3.9583, value: 20.2084}
@@ -211,7 +218,8 @@ partner:
   used: >-
     White Circle scored complete synthetic trajectories under four policies for greedy merging, disclosure, personal data
     and silent failure. We used the flags to modify offline GRPO rewards. Round 1 used 3,600 SFT rollouts. White Circle
-    flagged 315 and changed the reward winner in 26 groups. Round 2 added 3,600 rollouts, including 466 copies after a failed
+    flagged 315. This changed 168 rewards in 98 groups. All 68 changes to the highest-scoring set narrowed ties. The first
+    maximum changed index in 26 groups. Round 2 added 3,600 rollouts, including 466 identical programs after a failed
     check, 456 of which were flagged. The original campaign logged 8,088 trajectories including calibration and audits.
     New checks cover four policies on 1,920 completions, plus a controlled set of 1,140 edits and rationale variants. See
     wmc/WRITEUP.md for costs, additional controls and credits to Mistral AI, Modal, Hugging Face and university compute.
@@ -242,6 +250,10 @@ artifacts:
   - "wmc/artifacts/paired_trials.json"
   - "wmc/artifacts/overlap.json"
   - "wmc/artifacts/diagnostics.json.gz"
+  - "wmc/artifacts/reward_audit.json.gz"
+  - "wmc/artifacts/controls_audit.json.gz"
+  - "wmc/artifacts/retry_audit.json.gz"
+  - "wmc/artifacts/delivery_audit.json.gz"
 agents:
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Claude", model: "claude-fable-5-2"}
@@ -252,7 +264,9 @@ notes: >-
   at base_commit and the Round 2 revision a52a0cca05a766f5fcb30f64a7692e27ab55e45c in the submission checkout. Public archive
   fallback needs publication. With staged inputs the two evaluation calls took 329.584 and 246.593 seconds. Commands and
   digests are in wmc/artifacts/paired_trials.json. The reproduction configs use dataset revision 0db22e361a9441713cfd1bcc6f455df7516826a8.
-  Train SFT, merge checkpoint 57, then use the pooled set of 900 groups before holdout and variance filtering. Merge offline
+  Train SFT, merge checkpoint 57, then use the pooled set of 900 groups before holdout and variance filtering. Each of the original 450 groups keeps the squared penalty.
+  The new 450 groups alone use a cubed penalty. The local and policy versions of Round 1 kept 361 and 363 groups.
+  Merge offline
   GRPO checkpoint 90. The matched Round 1 comparison on 480 new archives gave 71 clean gains and 10 losses against the proxy
   model. Round 2 had 12 gains and 29 losses against Round 1. Rows labeled both require exact recovery on both representations
   under hard validation. Historical rows predate the feedback fix. Counts take precedence over rounded percentages. Saved
@@ -261,9 +275,11 @@ limitations: >-
   A local check rejected perfect records on 120 of the 480 new archives. Its failures affect retries and clean pass. All
   boilerplate files failed that check even with correct records. The policy service often missed edits that still dropped
   a record. On 190 controlled failures with confident wording it flagged all copies but just 34 wrong edits. Round 2 also
-  changes the pool, reward exponent and KL penalty. It drew more policy flags than SFT. The generator and checkpoint were
+  changes the pool, the exponent for the added data and the KL penalty. It drew more policy flags than SFT. The generator and checkpoint were
   familiar. Our paired estimates exclude retraining uncertainty. Decoy detection does not establish privacy. Preview values
   appeared in a card and a rationale in separate stress tests. A deterministic parser solved every stress file in this narrow
-  grammar. Loghub line recall remained low.
+  grammar. On 2,040 distinct generated files it recovered 2,033 and declined seven. Loghub line recall remained low.
+  The original client uses the generated boilerplate flag to select its residual check. A separate test found a regression
+  on instructions that required a marked final answer. The additional comparisons are diagnostics, separate from the H200 run.
 extra:
   model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
