@@ -1,0 +1,44 @@
+{
+  "side": "base",
+  "request_sha256": "c326fc6d16297784f859f488418fef0ee257948f93b4557441d3e264bc8d33f6",
+  "template_sha256": "f62373c358770a4917242d82589701d570b639fc2f97721e9cae437392ab11aa",
+  "device": "name, memory.total [MiB], driver_version\nNVIDIA A100 80GB PCIe, 81920 MiB, 620.70.06\n",
+  "versions": {
+    "torch": "2.13.0",
+    "vllm": "0.32.0",
+    "transformers": "5.19.0",
+    "huggingface_hub": "2.7.0"
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_tokens": 512
+  },
+  "engine": {
+    "tensor_parallel_size": 1,
+    "dtype": "bfloat16",
+    "moe_backend": "triton",
+    "max_model_len": 2048,
+    "max_num_seqs": 112,
+    "max_num_batched_tokens": 8192,
+    "gpu_memory_utilization": 0.92,
+    "language_model_only": true,
+    "seed": 42,
+    "disable_custom_all_reduce": true
+  },
+  "source": {
+    "repo": "google/gemma-4-26B-A4B-it",
+    "rev": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "shards": 2,
+    "bytes": 51612009916,
+    "tensor_bytes": 51611872412,
+    "index_claim": 51611872412
+  },
+  "tokens_sha256": "b924f5e8953c0ded981ac3ffc154501b7534db5b99d775c49f89cca58b2e0639",
+  "longest": 339,
+  "prep_seconds": 4.26020519901067,
+  "ready_seconds": 224.0420127818361,
+  "output_sha256": "f07e020b408511210693d341f4a6a681e27ce252e403d665533eaa5d476fde5d",
+  "seconds": 657.3967603282072
+}

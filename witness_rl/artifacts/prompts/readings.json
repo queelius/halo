@@ -1,0 +1,792 @@
+{
+  "1016": {
+    "issue": "",
+    "reading": "138",
+    "reference": "138"
+  },
+  "1021": {
+    "issue": "",
+    "reading": "36",
+    "reference": "36"
+  },
+  "1022": {
+    "issue": "",
+    "reading": "12",
+    "reference": "12"
+  },
+  "1035": {
+    "issue": "include both endpoints",
+    "reading": "40",
+    "reference": "35"
+  },
+  "1038": {
+    "issue": "gross or incremental pay",
+    "reading": "4",
+    "reference": "4"
+  },
+  "1039": {
+    "issue": "",
+    "reading": "160",
+    "reference": "160"
+  },
+  "1045": {
+    "issue": "",
+    "reading": "420",
+    "reference": "420"
+  },
+  "1048": {
+    "issue": "compound or straight line",
+    "reading": "9860.78",
+    "reference": "7400"
+  },
+  "1062": {
+    "issue": "",
+    "reading": "482",
+    "reference": "482"
+  },
+  "1067": {
+    "issue": "dollars or cents",
+    "reading": "245",
+    "reference": "245"
+  },
+  "1082": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "1092": {
+    "issue": "",
+    "reading": "1080",
+    "reference": "1080"
+  },
+  "1094": {
+    "issue": "",
+    "reading": "25",
+    "reference": "25"
+  },
+  "1105": {
+    "issue": "",
+    "reading": "40",
+    "reference": "40"
+  },
+  "1107": {
+    "issue": "",
+    "reading": "360",
+    "reference": "360"
+  },
+  "1117": {
+    "issue": "minutes or seconds",
+    "reading": "9",
+    "reference": "9"
+  },
+  "1124": {
+    "issue": "",
+    "reading": "64",
+    "reference": "64"
+  },
+  "1129": {
+    "issue": "",
+    "reading": "8",
+    "reference": "8"
+  },
+  "1133": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "1140": {
+    "issue": "",
+    "reading": "27",
+    "reference": "27"
+  },
+  "1153": {
+    "issue": "",
+    "reading": "20",
+    "reference": "20"
+  },
+  "1161": {
+    "issue": "original vs current land",
+    "reading": "140",
+    "reference": "170"
+  },
+  "1165": {
+    "issue": "",
+    "reading": "1248",
+    "reference": "1248"
+  },
+  "1188": {
+    "issue": "",
+    "reading": "24",
+    "reference": "24"
+  },
+  "1202": {
+    "issue": "",
+    "reading": "19",
+    "reference": "19"
+  },
+  "1214": {
+    "issue": "",
+    "reading": "5",
+    "reference": "5"
+  },
+  "1215": {
+    "issue": "",
+    "reading": "36",
+    "reference": "36"
+  },
+  "1217": {
+    "issue": "",
+    "reading": "75",
+    "reference": "75"
+  },
+  "1240": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "1287": {
+    "issue": "",
+    "reading": "84",
+    "reference": "84"
+  },
+  "1288": {
+    "issue": "hours or minutes",
+    "reading": "34",
+    "reference": "34"
+  },
+  "1294": {
+    "issue": "",
+    "reading": "36",
+    "reference": "36"
+  },
+  "1309": {
+    "issue": "",
+    "reading": "2180",
+    "reference": "2280"
+  },
+  "1310": {
+    "issue": "",
+    "reading": "64",
+    "reference": "64"
+  },
+  "1314": {
+    "issue": "",
+    "reading": "8",
+    "reference": "8"
+  },
+  "1317": {
+    "issue": "",
+    "reading": "5",
+    "reference": "5"
+  },
+  "154": {
+    "issue": "",
+    "reading": "272",
+    "reference": "272"
+  },
+  "155": {
+    "issue": "",
+    "reading": "280",
+    "reference": "280"
+  },
+  "157": {
+    "issue": "",
+    "reading": "80",
+    "reference": "80"
+  },
+  "163": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "183": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "187": {
+    "issue": "simple or compound",
+    "reading": "106",
+    "reference": "106"
+  },
+  "193": {
+    "issue": "",
+    "reading": "24",
+    "reference": "24"
+  },
+  "209": {
+    "issue": "",
+    "reading": "145",
+    "reference": "145"
+  },
+  "214": {
+    "issue": "",
+    "reading": "8",
+    "reference": "8"
+  },
+  "234": {
+    "issue": "own or household consumption",
+    "reading": "14",
+    "reference": "21"
+  },
+  "240": {
+    "issue": "",
+    "reading": "21",
+    "reference": "21"
+  },
+  "241": {
+    "issue": "books or readings",
+    "reading": "3",
+    "reference": "6"
+  },
+  "242": {
+    "issue": "",
+    "reading": "3",
+    "reference": "3"
+  },
+  "244": {
+    "issue": "",
+    "reading": "20",
+    "reference": "20"
+  },
+  "250": {
+    "issue": "",
+    "reading": "17",
+    "reference": "17"
+  },
+  "252": {
+    "issue": "both days or today",
+    "reading": "73",
+    "reference": "73"
+  },
+  "255": {
+    "issue": "inconsistent stall counts",
+    "reading": "192",
+    "reference": "192"
+  },
+  "259": {
+    "issue": "",
+    "reading": "168",
+    "reference": "168"
+  },
+  "267": {
+    "issue": "total heating or next interval",
+    "reading": "51",
+    "reference": "91"
+  },
+  "271": {
+    "issue": "",
+    "reading": "20",
+    "reference": "20"
+  },
+  "282": {
+    "issue": "",
+    "reading": "195",
+    "reference": "195"
+  },
+  "284": {
+    "issue": "",
+    "reading": "360",
+    "reference": "360"
+  },
+  "299": {
+    "issue": "",
+    "reading": "31800",
+    "reference": "31800"
+  },
+  "301": {
+    "issue": "",
+    "reading": "8",
+    "reference": "8"
+  },
+  "306": {
+    "issue": "",
+    "reading": "5",
+    "reference": "10"
+  },
+  "307": {
+    "issue": "",
+    "reading": "16",
+    "reference": "16"
+  },
+  "331": {
+    "issue": "",
+    "reading": "8400",
+    "reference": "8400"
+  },
+  "340": {
+    "issue": "whether caught balls returned",
+    "reading": "4",
+    "reference": "4"
+  },
+  "352": {
+    "issue": "",
+    "reading": "21",
+    "reference": "21"
+  },
+  "364": {
+    "issue": "",
+    "reading": "49",
+    "reference": "49"
+  },
+  "368": {
+    "issue": "three times more",
+    "reading": "10",
+    "reference": "18"
+  },
+  "383": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "389": {
+    "issue": "",
+    "reading": "6",
+    "reference": "6"
+  },
+  "392": {
+    "issue": "",
+    "reading": "34",
+    "reference": "34"
+  },
+  "403": {
+    "issue": "energy units",
+    "reading": "135",
+    "reference": "81"
+  },
+  "406": {
+    "issue": "which cannoli count",
+    "reading": "200",
+    "reference": "200"
+  },
+  "409": {
+    "issue": "paid weeks and expiration date",
+    "reading": "168000",
+    "reference": "168000"
+  },
+  "423": {
+    "issue": "reversed comparison",
+    "reading": "-8",
+    "reference": "8"
+  },
+  "425": {
+    "issue": "baseline feeder count",
+    "reading": "150",
+    "reference": "150"
+  },
+  "426": {
+    "issue": "",
+    "reading": "11",
+    "reference": "11"
+  },
+  "428": {
+    "issue": "",
+    "reading": "26",
+    "reference": "26"
+  },
+  "433": {
+    "issue": "",
+    "reading": "6",
+    "reference": "6"
+  },
+  "439": {
+    "issue": "",
+    "reading": "17",
+    "reference": "17"
+  },
+  "445": {
+    "issue": "",
+    "reading": "6",
+    "reference": "6"
+  },
+  "446": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "454": {
+    "issue": "",
+    "reading": "240",
+    "reference": "150"
+  },
+  "467": {
+    "issue": "",
+    "reading": "1200",
+    "reference": "1200"
+  },
+  "475": {
+    "issue": "",
+    "reading": "20",
+    "reference": "20"
+  },
+  "494": {
+    "issue": "",
+    "reading": "21",
+    "reference": "21"
+  },
+  "495": {
+    "issue": "last interval",
+    "reading": "200",
+    "reference": "200"
+  },
+  "497": {
+    "issue": "",
+    "reading": "112",
+    "reference": "112"
+  },
+  "504": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "508": {
+    "issue": "",
+    "reading": "120",
+    "reference": "120"
+  },
+  "526": {
+    "issue": "daily or hourly",
+    "reading": "21",
+    "reference": "21"
+  },
+  "527": {
+    "issue": "day or workday",
+    "reading": "48",
+    "reference": "48"
+  },
+  "528": {
+    "issue": "",
+    "reading": "172",
+    "reference": "172"
+  },
+  "532": {
+    "issue": "",
+    "reading": "25",
+    "reference": "25"
+  },
+  "534": {
+    "issue": "",
+    "reading": "300",
+    "reference": "300"
+  },
+  "539": {
+    "issue": "",
+    "reading": "35",
+    "reference": "35"
+  },
+  "552": {
+    "issue": "rate marginal or entire sale",
+    "reading": "900",
+    "reference": "450"
+  },
+  "559": {
+    "issue": "",
+    "reading": "16",
+    "reference": "16"
+  },
+  "570": {
+    "issue": "",
+    "reading": "23",
+    "reference": "23"
+  },
+  "580": {
+    "issue": "",
+    "reading": "500",
+    "reference": "500"
+  },
+  "584": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "585": {
+    "issue": "",
+    "reading": "40",
+    "reference": "40"
+  },
+  "590": {
+    "issue": "guest seats or host too",
+    "reading": "318",
+    "reference": "319"
+  },
+  "601": {
+    "issue": "",
+    "reading": "104",
+    "reference": "104"
+  },
+  "603": {
+    "issue": "",
+    "reading": "1800",
+    "reference": "1800"
+  },
+  "607": {
+    "issue": "",
+    "reading": "10",
+    "reference": "10"
+  },
+  "641": {
+    "issue": "bonus base",
+    "reading": "262500",
+    "reference": "262500"
+  },
+  "649": {
+    "issue": "",
+    "reading": "160000",
+    "reference": "162000"
+  },
+  "652": {
+    "issue": "double original or previous",
+    "reading": "75",
+    "reference": "75"
+  },
+  "672": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "675": {
+    "issue": "which dogs and include original toys",
+    "reading": "21",
+    "reference": "33"
+  },
+  "690": {
+    "issue": "times more",
+    "reading": "5760",
+    "reference": "5760"
+  },
+  "701": {
+    "issue": "",
+    "reading": "200",
+    "reference": "200"
+  },
+  "703": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "707": {
+    "issue": "",
+    "reading": "8",
+    "reference": "8"
+  },
+  "734": {
+    "issue": "",
+    "reading": "17",
+    "reference": "17"
+  },
+  "735": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "740": {
+    "issue": "",
+    "reading": "25",
+    "reference": "25"
+  },
+  "749": {
+    "issue": "",
+    "reading": "6",
+    "reference": "3"
+  },
+  "750": {
+    "issue": "",
+    "reading": "4000",
+    "reference": "4000"
+  },
+  "752": {
+    "issue": "",
+    "reading": "240",
+    "reference": "240"
+  },
+  "754": {
+    "issue": "",
+    "reading": "89",
+    "reference": "89"
+  },
+  "768": {
+    "issue": "decision vs action",
+    "reading": "600",
+    "reference": "675"
+  },
+  "777": {
+    "issue": "",
+    "reading": "4400",
+    "reference": "4400"
+  },
+  "779": {
+    "issue": "",
+    "reading": "255",
+    "reference": "255"
+  },
+  "782": {
+    "issue": "rides together or combined",
+    "reading": "27",
+    "reference": "54"
+  },
+  "783": {
+    "issue": "",
+    "reading": "4",
+    "reference": "4"
+  },
+  "785": {
+    "issue": "",
+    "reading": "155",
+    "reference": "155"
+  },
+  "790": {
+    "issue": "",
+    "reading": "108",
+    "reference": "108"
+  },
+  "803": {
+    "issue": "",
+    "reading": "9",
+    "reference": "9"
+  },
+  "806": {
+    "issue": "rate as percent or proportion",
+    "reading": "70",
+    "reference": "70"
+  },
+  "812": {
+    "issue": "",
+    "reading": "79",
+    "reference": "79"
+  },
+  "814": {
+    "issue": "",
+    "reading": "17",
+    "reference": "11"
+  },
+  "823": {
+    "issue": "",
+    "reading": "18",
+    "reference": "14"
+  },
+  "830": {
+    "issue": "minutes or hours",
+    "reading": "1128",
+    "reference": "1128"
+  },
+  "831": {
+    "issue": "slot substitution",
+    "reading": "324",
+    "reference": "324"
+  },
+  "835": {
+    "issue": "aggregate vs elapsed",
+    "reading": "48",
+    "reference": "48"
+  },
+  "840": {
+    "issue": "",
+    "reading": "16",
+    "reference": "16"
+  },
+  "844": {
+    "issue": "",
+    "reading": "180",
+    "reference": "180"
+  },
+  "854": {
+    "issue": "double as new or cumulative",
+    "reading": "144",
+    "reference": "144"
+  },
+  "901": {
+    "issue": "",
+    "reading": "1",
+    "reference": "1"
+  },
+  "905": {
+    "issue": "",
+    "reading": "5",
+    "reference": "5"
+  },
+  "921": {
+    "issue": "",
+    "reading": "4",
+    "reference": "4"
+  },
+  "923": {
+    "issue": "",
+    "reading": "2",
+    "reference": "2"
+  },
+  "926": {
+    "issue": "",
+    "reading": "1",
+    "reference": "1"
+  },
+  "932": {
+    "issue": "",
+    "reading": "24",
+    "reference": "24"
+  },
+  "943": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "945": {
+    "issue": "",
+    "reading": "17",
+    "reference": "17"
+  },
+  "950": {
+    "issue": "",
+    "reading": "5",
+    "reference": "5"
+  },
+  "952": {
+    "issue": "",
+    "reading": "1800",
+    "reference": "360"
+  },
+  "953": {
+    "issue": "",
+    "reading": "452",
+    "reference": "452"
+  },
+  "958": {
+    "issue": "",
+    "reading": "40",
+    "reference": "40"
+  },
+  "959": {
+    "issue": "",
+    "reading": "7",
+    "reference": "7"
+  },
+  "962": {
+    "issue": "travel total or tickets",
+    "reading": "1000",
+    "reference": "1000"
+  },
+  "969": {
+    "issue": "",
+    "reading": "1800",
+    "reference": "1800"
+  },
+  "975": {
+    "issue": "",
+    "reading": "20",
+    "reference": "20"
+  },
+  "976": {
+    "issue": "",
+    "reading": "540",
+    "reference": "540"
+  },
+  "979": {
+    "issue": "",
+    "reading": "50",
+    "reference": "50"
+  },
+  "992": {
+    "issue": "",
+    "reading": "52",
+    "reference": "52"
+  }
+}
