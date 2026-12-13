@@ -1,7 +1,4 @@
-# Halo Competition submission: competition/submission.yaml (Submission #3 — branch `work-nemotron`).
-# Strictly disjoint tracks vs Submission #1 (`ft-meta`: modal/openrouter/lovable) and Submission #2 (`ft-mistral`: white-circle):
-#   track: ft-nemotron | partner_tracks: ["firecrawl", "nebius"]
-
+# Halo Competition · work-nemotron
 schema: 1
 
 # ------------------------------------------------------------------------------------------------------------
@@ -27,30 +24,47 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 run:
   command: |-
     python3 -B -c '
-    import hashlib, runpy, sys, tempfile, urllib.request, zipfile
+    import hashlib, json, os, shutil, subprocess, sys, tempfile, urllib.request, zipfile
     from pathlib import Path
+    os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", VLLM_NO_USAGE_STATS="1", HF_HUB_DOWNLOAD_TIMEOUT="180")
+    rev = "983b5e1b4783d77a6253f4e3b27370b38c7f2efb"
+    paths = [Path("groundcheck", n + ".py") for n in ("__init__", "eval", "schema", "prompts", "verifier")]
+    local = Path("groundcheck/eval.py").is_file()
     with tempfile.TemporaryDirectory(prefix="groundcheck-") as tmp:
-        if Path("groundcheck/eval.py").is_file():
-            sys.argv.extend(["--model", "queelius/nemotron-3.5-lightning-groundcheck-grpo"])
+        if local:
+            files = [p.read_bytes() for p in paths]
+        elif shutil.which("git") and subprocess.run(["git", "cat-file", "-e", rev + ":groundcheck/eval.py"], stderr=subprocess.DEVNULL).returncode == 0:
+            files = [subprocess.check_output(["git", "show", f"{rev}:{p}"]) for p in paths]
         else:
-            rev = "983b5e1b4783d77a6253f4e3b27370b38c7f2efb"
-            names = ["__init__", "eval", "schema", "prompts", "verifier"]
             src, _ = urllib.request.urlretrieve("https://codeload.github.com/queelius/halo/zip/" + rev, tmp + "/halo.zip")
             with zipfile.ZipFile(src) as archive:
-                files = {n: archive.read(f"halo-{rev}/groundcheck/{n}.py") for n in names}
-            if hashlib.sha256(b"\0".join(files.values())).hexdigest() != "25a01a90503a8a04d77b7c34d6ab1ab437a2ccb4274680ce87783531e7203dd2":
-                raise SystemExit("GroundCheck evaluator checksum mismatch")
-            folder = Path(tmp) / "groundcheck"
-            folder.mkdir()
-            for name, data in files.items():
-                (folder / (name + ".py")).write_bytes(data)
-            sys.path.insert(0, tmp)
-        runpy.run_module("groundcheck.eval", run_name="__main__")
-    ' --split all --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_repro.json
+                files = [archive.read(f"halo-{rev}/{p}") for p in paths]
+        if hashlib.sha256(b"\0".join(files)).hexdigest() != "25a01a90503a8a04d77b7c34d6ab1ab437a2ccb4274680ce87783531e7203dd2":
+            raise SystemExit("GroundCheck evaluator checksum mismatch")
+        (Path(tmp) / "groundcheck").mkdir()
+        for path, data in zip(paths, files, strict=True):
+            (Path(tmp) / path).write_bytes(data)
+        sys.path.insert(0, tmp)
+        from groundcheck.eval import CHAMPION_MODEL, DEFAULT_MODEL, main
+        if (CHAMPION_MODEL, DEFAULT_MODEL) != ("queelius/nemotron-3.5-lightning-groundcheck-grpo", "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"):
+            raise SystemExit("Model mismatch")
+        target = Path("/tmp/groundcheck_repro.json")
+        args = ["--backend", "vllm", "--model", CHAMPION_MODEL if local else DEFAULT_MODEL, *sys.argv[1:]]
+        if main(args + ["--output", tmp + "/report.json", "--save-predictions", tmp + "/web.jsonl"]):
+            raise SystemExit("Evaluation failed")
+        ids = None
+        for seed in [42, 137, 2026]:
+            rows = [json.loads(line) for line in (Path(tmp) / f"web_s{seed}.jsonl").read_text().splitlines()]
+            keys = {(r["split"], r["problem_id"]) for r in rows}
+            if len(rows) != 360 or len(keys) != 360 or (ids is not None and keys != ids) or any(r["finish_reason"] not in ("stop", "length") for r in rows):
+                raise SystemExit("Incomplete web panel or generation failure")
+            ids = keys
+        target.write_bytes((Path(tmp) / "report.json").read_bytes())
+    ' --split all --mode nothink --seeds 42,137,2026
   config: ""
   gpus: 1
   hardware: "H200"
-  minutes:
+  minutes: 6
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -69,7 +83,9 @@ result:
     16,384, float32 Mamba state, nemotron_v3 parsing and prefix caching. Evaluation seeds were 42, 137 and 2026 for
     both models. These are repeats of greedy decoding on the same 360 items. The training seed was 42. The matched
     totals are 504 and 769 strict passes out of 1,080 replies. The secondary passage-ID and checklist studies ran
-    as separate jobs.
+    as separate jobs. Separate diagnostics on RTX PRO 6000 used a single greedy answer per model, request and mode,
+    seed 42 for signatures and three question seeds (537971, 245169, 800381) for instructions. The additional tables
+    keep these results separate from the three paired web runs.
   points:
     - {label: 'Direct, strict, three web runs', baseline: 46.67, value: 71.2}
     - {label: 'Direct, verdict, three web runs', baseline: 86.94, value: 90.19}
@@ -289,6 +305,206 @@ result:
         baseline: 12.78, value: 3.33}
     - {label: 'Live H200 check, confirmed two-reader successes among strict passes, direct to conditional repair,
         3 unrated after repair', baseline: 43.75, value: 51.95}
+    - {label: "direct, decisive web, 768 replies, strict", baseline: 258, value: 472}
+    - {label: "direct, decisive web, 768 replies, quote readers and verdict", baseline: 197, value: 388}
+    - {label: "direct, decisive web, 768 replies, strict and quote readers", baseline: 172, value: 338}
+    - {label: "direct, all web, 1080 replies, strict", baseline: 504, value: 769}
+    - {label: "direct, all web, 1080 replies, extra requests", baseline: 0, value: 0}
+    - {label: "direct, all web, 1080 replies, generated tokens", baseline: 178646, value: 133553}
+    - {label: "direct, all web, 1080 replies, encoder pairs", baseline: 0, value: 0}
+    - {label: "direct, full reader agreement, 711 decisive replies, strict and quote readers", baseline: 169, value: 326}
+    - {label: "lexical, decisive web, 768 replies, strict", baseline: 463, value: 530}
+    - {label: "lexical, decisive web, 768 replies, quote readers and verdict", baseline: 403, value: 445}
+    - {label: "lexical, decisive web, 768 replies, strict and quote readers", baseline: 345, value: 393}
+    - {label: "lexical, all web, 1080 replies, strict", baseline: 709, value: 827}
+    - {label: "lexical, all web, 1080 replies, extra requests", baseline: 0, value: 0}
+    - {label: "lexical, all web, 1080 replies, generated tokens", baseline: 178646, value: 133553}
+    - {label: "lexical, all web, 1080 replies, encoder pairs", baseline: 0, value: 0}
+    - {label: "lexical, full reader agreement, 711 decisive replies, strict and quote readers", baseline: 339, value: 381}
+    - {label: "selector, decisive web, 768 replies, strict", baseline: 523, value: 547}
+    - {label: "selector, decisive web, 768 replies, quote readers and verdict", baseline: 469, value: 462}
+    - {label: "selector, decisive web, 768 replies, strict and quote readers", baseline: 395, value: 401}
+    - {label: "selector, all web, 1080 replies, strict", baseline: 769, value: 844}
+    - {label: "selector, all web, 1080 replies, extra requests", baseline: 458, value: 145}
+    - {label: "selector, all web, 1080 replies, generated tokens", baseline: 240853, value: 148657}
+    - {label: "selector, all web, 1080 replies, encoder pairs", baseline: 0, value: 0}
+    - {label: "selector, full reader agreement, 711 decisive replies, strict and quote readers", baseline: 389, value: 389}
+    - {label: "routed, decisive web, 768 replies, strict", baseline: 520, value: 551}
+    - {label: "routed, decisive web, 768 replies, quote readers and verdict", baseline: 472, value: 467}
+    - {label: "routed, decisive web, 768 replies, strict and quote readers", baseline: 395, value: 405}
+    - {label: "routed, all web, 1080 replies, strict", baseline: 766, value: 848}
+    - {label: "routed, all web, 1080 replies, extra requests", baseline: 295, value: 96}
+    - {label: "routed, all web, 1080 replies, generated tokens", baseline: 220834, value: 144147}
+    - {label: "routed, all web, 1080 replies, encoder pairs", baseline: 916, value: 290}
+    - {label: "routed, full reader agreement, 711 decisive replies, strict and quote readers", baseline: 389, value: 393}
+    - {label: "Direct verdict on 768 decisive web replies, three runs", baseline: 693, value: 677}
+    - {label: "Passage IDs only on 768 decisive web replies, strict, three runs", baseline: 506, value: 499}
+    - {label: "Signatures, seed 42, competing, direct, strict / 564 cases", baseline: 322, value: 422}
+    - {label: "Signatures, seed 42, competing, direct, correct verdicts / 564 cases", baseline: 325, value: 423}
+    - {label: "Signatures, seed 42, competing, direct, complete evidence or abstain / 564 cases", baseline: 319, value: 409}
+    - {label: "Signatures, seed 42, competing, direct, generated tokens / 564 cases", baseline: 107027, value: 77606}
+    - {label: "Signatures, seed 42, competing, direct, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, direct, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, direct, triples complete / 188", baseline: 7, value: 68}
+    - {label: "Signatures, seed 42, competing, direct, both_directions complete / 188", baseline: 124, value: 147}
+    - {label: "Signatures, seed 42, competing, direct, decisive complete / 376", baseline: 309, value: 329}
+    - {label: "Signatures, seed 42, competing, direct, abstentions / 188", baseline: 10, value: 80}
+    - {label: "Signatures, seed 42, competing, id_only, strict / 564 cases", baseline: 303, value: 385}
+    - {label: "Signatures, seed 42, competing, id_only, correct verdicts / 564 cases", baseline: 309, value: 387}
+    - {label: "Signatures, seed 42, competing, id_only, complete evidence or abstain / 564 cases", baseline: 306, value: 386}
+    - {label: "Signatures, seed 42, competing, id_only, generated tokens / 564 cases", baseline: 76002, value: 57474}
+    - {label: "Signatures, seed 42, competing, id_only, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, id_only, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, id_only, triples complete / 188", baseline: 5, value: 55}
+    - {label: "Signatures, seed 42, competing, id_only, both_directions complete / 188", baseline: 111, value: 135}
+    - {label: "Signatures, seed 42, competing, id_only, decisive complete / 376", baseline: 299, value: 322}
+    - {label: "Signatures, seed 42, competing, id_only, abstentions / 188", baseline: 7, value: 64}
+    - {label: "Signatures, seed 42, competing, local, strict / 564 cases", baseline: 322, value: 423}
+    - {label: "Signatures, seed 42, competing, local, correct verdicts / 564 cases", baseline: 325, value: 423}
+    - {label: "Signatures, seed 42, competing, local, complete evidence or abstain / 564 cases", baseline: 319, value: 410}
+    - {label: "Signatures, seed 42, competing, local, generated tokens / 564 cases", baseline: 107027, value: 77606}
+    - {label: "Signatures, seed 42, competing, local, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, local, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, local, triples complete / 188", baseline: 7, value: 68}
+    - {label: "Signatures, seed 42, competing, local, both_directions complete / 188", baseline: 124, value: 148}
+    - {label: "Signatures, seed 42, competing, local, decisive complete / 376", baseline: 309, value: 330}
+    - {label: "Signatures, seed 42, competing, local, abstentions / 188", baseline: 10, value: 80}
+    - {label: "Signatures, seed 42, competing, selector, strict / 564 cases", baseline: 322, value: 423}
+    - {label: "Signatures, seed 42, competing, selector, correct verdicts / 564 cases", baseline: 325, value: 423}
+    - {label: "Signatures, seed 42, competing, selector, complete evidence or abstain / 564 cases", baseline: 319, value: 410}
+    - {label: "Signatures, seed 42, competing, selector, generated tokens / 564 cases", baseline: 113525, value: 80311}
+    - {label: "Signatures, seed 42, competing, selector, second calls / 564 cases", baseline: 37, value: 22}
+    - {label: "Signatures, seed 42, competing, selector, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, selector, triples complete / 188", baseline: 7, value: 68}
+    - {label: "Signatures, seed 42, competing, selector, both_directions complete / 188", baseline: 124, value: 148}
+    - {label: "Signatures, seed 42, competing, selector, decisive complete / 376", baseline: 309, value: 330}
+    - {label: "Signatures, seed 42, competing, selector, abstentions / 188", baseline: 10, value: 80}
+    - {label: "Signatures, seed 42, competing, routed, strict / 564 cases", baseline: 322, value: 423}
+    - {label: "Signatures, seed 42, competing, routed, correct verdicts / 564 cases", baseline: 325, value: 423}
+    - {label: "Signatures, seed 42, competing, routed, complete evidence or abstain / 564 cases", baseline: 319, value: 410}
+    - {label: "Signatures, seed 42, competing, routed, generated tokens / 564 cases", baseline: 110592, value: 78829}
+    - {label: "Signatures, seed 42, competing, routed, second calls / 564 cases", baseline: 18, value: 9}
+    - {label: "Signatures, seed 42, competing, routed, encoder pairs / 564 cases", baseline: 74, value: 44}
+    - {label: "Signatures, seed 42, competing, routed, triples complete / 188", baseline: 7, value: 68}
+    - {label: "Signatures, seed 42, competing, routed, both_directions complete / 188", baseline: 124, value: 148}
+    - {label: "Signatures, seed 42, competing, routed, decisive complete / 376", baseline: 309, value: 330}
+    - {label: "Signatures, seed 42, competing, routed, abstentions / 188", baseline: 10, value: 80}
+    - {label: "Signatures, seed 42, competing, direct, SUPPORTED complete / 188", baseline: 127, value: 154}
+    - {label: "Signatures, seed 42, competing, direct, CONTRADICTED complete / 188", baseline: 182, value: 175}
+    - {label: "Signatures, seed 42, control, direct, strict / 564 cases", baseline: 473, value: 531}
+    - {label: "Signatures, seed 42, control, direct, correct verdicts / 564 cases", baseline: 477, value: 532}
+    - {label: "Signatures, seed 42, control, direct, complete evidence or abstain / 564 cases", baseline: 470, value: 501}
+    - {label: "Signatures, seed 42, control, direct, generated tokens / 564 cases", baseline: 85857, value: 60701}
+    - {label: "Signatures, seed 42, control, direct, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, direct, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, direct, triples complete / 188", baseline: 102, value: 132}
+    - {label: "Signatures, seed 42, control, direct, both_directions complete / 188", baseline: 170, value: 151}
+    - {label: "Signatures, seed 42, control, direct, decisive complete / 376", baseline: 358, value: 336}
+    - {label: "Signatures, seed 42, control, direct, abstentions / 188", baseline: 112, value: 165}
+    - {label: "Signatures, seed 42, control, id_only, strict / 564 cases", baseline: 422, value: 523}
+    - {label: "Signatures, seed 42, control, id_only, correct verdicts / 564 cases", baseline: 425, value: 524}
+    - {label: "Signatures, seed 42, control, id_only, complete evidence or abstain / 564 cases", baseline: 425, value: 524}
+    - {label: "Signatures, seed 42, control, id_only, generated tokens / 564 cases", baseline: 59239, value: 44596}
+    - {label: "Signatures, seed 42, control, id_only, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, id_only, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, id_only, triples complete / 188", baseline: 62, value: 151}
+    - {label: "Signatures, seed 42, control, id_only, both_directions complete / 188", baseline: 171, value: 171}
+    - {label: "Signatures, seed 42, control, id_only, decisive complete / 376", baseline: 359, value: 358}
+    - {label: "Signatures, seed 42, control, id_only, abstentions / 188", baseline: 66, value: 166}
+    - {label: "Signatures, seed 42, control, local, strict / 564 cases", baseline: 474, value: 531}
+    - {label: "Signatures, seed 42, control, local, correct verdicts / 564 cases", baseline: 477, value: 532}
+    - {label: "Signatures, seed 42, control, local, complete evidence or abstain / 564 cases", baseline: 472, value: 501}
+    - {label: "Signatures, seed 42, control, local, generated tokens / 564 cases", baseline: 85857, value: 60701}
+    - {label: "Signatures, seed 42, control, local, second calls / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, local, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, local, triples complete / 188", baseline: 104, value: 132}
+    - {label: "Signatures, seed 42, control, local, both_directions complete / 188", baseline: 172, value: 151}
+    - {label: "Signatures, seed 42, control, local, decisive complete / 376", baseline: 360, value: 336}
+    - {label: "Signatures, seed 42, control, local, abstentions / 188", baseline: 112, value: 165}
+    - {label: "Signatures, seed 42, control, selector, strict / 564 cases", baseline: 474, value: 531}
+    - {label: "Signatures, seed 42, control, selector, correct verdicts / 564 cases", baseline: 477, value: 532}
+    - {label: "Signatures, seed 42, control, selector, complete evidence or abstain / 564 cases", baseline: 472, value: 501}
+    - {label: "Signatures, seed 42, control, selector, generated tokens / 564 cases", baseline: 87247, value: 60701}
+    - {label: "Signatures, seed 42, control, selector, second calls / 564 cases", baseline: 10, value: 0}
+    - {label: "Signatures, seed 42, control, selector, encoder pairs / 564 cases", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, control, selector, triples complete / 188", baseline: 104, value: 132}
+    - {label: "Signatures, seed 42, control, selector, both_directions complete / 188", baseline: 172, value: 151}
+    - {label: "Signatures, seed 42, control, selector, decisive complete / 376", baseline: 360, value: 336}
+    - {label: "Signatures, seed 42, control, selector, abstentions / 188", baseline: 112, value: 165}
+    - {label: "Signatures, seed 42, control, routed, strict / 564 cases", baseline: 474, value: 531}
+    - {label: "Signatures, seed 42, control, routed, correct verdicts / 564 cases", baseline: 477, value: 532}
+    - {label: "Signatures, seed 42, control, routed, complete evidence or abstain / 564 cases", baseline: 472, value: 501}
+    - {label: "Signatures, seed 42, control, routed, generated tokens / 564 cases", baseline: 86249, value: 60701}
+    - {label: "Signatures, seed 42, control, routed, second calls / 564 cases", baseline: 3, value: 0}
+    - {label: "Signatures, seed 42, control, routed, encoder pairs / 564 cases", baseline: 20, value: 0}
+    - {label: "Signatures, seed 42, control, routed, triples complete / 188", baseline: 104, value: 132}
+    - {label: "Signatures, seed 42, control, routed, both_directions complete / 188", baseline: 172, value: 151}
+    - {label: "Signatures, seed 42, control, routed, decisive complete / 376", baseline: 360, value: 336}
+    - {label: "Signatures, seed 42, control, routed, abstentions / 188", baseline: 112, value: 165}
+    - {label: "Signatures, seed 42, control, direct, SUPPORTED complete / 188", baseline: 177, value: 178}
+    - {label: "Signatures, seed 42, control, direct, CONTRADICTED complete / 188", baseline: 181, value: 158}
+    - {label: "Signatures, seed 42, competing, decisive, direct, extra / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, direct, compared / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, direct, tokens / 376", baseline: 66127, value: 52392}
+    - {label: "Signatures, seed 42, competing, decisive, id_only, extra / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, id_only, compared / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, id_only, tokens / 376", baseline: 45808, value: 36262}
+    - {label: "Signatures, seed 42, competing, decisive, local, extra / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, local, compared / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, local, tokens / 376", baseline: 66127, value: 52392}
+    - {label: "Signatures, seed 42, competing, decisive, selector, extra / 376", baseline: 1, value: 1}
+    - {label: "Signatures, seed 42, competing, decisive, selector, compared / 376", baseline: 0, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, selector, tokens / 376", baseline: 66212, value: 52472}
+    - {label: "Signatures, seed 42, competing, decisive, routed, extra / 376", baseline: 1, value: 0}
+    - {label: "Signatures, seed 42, competing, decisive, routed, compared / 376", baseline: 2, value: 2}
+    - {label: "Signatures, seed 42, competing, decisive, routed, tokens / 376", baseline: 66212, value: 52392}
+    - {label: "Whole line, competing, expanded, n=564", baseline: 6, value: 18}
+    - {label: "Whole line, competing, new_strict, n=564", baseline: 322, value: 422}
+    - {label: "Whole line, competing, lines, n=564", baseline: 8, value: 26}
+    - {label: "Whole line, competing, old_chars, n=564", baseline: 1067, value: 3737}
+    - {label: "Whole line, competing, new_chars, n=564", baseline: 1421, value: 4864}
+    - {label: "Whole line, competing, strict_losses, n=564", baseline: 0, value: 0}
+    - {label: "Whole line, competing, new_sufficient, n=564", baseline: 322, value: 422}
+    - {label: "Whole line, control, expanded, n=564", baseline: 4, value: 32}
+    - {label: "Whole line, control, new_strict, n=564", baseline: 473, value: 531}
+    - {label: "Whole line, control, lines, n=564", baseline: 4, value: 33}
+    - {label: "Whole line, control, old_chars, n=564", baseline: 563, value: 4598}
+    - {label: "Whole line, control, new_chars, n=564", baseline: 740, value: 6015}
+    - {label: "Whole line, control, strict_losses, n=564", baseline: 0, value: 0}
+    - {label: "Whole line, control, new_sufficient, n=564", baseline: 474, value: 531}
+    - {label: "Whole line, web, expanded, n=1080", baseline: 95, value: 136}
+    - {label: "Whole line, web, new_strict, n=1080", baseline: 508, value: 775}
+    - {label: "Whole line, web, lines, n=1080", baseline: 101, value: 138}
+    - {label: "Whole line, web, old_chars, n=1080", baseline: 13673, value: 16132}
+    - {label: "Whole line, web, new_chars, n=1080", baseline: 17649, value: 22572}
+    - {label: "Whole line, web, strict_losses, n=1080", baseline: 0, value: 0}
+    - {label: "Instruction check, all, strict", baseline: 159, value: 172}
+    - {label: "Instruction check, all, readable", baseline: 159, value: 172}
+    - {label: "Instruction check, all, formatted", baseline: 432, value: 432}
+    - {label: "Instruction check, all, cap", baseline: 0, value: 0}
+    - {label: "Instruction check, all, stayed", baseline: 150, value: 152}
+    - {label: "Instruction check, all, changed", baseline: 66, value: 64}
+    - {label: "Instruction check, all, missing", baseline: 0, value: 0}
+    - {label: "Instruction check, all, pair", baseline: 26, value: 22}
+    - {label: "Instruction check, all, pair_readable", baseline: 26, value: 22}
+    - {label: "Instruction check, json, strict", baseline: 89, value: 98}
+    - {label: "Instruction check, json, readable", baseline: 89, value: 98}
+    - {label: "Instruction check, json, formatted", baseline: 216, value: 216}
+    - {label: "Instruction check, json, cap", baseline: 0, value: 0}
+    - {label: "Instruction check, json, stayed", baseline: 71, value: 70}
+    - {label: "Instruction check, json, changed", baseline: 37, value: 38}
+    - {label: "Instruction check, json, missing", baseline: 0, value: 0}
+    - {label: "Instruction check, json, pair", baseline: 18, value: 15}
+    - {label: "Instruction check, json, pair_readable", baseline: 18, value: 15}
+    - {label: "Instruction check, letter, strict", baseline: 70, value: 74}
+    - {label: "Instruction check, letter, readable", baseline: 70, value: 74}
+    - {label: "Instruction check, letter, formatted", baseline: 216, value: 216}
+    - {label: "Instruction check, letter, cap", baseline: 0, value: 0}
+    - {label: "Instruction check, letter, stayed", baseline: 79, value: 82}
+    - {label: "Instruction check, letter, changed", baseline: 29, value: 26}
+    - {label: "Instruction check, letter, missing", baseline: 0, value: 0}
+    - {label: "Instruction check, letter, pair", baseline: 8, value: 7}
+    - {label: "Instruction check, letter, pair_readable", baseline: 8, value: 7}
 optimization:
   category: ""
   dataset: ""
@@ -302,15 +518,15 @@ optimization:
 finetune:
   checkpoint: "https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo"
   recipe: "groundcheck/configs/offline_grpo_aws_retrain.yaml"
-  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml
-    --report_to=none && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py
+  command: "export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=180 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True && python scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml
+    --report_to=none && python scripts/training/grpo/offline.py
     groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none"
   dataset: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
   dataset_code: "groundcheck/scripts/build_firecrawl_nebius_dataset.py"
   generated_with:
     - 'nebius: nvidia/Nemotron-3-Ultra-550b-a55b'
     - 'modal: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (after SFT, offline rollouts)'
-  eval_command: "python -m groundcheck.eval --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split all
+  eval_command: "HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_NO_USAGE_STATS=1 HF_HUB_DOWNLOAD_TIMEOUT=180 python -m groundcheck.eval --backend vllm --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split all
     --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_eval_3seed.json"
   eval_data: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
   post: ""
@@ -323,9 +539,11 @@ partner:
     Firecrawl v2 search and scrape supplied 140 technical pages across 50 hosts for 185 credits. The live mode can
     scrape a new URL. Nebius Token Factory served 1,550 teacher calls to nvidia/Nemotron-3-Ultra-550b-a55b with thinking
     off. The pilot and generation cost $3.38. Two additional blinded readers on Nebius checked full excerpts and
-    isolated citations. The 3,344 completed requests cost about $0.99 at list rates. Training and evaluation on Modal
-    H200s cost $20.07 including CPU work. Hugging Face hosts the model, data and Space. A Hugging Face H200 session
-    that included the live check of the conditional policy cost $0.87 at list rates.
+    isolated citations. The 3,566 logged completions cost about $1.05 at list rates. Training and evaluation on Modal
+    H200s cost $20.07 including CPU work. Hugging Face hosts the model, dataset and Space. Follow-up H200 work there
+    took 2,593 running seconds ($3.60 list), including a $0.87 session with a live repair check. Shared clab CPUs ran
+    audits and an A100 scored 18,012 and 3,008 pairs per local encoder. A Colab RTX PRO 6000 ran 4,512 follow-up
+    release requests and 864 instruction checks, using about 8 prepaid compute units including setup.
   url: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
   video: ""
 
@@ -342,6 +560,30 @@ builds_on:
   - "https://huggingface.co/datasets/allenai/ai2_arc"
   - https://nebius.com/models/openai/gpt-oss-120b
   - https://nebius.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  - "https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli/tree/6f5cf0a2b59cabb106aca4c287eed12e357e90eb"
+  - "https://huggingface.co/cross-encoder/nli-deberta-v3-base/tree/6c749ce3425cd33b46d187e45b92bbf96ee12ec7"
+  - "https://pypi.org/project/scikit-learn/0.24.2/"
+  - "https://pypi.org/project/scikit-learn/1.7.2/"
+  - "https://pypi.org/project/pandas/1.1.5/"
+  - "https://pypi.org/project/pandas/2.3.3/"
+  - "https://pypi.org/project/matplotlib/3.3.4/"
+  - "https://pypi.org/project/matplotlib/3.10.7/"
+  - "https://pypi.org/project/networkx/2.5.1/"
+  - "https://pypi.org/project/networkx/3.5/"
+  - "https://pypi.org/project/seaborn/0.11.2/"
+  - "https://pypi.org/project/seaborn/0.13.2/"
+  - "https://pypi.org/project/scipy/1.6.3/"
+  - "https://pypi.org/project/scipy/1.16.3/"
+  - "https://pypi.org/project/plotnine/0.8.0/"
+  - "https://pypi.org/project/plotnine/0.15.0/"
+  - "https://pypi.org/project/statsmodels/0.12.2/"
+  - "https://pypi.org/project/statsmodels/0.14.5/"
+  - "https://pypi.org/project/sympy/1.7.1/"
+  - "https://pypi.org/project/sympy/1.14.0/"
+  - "https://pypi.org/project/scikit-image/0.18.3/"
+  - "https://pypi.org/project/scikit-image/0.25.2/"
+  - "https://pypi.org/project/xarray/0.16.2/"
+  - "https://pypi.org/project/xarray/2025.10.1/"
 writeup: "https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena"
 artifacts:
   - groundcheck/artifacts/arc_choices.json
@@ -353,6 +595,10 @@ artifacts:
   - groundcheck/artifacts/panel_votes.json
   - groundcheck/artifacts/references_outcomes.json
   - groundcheck/artifacts/review.json
+  - groundcheck/artifacts/reader_checks.json
+  - groundcheck/artifacts/release_checks.json.gz
+  - groundcheck/artifacts/instruction_pairs.json.gz
+  - groundcheck/artifacts/diagnostic_tables.json.gz
   - groundcheck/artifacts/selector_votes.json
 agents:
   - {name: "Antigravity CLI (multi-agent swarm)", model: "gemini-3.1-pro / claude-opus-4-6"}
@@ -361,9 +607,11 @@ agents:
   - name: Shannon (Codex)
     model: GPT-6
 notes: >-
-  The baseline checkout lacks the GroundCheck package. The same Python command there downloads the public fork archive
-  at commit 983b5e1b4783d77a6253f4e3b27370b38c7f2efb, verifies a digest over five evaluator files and runs the base
-  model. This checkout uses its local evaluator and the trained model. The Python files used to score both are identical.
+  Both checkouts verify the same five files. On the upstream commit the launcher reads them from the local Git
+  object database, falling back to the public fork archive at commit 983b5e1b4783d77a6253f4e3b27370b38c7f2efb.
+  It runs the base model there and the trained model on the submission. It checks all 1,080 requests before
+  saving the report. The paired H200 startup and web intervals totalled 322.16 and 276.11 seconds, respectively.
+  The six minutes round up the slower run. Downloads, shutdown and follow-up controls are separate.
   Pinned revisions are a9904d24bcc1d289a1950fa9d2b978c47cf903b9 for the NVIDIA model, 14f46f0a8876c585ef3a8105bb16948d97407108
   for the checkpoint and 564e7a7679d41eb1f6575d385751043350fd167c for the data. The three web runs took 166 and 141
   seconds after loading. Full cold runtimes are unmeasured. A historical one-seed fresh-host smoke test took 6.13
@@ -381,6 +629,9 @@ limitations: >-
   sanity score dropped from 120 to 107 of 150. On the missing-property probe both models passed all three versions
   of zero claims out of 120 at both seeds. Conditional repair lifts strict accuracy but adds requests, and two blinded
   readers recover the right verdict from citations in similar numbers for both repaired policies. Thinking on truncates
-  71 of 360 tuned responses in the archived run.
+  71 of 360 tuned responses in the archived run. With competing releases, the direct model handled all three
+  variations of 68 of 188 signatures versus seven for Base. A parser for the three templates solved all 1,128 cases.
+  Routing saved just one extra request on 376 decisive cases. The supplemental instruction check scored 26 and
+  22 of 216 complete pairs. These are separate diagnostics.
 extra:
   model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"

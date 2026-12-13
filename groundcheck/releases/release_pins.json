@@ -1,0 +1,156 @@
+[
+  {
+    "project": "scikit-learn",
+    "release": "0.24.2",
+    "url": "https://files.pythonhosted.org/packages/05/04/507280f20fafc8bc94b41e0592938c6f4a910d0e066be7c8ff1299628f5d/scikit-learn-0.24.2.tar.gz",
+    "size": 7524030,
+    "sha256": "d14701a12417930392cd3898e9646cf5670c190b933625ebe7511b1f7d7b8736"
+  },
+  {
+    "project": "scikit-learn",
+    "release": "1.7.2",
+    "url": "https://files.pythonhosted.org/packages/98/c2/a7855e41c9d285dfe86dc50b250978105dce513d6e459ea66a6aeb0e1e0c/scikit_learn-1.7.2.tar.gz",
+    "size": 7193136,
+    "sha256": "20e9e49ecd130598f1ca38a1d85090e1a600147b9c02fa6f15d69cb53d968fda"
+  },
+  {
+    "project": "pandas",
+    "release": "1.1.5",
+    "url": "https://files.pythonhosted.org/packages/fb/e4/828bb9c2474ff6016e5ce96a78220d485436d5468c23068f4f6c2eb9cff8/pandas-1.1.5.tar.gz",
+    "size": 5229894,
+    "sha256": "f10fc41ee3c75a474d3bdf68d396f10782d013d7f67db99c0efbfd0acb99701b"
+  },
+  {
+    "project": "pandas",
+    "release": "2.3.3",
+    "url": "https://files.pythonhosted.org/packages/33/01/d40b85317f86cf08d853a4f495195c73815fdf205eef3993821720274518/pandas-2.3.3.tar.gz",
+    "size": 4495223,
+    "sha256": "e05e1af93b977f7eafa636d043f9f94c7ee3ac81af99c13508215942e64c993b"
+  },
+  {
+    "project": "matplotlib",
+    "release": "3.3.4",
+    "url": "https://files.pythonhosted.org/packages/22/d4/e7ca532e68a9357742604e1e4ae35d9c09a4a810de39a9d80402bd12f50f/matplotlib-3.3.4.tar.gz",
+    "size": 37941665,
+    "sha256": "3e477db76c22929e4c6876c44f88d790aacdf3c3f8f3a90cb1975c0bf37825b0"
+  },
+  {
+    "project": "matplotlib",
+    "release": "3.10.7",
+    "url": "https://files.pythonhosted.org/packages/ae/e2/d2d5295be2f44c678ebaf3544ba32d20c1f9ef08c49fe47f496180e1db15/matplotlib-3.10.7.tar.gz",
+    "size": 34804865,
+    "sha256": "a06ba7e2a2ef9131c79c49e63dad355d2d878413a0376c1727c8b9335ff731c7"
+  },
+  {
+    "project": "networkx",
+    "release": "2.5.1",
+    "url": "https://files.pythonhosted.org/packages/b0/21/adfbf6168631e28577e4af9eb9f26d75fe72b2bb1d33762a5f2c425e6c2a/networkx-2.5.1.tar.gz",
+    "size": 1540139,
+    "sha256": "109cd585cac41297f71103c3c42ac6ef7379f29788eb54cb751be5a663bb235a"
+  },
+  {
+    "project": "networkx",
+    "release": "3.5",
+    "url": "https://files.pythonhosted.org/packages/6c/4f/ccdb8ad3a38e583f214547fd2f7ff1fc160c43a75af88e6aec213404b96a/networkx-3.5.tar.gz",
+    "size": 2471065,
+    "sha256": "d4c6f9cf81f52d69230866796b82afbccdec3db7ae4fbd1b65ea750feed50037"
+  },
+  {
+    "project": "seaborn",
+    "release": "0.11.2",
+    "url": "https://files.pythonhosted.org/packages/58/81/51b7ee560a1b01d5c47cae22bfed4e79f1529a08cdff950506097b0d51e1/seaborn-0.11.2.tar.gz",
+    "size": 268839,
+    "sha256": "cf45e9286d40826864be0e3c066f98536982baf701a7caa386511792d61ff4f6"
+  },
+  {
+    "project": "seaborn",
+    "release": "0.13.2",
+    "url": "https://files.pythonhosted.org/packages/86/59/a451d7420a77ab0b98f7affa3a1d78a313d2f7281a57afb1a34bae8ab412/seaborn-0.13.2.tar.gz",
+    "size": 1457696,
+    "sha256": "93e60a40988f4d65e9f4885df477e2fdaff6b73a9ded434c1ab356dd57eefff7"
+  },
+  {
+    "project": "scipy",
+    "release": "1.6.3",
+    "url": "https://files.pythonhosted.org/packages/fe/fd/8704c7b7b34cdac850485e638346025ca57c5a859934b9aa1be5399b33b7/scipy-1.6.3.tar.gz",
+    "size": 27187987,
+    "sha256": "a75b014d3294fce26852a9d04ea27b5671d86736beb34acdfc05859246260707"
+  },
+  {
+    "project": "scipy",
+    "release": "1.16.3",
+    "url": "https://files.pythonhosted.org/packages/0a/ca/d8ace4f98322d01abcd52d381134344bf7b431eba7ed8b42bdea5a3c2ac9/scipy-1.16.3.tar.gz",
+    "size": 30597883,
+    "sha256": "01e87659402762f43bd2fee13370553a17ada367d42e7487800bf2916535aecb"
+  },
+  {
+    "project": "plotnine",
+    "release": "0.8.0",
+    "url": "https://files.pythonhosted.org/packages/03/30/358ad9133542f35888c3d20c064f4b19bfc6f3fb481cdc9b1018f8c36295/plotnine-0.8.0.tar.gz",
+    "size": 4418973,
+    "sha256": "39de59edcc28106761b65238647d0b1f6212ea7f3a78f8be0b846616db969276"
+  },
+  {
+    "project": "plotnine",
+    "release": "0.15.0",
+    "url": "https://files.pythonhosted.org/packages/fd/b9/80577326c7011d0dc4e2c303070b3906f791b0de3c4b7888d7505eba0a87/plotnine-0.15.0.tar.gz",
+    "size": 6785533,
+    "sha256": "8dc491f5000062f6af7cf29429ee78b617daa8b2c22a1dd4e8b593f08bb51c20"
+  },
+  {
+    "project": "statsmodels",
+    "release": "0.12.2",
+    "url": "https://files.pythonhosted.org/packages/10/26/0fd61f95667e56fd597ecca715dff3623ed1122b6f895ed2b4dfb54afc04/statsmodels-0.12.2.tar.gz",
+    "size": 17470078,
+    "sha256": "8ad7a7ae7cdd929095684118e3b05836c0ccb08b6a01fe984159475d174a1b10"
+  },
+  {
+    "project": "statsmodels",
+    "release": "0.14.5",
+    "url": "https://files.pythonhosted.org/packages/64/cc/8c1bf59bf8203dea1bf2ea811cfe667d7bcc6909c83d8afb02b08e30f50b/statsmodels-0.14.5.tar.gz",
+    "size": 20525016,
+    "sha256": "de260e58cccfd2ceddf835b55a357233d6ca853a1aa4f90f7553a52cc71c6ddf"
+  },
+  {
+    "project": "sympy",
+    "release": "1.7.1",
+    "url": "https://files.pythonhosted.org/packages/ff/26/a23fd47a63a3f4cb6204ce0d8437d5d7944ea6f7598de14febf1ff44509f/sympy-1.7.1.tar.gz",
+    "size": 6473875,
+    "sha256": "a3de9261e97535b83bb8607b0da2c7d03126650fafea2b2789657b229c246b2e"
+  },
+  {
+    "project": "sympy",
+    "release": "1.14.0",
+    "url": "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz",
+    "size": 7793921,
+    "sha256": "d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517"
+  },
+  {
+    "project": "scikit-image",
+    "release": "0.18.3",
+    "url": "https://files.pythonhosted.org/packages/c0/f2/8653713d01c46ed679f37848528adae1e988e1120f16fa589b200cca1720/scikit-image-0.18.3.tar.gz",
+    "size": 29167592,
+    "sha256": "ecae99f93f4c5e9b1bf34959f4dc596c41f2f6b2fc407d9d9ddf85aebd3137ca"
+  },
+  {
+    "project": "scikit-image",
+    "release": "0.25.2",
+    "url": "https://files.pythonhosted.org/packages/c7/a8/3c0f256012b93dd2cb6fda9245e9f4bff7dc0486880b248005f15ea2255e/scikit_image-0.25.2.tar.gz",
+    "size": 22693594,
+    "sha256": "e5a37e6cd4d0c018a7a55b9d601357e3382826d3888c10d0213fc63bff977dde"
+  },
+  {
+    "project": "xarray",
+    "release": "0.16.2",
+    "url": "https://files.pythonhosted.org/packages/3c/b6/a6b84d883b1de1125ab8c7ae3ddf764df3bceb5b2a07667f0f7daa7b6a06/xarray-0.16.2.tar.gz",
+    "size": 2018053,
+    "sha256": "38e8439d6c91bcd5b7c0fca349daf8e0643ac68850c987262d53526e9d7d01e4"
+  },
+  {
+    "project": "xarray",
+    "release": "2025.10.1",
+    "url": "https://files.pythonhosted.org/packages/7b/ce/f5dd613ddd0b3f839c59e6c2fa20c62469bf671bf4c92a12b09dc0972326/xarray-2025.10.1.tar.gz",
+    "size": 3058736,
+    "sha256": "3c2b5ad7389825bd624ada5ff26b01ac54b1aae72e2fe0d724d81d40a2bf5785"
+  }
+]

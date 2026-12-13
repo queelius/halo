@@ -1,0 +1,20 @@
+{
+  "MoritzLaurer": {
+    "repo": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+    "labels": {
+      "0": "entailment",
+      "1": "neutral",
+      "2": "contradiction"
+    }
+  },
+  "cross-encoder": {
+    "repo": "cross-encoder/nli-deberta-v3-base",
+    "revision": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+    "labels": {
+      "0": "contradiction",
+      "1": "entailment",
+      "2": "neutral"
+    }
+  }
+}

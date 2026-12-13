@@ -14,7 +14,7 @@ use_grouped_gemm: true
 
 # --- Dataset (public HF Hub, zero auth required) ---
 dataset:
-  - queelius/groundcheck-firecrawl-2026:sft_arm1
+  - hf://datasets/queelius/groundcheck-firecrawl-2026@564e7a7679d41eb1f6575d385751043350fd167c/data/sft_groundcheck_arm1_thinktag.jsonl
 conversation_field: messages
 test_size: 0.05
 

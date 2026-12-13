@@ -6,7 +6,7 @@ White Circle Halo, `ft-nemotron`. Best-use tracks for Firecrawl and Nebius.
 
 A developer asks whether a library requires a particular setting. The answer cites a line of documentation. Can the developer find that line, and does it settle the question?
 
-GroundCheck tests both the verdict and the evidence. We trained NVIDIA Nemotron 3.5 Lightning with Halo on examples from technical documentation. **Strict accuracy rose from 46.67% to 71.20%** on 360 questions from hosts absent from our training corpus. Most gains came on questions where both models already had the right verdict.
+GroundCheck tests both the verdict and the evidence. We trained NVIDIA Nemotron 3.5 Lightning with Halo on examples from technical documentation. **Strict accuracy rose from 46.67% to 71.20%** on 360 questions from hosts absent from our training corpus. Invalid citations fell from 443 to 140 in 1,080 replies per model. The trained model missed more contradictions.
 
 We also tried a simpler way to get a usable quotation. When the first citation failed a local check, we asked the same model to select passage numbers and had the client copy the text. With this fallback even the base model reached 71.20%. The trained model reached 78.15% and needed far fewer extra calls. Both models often mistook a missing property for a contradiction.
 
@@ -43,8 +43,6 @@ The higher overall verdict score hides a loss on contradictions. The trained mod
 
 At seed 42, both verdicts were correct on 297 questions. Within that subset the trained model gained 76 strict passes and lost eight. Across all 360 questions, 131 base replies and 29 trained replies quoted text absent from the cited source, compared with 145 and 45 invalid citation flags.
 
-We checked how much the result depends on exact copying. At the same seed, requiring literal substrings as well as a strict pass gave 145 versus 221 passes. A permissive character alignment control allowed one edit in ten while preserving the sequence of digits. It gave 216 versus 276. A narrower control restored a unique matching source line after removing inline code delimiters or outer table pipes. Across all three runs that raised the counts from 504 to 525 and from 769 to 777. None of these controls changes the primary score.
-
 ## A stronger baseline for a real application
 
 We divided each excerpt into consecutive passages of up to 320 characters. The model sees numbered passages and supplies IDs. A renderer retrieves the exact text. A separate feasibility check used the answer key to test the segmentation. All 256 questions requiring evidence admitted a passing selection of one or two passages. The generator, renderer and fallback see no answer key.
@@ -58,8 +56,6 @@ We divided each excerpt into consecutive passages of up to 320 characters. The m
 | Trained, passage IDs | 797 | 965 | 0 | 91.1 |
 | Trained, conditional repair | 844 | 974 | 145 | 137.6 |
 
-Selecting passages every time reduced verdict accuracy. It also produced longer citations. Across all 1,080 requests, the trained model cited 279,369 characters with IDs versus 115,319 directly. Rendering failed on one base reply and 32 trained replies. We counted each failure. Reversing the display order within sources while preserving IDs reduced seed-42 strict passes from 223 to 186 and from 263 to 249. Assigning each ID the next passage from its own source cut the three-run totals to 253 and 353. Position matters, and the actual passage choice matters too.
-
 We designed the [conditional repair](cascade.py) after seeing the base model's passage scores. An answer with a parsed supported or contradicted verdict and an evidence list triggers a second call only if the list violates the prompt's count, source, length or substring rules. If the second verdict agrees and its passages pass those checks, the client replaces the evidence. The first verdict, explanation and conflict detail stay fixed. This replaced evidence in 422 base replies and 108 trained replies. Invalid citation flags then numbered 32 and 34.
 
 These replay results combine separate direct and passage batches on previously inspected questions. They give a token and call budget. They do not measure production latency. Across the two repaired systems, the trained model gained 6.94 points in strict accuracy with a host-resampling range of +3.58 to +10.63. For the trained model alone, always using IDs gave a change of +2.59 points with a range of −1.58 to +6.82. Conditional repair gave +6.94 with a range of +4.34 to +10.68.
@@ -72,52 +68,35 @@ We repeated the trained model's seed-42 run on a Hugging Face H200 in the same i
 
 We sent the claim and full excerpts to two other model families on Nebius, GPT-OSS 120B and DeepSeek V4.1 Flash. They saw no reference verdict, model output or split label. On 332 of 360 questions both agreed with the reference. On 12 only one agreed. On 14 both chose the same different answer. Two cases had an invalid or missing reading. For example, an optional field in a type declaration casts doubt on a reference that treats a claim of mandatory use as unverifiable. We kept every original label.
 
-We then sent just the claim and isolated quotations to both readers. They saw no proposed verdict, answer or model identity. Each cell below counts a strict pass **and** both readers recovering the reference, with all failures retained in the denominator. The second pair of columns limits the comparison to questions where both readers had also recovered the reference from full excerpts.
+For the 256 answerable claims we asked both readers to decide again using only the claim and the quotations. Each reader saw the document IDs but no explanation, proposed verdict or model identity. Repeated identical passages reuse decisions. Invalid quotes and wrong verdicts count as failures. A missing vote cannot pass. These are model judgments. They cannot replace a human assessment of the answer.
 
-| Seed 42 | Base / 256 | Trained / 256 | Base / 237 | Trained / 237 |
+| Across three runs | Correct verdict and both readers agree with reference / 768 | Also passes strict / 768 | Also both readers agreed on full docs / 711 | Second calls / 1,080 |
 |---|---:|---:|---:|---:|
-| Direct | 57 | 116 | 56 | 112 |
-| Source-line restoration | 63 | 118 | 62 | 114 |
-| Checklist | 58 | 113 | 58 | 110 |
-| Passage IDs | 135 | 134 | 134 | 133 |
-| Conditional repair | 132 | 134 | 130 | 130 |
-| Reversed order | 112 | 123 | 112 | 123 |
-| Rotated passage text | 16 | 9 | 16 | 9 |
+| Base | 197 | 172 | 169 | 0 |
+| Trained | 388 | 338 | 326 | 0 |
+| Base with ID repair | 469 | 395 | 389 | 458 |
+| Trained with ID repair | 462 | 401 | 389 | 145 |
 
-We checked the live run against previously recorded reader requests. Exact matches cover every strict direct citation and all but three strict repaired sets. The direct count was 112 of 256. The repaired count is between 133 and 136, depending on how the three unrated sets would fare.
+On direct replies, the change in strict passes with both readers correct was +21.61 percentage points. A paired 95% interval from 50,000 whole-host resamples was +13.90 to +28.91. After the same repair the difference was +0.78 points (−4.08 to +6.29). On the 711 replies whose full excerpts persuaded both readers, the two repaired systems tied. For answerable questions alone, the trained model actually made fewer correct direct decisions, 677 against 693.
 
-On the 76 questions where both direct answers passed strict scoring, the readers recovered the reference on 51 and 52. After repair the two systems differed by just two successes overall, with 25 gains and 23 losses. The trained model's practical advantage here is reaching that level with fewer calls and shorter responses. Readers can draw on prior knowledge, miss context or share the teacher's mistakes. These checks supply independent model judgments, with no human adjudication.
+**The most useful gain is getting a checkable citation on the first call.** If retries are cheap, give the base model the same repair before deciding to train. A cheaper alternative copies the passage with the highest word-count cosine on a citation failure. It needs no extra model call. Trained plus this rule passed 827 strict checks, including 393 with both readers correct on answerable claims. [Other policies and thresholds](DIAGNOSTICS.md) show how a second call changes the result.
 
-## Can a model guess the labels from writing style?
+## What happens when evidence changes?
 
-We trained logistic classifiers on just the 656 supervised examples. We fitted vocabulary, term weights and scaling on those examples alone. These controls predict the verdict and produce no citations.
+Words in a claim alone let a logistic classifier identify 94 of 104 unanswerable web questions. We therefore kept claims fixed and changed the evidence. In one study, each of 120 claims had a supporting record, a contradicting record and a record about a different property. Neither model handled all three versions of a single claim. Both tended to call missing evidence a contradiction.
 
-| Inputs | Correct web verdicts / 360 |
-|---|---:|
-| Training majority label | 104 |
-| Document words only | 115 |
-| Claim words only | 203 |
-| Word overlap and source count | 226 |
-| All three feature sets | 244 |
+We tested a second setting with 188 Python functions from [22 source distributions](releases/release_pins.json). The text described real default values, with one build marked active. We exchanged the roles of the two releases, then removed the relevant active declaration. We counted a complete answer only when the reader could see the full decisive clause or the solver correctly abstained.
 
-Words and adjacent word pairs in the claim alone identified 94 of 104 unknowns. The classifier also abstained on 60 answerable items. At seed 42 the trained Nemotron model identified 99 unknowns with seven false abstentions. Style clearly offers a shortcut, although the model makes far fewer of these mistakes. On the first two controlled probes below all five simple baselines scored 120/360.
+| Complete answers, each out of 188 | Base | Trained |
+|---|---:|---:|
+| Supported | 127 | 154 |
+| Contradicted | 182 | 175 |
+| Missing | 10 | 80 |
+| All three versions | 7 | 68 |
 
-## What breaks when the evidence changes
+Of the 90 additional complete replies, 70 came from abstention. The main question for this follow-up concerned a proposed way to avoid extra calls. It saved only one request on 376 answerable cases. The templates were simple enough for a parser to solve all 1,128 questions, including the separate controls. See the [design, controls and replay](releases/STUDY.md) before drawing conclusions about transfer.
 
-Consider a claim about project A's default page size. The record for A gives a request timeout. Project B has the claimed page size. A's page size is unknown. Both models frequently call the claim contradicted.
-
-We built 120 synthetic claims in four layouts covering prose, tables, two-source joins and replacement records. For each claim, we reassigned facts between entities to produce support, contradiction and insufficient evidence. The claim and the bag of words in each excerpt stay fixed. A group passes only if all three versions pass.
-
-| Strict results at seed 42 | Base items / 360 | Trained items / 360 | Base groups / 120 | Trained groups / 120 |
-|---|---:|---:|---:|---:|
-| Original, explicit `unspecified` | 140 | 151 | 0 | 2 |
-| Original with checklist | 172 | 148 | 0 | 2 |
-| New records, unrelated property | 203 | 218 | 0 | 0 |
-| New records with checklist | 205 | 212 | 1 | 0 |
-| New records with passage IDs | 174 | 183 | 0 | 0 |
-| New records with repair | 206 | 218 | 0 | 0 |
-
-The initial wording was ambiguous and some table fragments were too short to qualify. The second probe uses fresh names, longer rows and an unrelated property wherever information is missing. Neither model abstained on any of the 120 unknowns at seed 42. The two models called 115 and 113 contradictions. Both still passed zero complete groups at seed 137, even scoring verdicts alone. The extra checklist asked the models to check the entity, property, time and units and to copy complete lines. On web questions it moved strict passes from 170 to 177 and from 259 to 257. It did little to resolve the omission error.
+A small client change helped when a short but valid quote omitted which build was active. If just one source line contains that quote and fits the prompt limit, [copy the whole line](whole_line.py). This recovered 13 complete trained answers on competing releases and 30 on the unrelated control. In a retrospective web replay the same change raised trained strict passes from 769 to 775 and Base from 504 to 508. We saw no losses. The 138 expanded trained web quotations grew from 16,132 to 22,572 characters. We have no blinded reviews of these expanded quotes.
 
 ## How we trained the model
 
@@ -127,25 +106,7 @@ Nebius served `nvidia/Nemotron-3-Ultra-550b-a55b` with thinking disabled to gene
 
 We ran Halo 1.3.0 on one H200 with grouped expert LoRA, attention and Mamba adapters. Supervised fine-tuning used rank 32, scale parameter 64, a learning rate of 0.00005 and 75 updates. We sampled eight completions on each of 458 training prompts. The verifier awarded 1 for a strict pass, 0.4 for a correct verdict and valid citations missing another check, 0.15 for the verdict alone, 0 for an ordinary miss and −0.25 for an invalid citation. Removing constant-reward groups left 169 for offline GRPO. The second stage used a learning rate of 0.00001, KL coefficient 0.04 and 90 updates. Halo merged the adapters on save.
 
-### Earlier measurements and regressions
-
-The historical comparison used a single base run against three final runs. The final three-run strict mean was 71.48% with thinking off and 59.72% with thinking on. The matched job above reran both sides at the same three seeds. Here are the historical seed-42 results, including every checkpoint with recorded scores.
-
-| Checkpoint | Strict off | Invalid off | Strict on | Truncated on / 360 | General / 150 |
-|---|---:|---:|---:|---:|---:|
-| Base | 46.11% | 41.11% | 58.06% | 81 | 120 |
-| SFT 75 | 70.83% | 15.00% | 61.39% | 65 | 110 |
-| GRPO 30 | 70.56% | 13.89% | 60.00% | 78 | 107 |
-| GRPO 60 | 70.56% | 13.89% | 63.33% | 62 | 110 |
-| GRPO 90 | 71.67% | 12.50% | 58.89% | 71 | 107 |
-| Alternative 30 | 70.83% | 12.78% | 58.33% | 77 | 103 |
-| Alternative 60 | 70.28% | 11.39% | 60.28% | 71 | 108 |
-
-SFT accounted for most of the observed change. GRPO 90 gained 14 strict passes and lost 11 against SFT at seed 42. The alternative changed the penalty, learning rate and schedule together. These comparisons cannot isolate the penalty's effect. The historical archive contains 2,160 replies for Base, SFT 75 and GRPO 90 in both modes. We regraded all six sets. On the 332 full-reader agreements the direct comparison was 162 to 243 passes. The quote-only check on 256 historical items gave 58, 114 and 113 successes respectively.
-
-Thinking on uses a 4,096-token cap. On the out-of-domain split it lowered the final model's score relative to Base from 59.58% to 57.08%. With thinking off the trained model passed just five of 16 multi-document synthesis items and eight of 24 items tagged for newer evidence replacing older information. Across both splits 29 of the 31 latter items require citing only one source. They provide limited evidence of temporal reasoning.
-
-General sanity combines 50 ARC-Challenge items, 50 GSM8K problems and 50 programmatic instruction checks. The original ARC scorer rejects bare letters. Accepting unambiguous bare letters for a separate sensitivity check adds 11 correct base answers and 21 trained answers, changing the combined scores to 131 and 128. The original fall from 120 to 107 remains a real loss of formatting compliance.
+The historical supervised model already passed 255 of 360 web items at seed 42. The final model passed 258 in that run. Most of the observed change preceded offline GRPO. The historical general check fell from 120 to 107 of 150. Accepting bare ARC letters changed those counts to 131 and 128. A second test changed one fact on 216 pairs of unrelated instructions. Individual answers improved from 159 to 172 of 432 while solving both versions fell from 26 to 22 pairs. The [diagnostics](DIAGNOSTICS.md) give the scoring details and the results with thinking enabled.
 
 ## Reproduction
 
@@ -161,13 +122,13 @@ Use the fork root on one H200 in `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.
 ```bash
 base=nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 trained=queelius/nemotron-3.5-lightning-groundcheck-grpo
-python3 -m groundcheck.eval --model "$base" --split all --mode nothink \
+python3 -m groundcheck.eval --backend vllm --model "$base" --split all --mode nothink \
   --seeds 42,137,2026 --output /tmp/base.json --save-predictions /tmp/base.jsonl
-python3 -m groundcheck.eval --model "$trained" --split all --mode nothink \
+python3 -m groundcheck.eval --backend vllm --model "$trained" --split all --mode nothink \
   --seeds 42,137,2026 --output /tmp/trained.json --save-predictions /tmp/trained.jsonl
 ```
 
-Read `seed_mean` and the counts in `per_seed`. For the thinking control use `--mode both`. The three web passes took 166 and 141 seconds respectively after loading. Our earlier cold smoke test took 6.13 minutes for just the fresh split at seed 42 and scored 70.00%. We did not time a full cold run. The upstream checkout lacks this package. The submission command downloads five files from a pinned fork archive there and checks their combined digest before running Base. The submitted tree uses the same evaluator locally for the trained checkpoint.
+Read `seed_mean` and the counts in `per_seed`. For the thinking control use `--mode both`. The three web passes took 166 and 141 seconds respectively after loading. Our earlier cold smoke test took 6.13 minutes for just the fresh split at seed 42 and scored 70.00%. We did not time a full cold run. The upstream checkout lacks this package. The manifest reads five files from a pinned Git object there, with an archive download as a fallback. Both branches verify the same combined digest. The upstream checkout runs Base. The submission runs the trained model.
 
 To try passage selection and replay the frozen policy at seed 42, run the following after the direct pass. Repeat for Base with its ID and prediction file. Add `--reverse` for the order check. The live version of `groundcheck.cascade` accepts `--api-base` for a running vLLM server instead of `--replay`.
 
@@ -184,7 +145,7 @@ For each synthetic probe, pass its path to `groundcheck.eval --dataset` with the
 
 ### Check the evidence without a GPU
 
-The audit uses Python 3.12 and the standard library. The first command fetches and verifies six public files and the original prediction archive. Repeating it with a complete local snapshot makes no network calls.
+Use Python 3.12 with NumPy in the Halo image. The first command fetches and verifies six public files and the original prediction archive. Repeating it with a complete local snapshot makes no network calls.
 
 ```bash
 d=/tmp/groundcheck_snapshot
@@ -201,6 +162,9 @@ python3 -m groundcheck.scripts.live_check --data "$d/data" --outcomes "$a/live_o
 python3 -m groundcheck.scripts.arc_format --benchmark "$d/data/general_sanity_150.jsonl" --archive "$a/arc_choices.json"
 python3 -m groundcheck.scripts.overlap --data "$d/data"
 python3 -m groundcheck.scripts.reference_coverage --data "$d/data"
+python3 -m groundcheck.scripts.reader_audit --data "$d/data"
+python3 -m groundcheck.scripts.instruction_pairs
+python3 -m groundcheck.releases.replay > /tmp/release-scores.json
 ```
 
 The [review](artifacts/review.json) records model and source hashes, server flags, timing and aggregate comparisons. The new outcome tables store pass flags, token counts and citation lengths in question order, plus anonymous reader decisions in separate files. They support recomputing paired statistics without distributing more text. Regrading new answers requires running inference. The historical [prediction archive](https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026/resolve/564e7a7679d41eb1f6575d385751043350fd167c/results/trajectories.tar.gz) contains model replies. It contains no coding-agent logs.
@@ -213,9 +177,10 @@ python3 -m groundcheck.scripts.text_controls --data "$d/data"
 
 ### Train again or refresh the pages
 
-In `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, run the original recipes in order. The configs point to the `sft_arm1` and `grpo_arm2_groundcheck` Hub configurations. For the frozen data, the corresponding verified files are `sft_groundcheck_arm1_thinktag.jsonl` and `grpo_arm2_groundcheck.jsonl` in the snapshot above. Halo also accepts their local paths under `dataset`.
+In `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, run the original recipes in order. The recipes pin the original `sft_groundcheck_arm1_thinktag.jsonl` and `grpo_arm2_groundcheck.jsonl` files by Hub revision. We checked the anonymous Halo loader against the snapshot. It read 820 examples and 169 groups.
 
 ```bash
+export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=180
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python3 scripts/training/sft.py groundcheck/configs/sft_aws_retrain.yaml --report_to=none
 python3 scripts/training/grpo/offline.py groundcheck/configs/offline_grpo_aws_retrain.yaml --report_to=none
@@ -233,6 +198,10 @@ python3 -m groundcheck.scripts.collect_pages --manifest "$d/data/firecrawl_corpu
 
 This costs Firecrawl credits and current pages can change. The [teacher script](scripts/build_firecrawl_nebius_dataset.py) also needs `NEBIUS_API_KEY` and `GROUNDCHECK_ULTRACHAT_JSONL` pointing to replay conversations. To inspect a live page without rebuilding the dataset, use `groundcheck.eval` with `--live-firecrawl URL --claim "CLAIM"`. Live mode audits citation text. It has no reference verdict.
 
+## Related work
+
+[ALCE](https://arxiv.org/abs/2305.14627) studies citations in generated answers and provides [automated evidence scoring](https://github.com/princeton-nlp/ALCE/blob/main/eval.py). [RARR](https://arxiv.org/abs/2210.08726) revises text against retrieved evidence. [Attribute or Abstain](https://arxiv.org/abs/2407.07799) connects evidence selection with missing information. [CodeUpdateArena](https://arxiv.org/abs/2407.06249) studies changed APIs. Our question is narrower. How much does the case for training change when a client can fix the quotation while keeping the first verdict? The paired cost and reader comparison is our contribution here. We make no priority claim.
+
 ## Third-party materials and AI assistance
 
 Alexander Richard Towell directed the work. Antigravity CLI agents using Gemini and Claude, Codex and Claude helped with code, data preparation, experiments and writing. Shannon (Codex, GPT-6) developed the paired audit, synthetic probes, citation controls and follow-up analyses. Model-generated labels and automated reader checks received no systematic human verification.
@@ -244,7 +213,8 @@ The frozen snapshot above identifies the exact replay and sanity rows. We did no
 | Platform | Use and scale |
 |---|---|
 | Firecrawl | Best-use track. Search and scrape supplied the host-separated corpus and support live verification. We used 185 credits including the pilot. |
-| Nebius Token Factory | Best-use track. The pilot and 1,550 calls to `nvidia/Nemotron-3-Ultra-550b-a55b` cost $3.38. Two blinded readers, [GPT-OSS 120B](https://nebius.com/models/openai/gpt-oss-120b) and [DeepSeek V4.1 Flash](https://nebius.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1017), returned 3,344 logged completions. Those cost $0.99 at published token rates, excluding any unobserved responses during a provider interruption. |
+| Nebius Token Factory | Best-use track. The pilot and 1,550 calls to `nvidia/Nemotron-3-Ultra-550b-a55b` cost $3.38. Two blinded readers, [GPT-OSS 120B](https://nebius.com/models/openai/gpt-oss-120b) and [DeepSeek V4.1 Flash](https://nebius.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1017), returned 3,566 logged completions. Those cost about $1.05 at published token rates, excluding any unobserved responses during a provider interruption. |
 | Modal | Training, evaluation and the original smoke test cost $16.27 including CPU work. The paired and control jobs made 11,520 additional requests and cost $3.80. The total was $20.07, with one H200 per job. |
-| Hugging Face | The H200 session that included the live check cost $0.87 at list rates. Hosts the merged model, public snapshot, historical predictions and [Space](https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena). |
-| clab | Shared CPU workers computed overlap, citation feasibility, paired diagnostics and host resampling. |
+| Hugging Face | H200 follow-ups took 2,593 running seconds ($3.60 list), including a $0.87 session with the live check and separate training controls. Hosts the merged model, public snapshot, historical predictions and [Space](https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena). |
+| clab | Shared CPUs audited data and scores. An A100 scored 18,012 web and probe pairs plus 3,008 release pairs with each of two [pinned DeBERTa classifiers](releases/nli_refs.json). |
+| Google Colab | An RTX PRO 6000 ran 4,512 release requests and 864 instruction checks. About 8 prepaid compute units including setup. |
