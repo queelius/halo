@@ -1,8 +1,4 @@
-# Halo Competition submission: competition/submission.yaml (Submission #1 — branch `work`).
-# Strictly disjoint tracks vs Submission #2 (`ft-mistral` / white-circle on branch `work-wmc`):
-#   track: ft-meta | partner_tracks: ["modal", "openrouter"]
-# Draft for review. The writeup URL and post are pending.
-
+# White Circle Halo Competition
 schema: 1
 
 # ------------------------------------------------------------------------------------------------------------
@@ -12,12 +8,12 @@ track: "ft-meta"
 partner_tracks:
   - "modal"
   - "openrouter"
-title: "How Muse Glimmer handles shorter proofs and new integrals"
+title: "Teaching Muse Glimmer to integrate by starting with the answer"
 description: >-
-  A correct list of possible faults can hide a missing proof. We trained Muse Glimmer on its own verified solutions, then
-  rewarded evidence ruling out every rival. At 1,600 tokens, visible strict successes rose from 282 to 528 in 870 paired
-  trials. On a separate 4,096-token circuit test the trained model completed more certificates but gave fewer correct verdicts.
-  Adding the same procedure for both checkpoints reversed the proof gain. On 480 new integrals, training improved 354 to 390.
+  We made integration problems by differentiating known answers. We trained Muse Glimmer on its own checked
+  solutions and circuit proofs. On 480 new integrals in a follow-up test, accepted answers rose from 354 to 390. On
+  the main Halo test across both tasks, passes rose from 282 to 528 of 870. The hardest group of integrals saw no
+  gain.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -204,7 +200,7 @@ partner:
     Modal ran generation, SFT, offline GRPO, merges and evaluation. Original metered usage was $83.63 including $78.68 on
     H200s. The additional matched H200 job used $2.00497286 before credits, excluding covered egress. OpenRouter ran the
     historical three-provider comparison for $6.1725 including pilots. The full costs and limits appear in rpsdg/WRITEUP.md.
-  url: ""
+  url: "https://huggingface.co/spaces/queelius/muse-proof-and-calculus"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -219,7 +215,7 @@ builds_on:
   - "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k"
   - "https://doi.org/10.5281/zenodo.24990070"
   - "https://doi.org/10.5281/zenodo.24990069"
-writeup: ""
+writeup: "https://huggingface.co/spaces/queelius/muse-proof-and-calculus"
 artifacts:
   - "rpsdg/artifacts/controls.json.gz"
   - "rpsdg/artifacts/fresh_audit.json"
@@ -237,20 +233,22 @@ agents:
   - {name: "Claude", model: "claude-fable-5-2"}
   - {name: "Shannon (OpenAI Codex)", model: "GPT-6"}
 notes: >-
-  The code for run.command is pinned at dee5175d54b176699377b41ebf5ad7cd6b812882. A base checkout selects the pretrained
-  revision 1297fd7dfeac4598948a5d15886968435c81c2b7. The work branch selects 1c1abc77de7df45dca2575f3cd9d13487dc51ae6. The
-  timed evaluation processes took 649.257 and 590.042 seconds with models staged. A cold download adds time. The two direct
-  invocations, inputs and output hashes are in rpsdg/artifacts/replication.json. The archive fallback needs the public fork.
-  The training data revision is 010a26ddf579ff96a6a1ca261f6c25f509b73aa6. After SFT with 499 general replay turns, scoring
-  6,400 rollouts left 373 distinct groups, resampled to 616 training rows with 4,862 completions. The 60-step offline GRPO
-  run supplied checkpoint 30. At 1,600 tokens the strict difference is 28.28 percentage points, paired 95% bootstrap interval
-  24.14 to 32.41. The separate A100 control used seeds 161803, 271828 and 314159, vLLM 0.32.0 and medium effort. For new
-  percentage rows the baseline and trained values are rounded conservatively to four decimal places. Counts take precedence.
-  Historical rows use the original scorer and include the earlier unscreened panel. The two settings do not estimate the
-  effect of changing the token budget in isolation. On the same 450 A100 circuits, procedure guidance reversed strict
-  success from 379 base to 223 trained. In a separate A100 evaluation at 1,600 tokens with medium effort, 480 fresh
-  integrals from seeds 487163, 145129 and 690741 gained 7.50 points (paired 95% interval 4.17 to 11.04). See
-  rpsdg/controls.py for the separate comparison and three omitted edit IDs.
+  The code for run.command is pinned at dee5175d54b176699377b41ebf5ad7cd6b812882. A base checkout selects the
+  pretrained revision 1297fd7dfeac4598948a5d15886968435c81c2b7. The work branch selects
+  1c1abc77de7df45dca2575f3cd9d13487dc51ae6. The timed evaluation processes took 649.257 and 590.042 seconds with
+  models staged. A cold download adds time. The two direct invocations, inputs and output hashes are in
+  rpsdg/artifacts/replication.json. For shallow checkouts the archive comes from the public fork. The training data
+  revision is 010a26ddf579ff96a6a1ca261f6c25f509b73aa6. After SFT with 499 general replay turns, scoring 6,400
+  rollouts left 373 distinct groups, resampled to 616 training rows with 4,862 completions. The 60-step offline
+  GRPO run supplied checkpoint 30. At 1,600 tokens the strict difference is 28.28 percentage points, paired 95%
+  bootstrap interval 24.14 to 32.41. The separate A100 control used seeds 161803, 271828 and 314159, vLLM 0.32.0
+  and medium effort. For new percentage rows the baseline and trained values are rounded conservatively to four
+  decimal places. Counts take precedence. Historical rows use the original scorer and include the earlier
+  unscreened panel. The two settings do not estimate the effect of changing the token budget in isolation. On the
+  same 450 A100 circuits, procedure guidance reversed strict success from 379 base to 223 trained. In a separate
+  A100 evaluation at 1,600 tokens with medium effort, 480 fresh integrals from seeds 487163, 145129 and 690741
+  gained 7.50 points (paired 95% interval 4.17 to 11.04). See rpsdg/controls.py for the separate comparison and
+  three omitted edit IDs.
 limitations: >-
   Earlier seed 42 OOD scores informed checkpoint selection. The main set is a screened rerun, not a blind holdout. Two integrals
   proportional to training examples were excluded. The earlier seed 999 calculus set shared 15 of 60 integrands with training

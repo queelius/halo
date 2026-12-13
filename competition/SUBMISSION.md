@@ -1,14 +1,20 @@
-# How Muse Glimmer handles shorter proofs and new integrals
+# Teaching Muse Glimmer to integrate by starting with the answer
 
-**@queelius · ft-meta · meta-models/Muse-Glimmer-30B · intended public branch `queelius/halo:work`**
+Team lead: @queelius · ft-meta · meta-models/Muse-Glimmer-30B · public branch `queelius/halo:work`
 
-A model can name the right fault and still leave a rival explanation standing. We generated faulty circuits and integrals from known answers, had Muse write solutions, and checked them by simulation or differentiation. After supervised training, we used Halo offline GRPO to reward circuit answers that rule out every rival.
+We made integration problems by taking the derivative of a known answer. Muse Glimmer worked backwards. We checked its answers by differentiating them.
 
-On one H200, strict successes rose from 282 to 528 out of 870 at 1,600 tokens. Seeds 42, 137 and 2026 each used the same 140 screened integrals and 150 generated circuit cases. We scored visible answers only. The base model hit the token limit on 437 of 450 circuits. The trained model hit it once.
+In a follow-up test on one A100, Muse solved **390 of 480 new integrals**, up from **354**. The gain was 7.50 percentage points. The paired 95% interval ran from 4.17 to 11.04 points. The hardest group saw no gain. Changing the variable in a separate set gave 237 accepted answers out of 417, up from 162.
 
-A stronger prompt changes the conclusion. At 4,096 tokens on an A100, training raised complete proofs from 103 to 220 of 450 and cut correct verdicts from 430 to 338. Giving both checkpoints the same procedure reversed the proof result. **Base Muse solved 379 and trained Muse solved 223**. A simulator can solve these circuits directly.
+## What Halo can repeat
 
-On 480 new integrals at 1,600 tokens, training raised accepted answers from 354 to 390. The gain was 7.50 percentage points (paired 95% interval 4.17 to 11.04). The hardest tier showed no improvement.
+We trained on both integrals and circuit problems. The model wrote its own solutions. We first trained Muse to copy checked solutions. Then we used Halo’s offline GRPO to reward better answers. A circuit proof must rule out every wrong explanation.
+
+On one H200 we gave each model 1,600 tokens. Each seed repeated 140 screened integrals and added 150 circuit cases. We used seeds 42, 137 and 2026. Accepted integrals rose from 278 to 326 in 420 attempts. Complete circuit proofs rose from 4 to 202 in 450. The combined score rose from **282 to 528 of 870**. The original model ran out of space on 437 circuits. The trained model did so once.
+
+## What changed on the longer circuit test
+
+On a separate A100 test we allowed 4,096 tokens. Complete proofs rose from 103 to 220 of 450. Correct lists of possible faults fell from 430 to 338. When both models got the steps to follow, the original model gave 379 proofs and ours gave 223. A simulator solves these circuits directly.
 
 ## Scope and reproduction
 
@@ -26,6 +32,10 @@ HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DOWNLOAD_TIMEO
 ```
 
 The manifest's `run.command` selects the base or submission by checkout. We used Halo, Meta's model, SymPy, UltraChat replay and the author's [prior work on reverse generation](https://doi.org/10.5281/zenodo.24990069).
+
+We also used Modal and OpenRouter.
+
+[Public writeup](https://huggingface.co/spaces/queelius/muse-proof-and-calculus) · [Submission branch](https://github.com/queelius/halo/tree/work) · [Checkpoint](https://huggingface.co/queelius/muse-glimmer-30b-self-rpsdg-grpo) · [Data](https://huggingface.co/datasets/queelius/self-rpsdg-muse-glimmer-30b)
 
 ## Acknowledgment
 
