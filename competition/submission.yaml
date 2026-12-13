@@ -1,12 +1,12 @@
 # White Circle Halo Competition submission
 schema: 1
 track: "ft-gpt-oss"
-partner_tracks: []
-title: "When verified self-training helps GPT-OSS"
+partner_tracks: ["modal", "nebius"]
+title: "Training GPT-OSS on 69 of its own programs"
 description: >-
-  We trained GPT-OSS to write programs by preserving its own verified solutions. On two families absent
-  from training, exact accuracy rose from 23.67% to 38.00%. On fresh questions at low effort, ten of
-  eleven additional solves on those families came from recurrences.
+  I trained GPT-OSS on 69 of its own programs that gave the right answer. I tested two kinds of puzzles absent from
+  training. The model gave 114 correct answers in 300 tries, up from 71. Number sequences accounted for 30 of the
+  43 extra answers. I chose this comparison after seeing earlier results.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 run:
@@ -218,8 +218,11 @@ finetune:
   post: ""
 
 partner:
-  used: ""
-  url: ""
+  used: >-
+    Modal supplied H200s for the original study (about $25), paired evaluation ($0.87) and controls ($4.694).
+    Nebius Token Factory provided DeepSeek and Qwen for comparison arms at about $3 plus an estimated $0.2234. The
+    submitted training run used only self-generated examples.
+  url: "https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena"
   video: ""
 
 final_review: false
@@ -237,81 +240,73 @@ artifacts:
   - "harmony_mirage/probes/transfer.py"
 agents: [{name: "Codex", model: "gpt-6.2-astra"}, {name: "Antigravity", model: "gemini-4-neon-high"}, {name: "Claude", model: "claude-fable-5-2"}, {name: "Codex", model: "GPT-6"}]
 notes: >-
-  In the paired H200 panel, recurrence solves rose from 22 to 52 of 150 and nonlinear counts from
-  49 to 62 of 150. For the later A100 confirmation counts see harmony_mirage/probes/transfer.py.
-  These are one-draw checks at low effort, cap 3,072. They do not enter the three-seed result.
-  Development selected single/plan for both checkpoints. The split by family is retrospective.
-  Across the two families excluded from training, 41 to 52 correct out of 80 means 15 gains and
-  4 losses, +13.75 pp with 95% paired task interval +3.75 to +23.75. Of 72 pairs with two integer
-  outputs, correct answers rose from 41 to 49. Generated tokens rose from 83,213 to 94,861 on the 80.
-  Ten of eleven net gains came from coupled recurrences. Over all 280 the interval includes zero.
-  The checksummed run command uses the exact evaluator at the revision below. For a shallow checkout
-  the archive becomes available on the public fork when the branch is published.
-  Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss. The merged
-  BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1 name the
+  In the paired H200 panel, recurrence solves rose from 22 to 52 of 150 and nonlinear counts from 49 to 62 of 150.
+  For the later A100 confirmation counts see harmony_mirage/probes/transfer.py. These are one-draw checks at low
+  effort, cap 3,072. They do not enter the three-seed result. Development selected single/plan for both
+  checkpoints. The split by family is retrospective. Across the two families excluded from training, 41 to 52
+  correct out of 80 means 15 gains and 4 losses, +13.75 pp with 95% paired task interval +3.75 to +23.75. Of 72
+  pairs with two integer outputs, correct answers rose from 41 to 49. Generated tokens rose from 83,213 to 94,861
+  on the 80. Ten of eleven net gains came from coupled recurrences. Over all 280 the interval includes zero. The
+  checksummed run command uses the exact evaluator at the revision below. A shallow checkout fetches the archive
+  from the public fork. Team lead @queelius acknowledged the rules on 2026-12-10. Public fork branch work-gptoss.
+  The merged BF16 champion is Arm 2 self_harmony, checkpoint-27. In released file paths, mirage1 and m1 name the
   Base runs and the first training round, and mirage2 and m2 name the final round. The recipe uses
-  merge_expert_lora_on_save: true. Operator estimates are about $25 for Modal (pilot, harvest, training
-  and evaluation) and $3 for Nebius Token Factory (teacher comparisons). Arm 2 used $0 in external
-  teacher APIs. Hugging Face hosts the model, dataset and static Space. The retrain command stages the
-  exact 69-row release at the revision and digest in extra, then runs the same Halo SFT recipe.
-  Generating fresh rollouts with dataset_code can change the selected examples. The current evaluation
-  is archived under harmony_mirage/evidence/heldout. It used the eight named source files at the
-  revision in extra. Both Hub IDs and model revisions were fixed, with the trained snapshot verified
-  against the public file hashes. With cached weights the measured Python evaluator took 307.44 seconds
-  for Base and 291.81 for Self Harmony, 599.31 seconds for the complete pair inside the container. These
-  figures omit model downloads and source staging. We checked the run.command shell wrapper and argument
-  selection on both clean git checkouts separately from GPU inference. The eval_data file includes all
-  330 original questions. Select the 100 labeled eval_ood_family. The original full-panel jobs took 61
-  and 63 minutes for Self Harmony and Base with four workers, scoring 242/990 (24.44%) and 117/990
-  (11.82%) respectively. The original 100-question slice scored 106 and 72 out of 300. The paired check
-  cost $0.87252665 on Modal (about $0.87). Across 300 paired draws Base generated 789,644 tokens and
-  Self Harmony generated 769,187. A syntactically valid Python block appeared on 84 Base draws and 133
-  Self Harmony draws. In 52 draws both met that condition. Base solved 45 of these and Self Harmony
-  solved 50. In 113 paired draws exactly one model supplied syntactically valid code. They account for
-  38 of the 43 net additional passes. The syntax flags depend on the generated response, so this
-  breakdown is descriptive. The separate 69-prompt comparison in harmony_mirage/evidence used 27 updates
-  and the same H200 engine, seeds and token ceiling. All three follow-up reports used 96 concurrent
-  requests against four originally. Teacher final messages gave 128/990, self final messages 237/990,
-  and rerunning the submitted checkpoint gave 246/990. Self minus teacher final messages gained 11.01
-  points (95% task bootstrap 8.59 to 13.43). Analysis plus final versus self final alone gained 0.91
-  points (95% interval -2.12 to +3.94). Average generated tokens were 477, 746 and 2,620 respectively.
-  On coupled recurrences the last two models scored 2 and 59 out of 195. Of 990 champion task-seed
-  outcomes, 202 changed between the two serving runs. Follow-up Modal compute cost $4.694 and additional
-  Nebius teacher requests cost an estimated $0.2234. These checks used clab for independent CPU and A100
-  validation. Only the 100-question H200 pair contributes to the headline. The follow-up teacher
-  training uses eight extra final messages outside the pinned public dataset. Its score logs are here,
-  with source checksums in the evidence folder. Independent follow-up on one A100 with vLLM 0.34.0, a
-  fixed date, context 9,216 and one draw on each of 280 new tasks. At 3,072 generated tokens, Base and
-  Self Harmony scored 25 and 67 at medium effort, 126 and 114 at low. The measured change in the
-  advantage was -19.29 points (paired task bootstrap 95% interval -27.50 to -11.07). At medium effort
-  and 8,192 tokens, they scored 112 and 131. With reworded questions and a displayed JSON object, each
-  scored 4/280 at 3,072 under the original no-stdin verifier. In independent greedy checks at medium
-  effort on 192 questions apiece, Base, Self Harmony, self final-only and teacher final-only scored 160,
-  161, 93 and 140 on ARC-Challenge and 178, 183, 18 and 21 on GSM8K. These single-draw diagnostics and
-  their software are in harmony_mirage/probes. They are outside result.points. An exploratory external
-  library of the published training programs, qualified using the 350 training-pool answers, solved
-  90/330 with no model inference. On the remaining 240 questions, Self Harmony scored 201 against 109
-  over 720 draws, a gain of 12.78 points. A broader rule for substituting numeric inputs solved 153/330
-  after a diagnostic repair. On the remaining 177, Self Harmony scored 133 against 92 over 531 draws, a
-  gain of 7.72 points (paired task bootstrap 95% interval 3.95 to 11.68). This library has access to
-  solutions during inference. These retrospective controls are outside the competition metric. See
-  harmony_mirage/probes/LIBRARY.md. For a prospective A100 check we used the first 280 new questions for
-  development and drew 280 further questions from previously unused same-family answer functions. On
-  development the low-effort standard prompt repeated at 113 for Base and 115 for Self Harmony. A
-  low-effort planning prompt won on both sides, 120 and 145. We locked this choice before scoring
-  confirmation. On confirmation Base solved 122 and Self Harmony 138 (gain 5.71 points, 95% task
-  interval -0.71 to 12.14). They used 390,240 and 439,688 generated tokens respectively, plus 101,254
-  prompt tokens each. The unselected standard prompt scored 108 and 137. A fixed three-prompt retry
-  policy capped at 3,072 total generated tokens gave 129 and 138. At 9,216 it gave 151 and 165. These
-  are paired one-draw checks with no new training. In the repeated greedy GSM8K comparison, Self Harmony
-  scored 181/192 naturally and 15 with a forced final opener. Self final-only scored 18 naturally, 17
-  with a forced final opener and 180 with the analysis opener. Self Harmony also scored 180 with that
-  opener. On ARC the forced analysis scores were 143 for self final-only and 155 for Self Harmony.
-  Supplying three header tokens can change both the response and actual computation under the same cap.
-  The aligned public training library solved 154/280 on confirmation. A separate system used 268 labeled
-  development examples from all families. It learned a parser and selected ten extra programs sampled
-  from the public base and submitted models. It solved 330/330 original questions, 280/280 confirmation
-  questions and 8,878 additional stress cases within these generators. This system uses stored code at
+  merge_expert_lora_on_save: true. Operator estimates are about $25 for Modal (pilot, harvest, training and
+  evaluation) and $3 for Nebius Token Factory (teacher comparisons). Arm 2 used $0 in external teacher APIs.
+  Hugging Face hosts the model, dataset and static Space. The retrain command stages the exact 69-row release at
+  the revision and digest in extra, then runs the same Halo SFT recipe. Generating fresh rollouts with dataset_code
+  can change the selected examples. The current evaluation is archived under harmony_mirage/evidence/heldout. It
+  used the eight named source files at the revision in extra. Both Hub IDs and model revisions were fixed, with the
+  trained snapshot verified against the public file hashes. With cached weights the measured Python evaluator took
+  307.44 seconds for Base and 291.81 for Self Harmony, 599.31 seconds for the complete pair inside the container.
+  These figures omit model downloads and source staging. We checked the run.command shell wrapper and argument
+  selection on both clean git checkouts separately from GPU inference. The eval_data file includes all 330 original
+  questions. Select the 100 labeled eval_ood_family. The original full-panel jobs took 61 and 63 minutes for Self
+  Harmony and Base with four workers, scoring 242/990 (24.44%) and 117/990 (11.82%) respectively. The original
+  100-question slice scored 106 and 72 out of 300. The paired check cost $0.87252665 on Modal (about $0.87). Across
+  300 paired draws Base generated 789,644 tokens and Self Harmony generated 769,187. A syntactically valid Python
+  block appeared on 84 Base draws and 133 Self Harmony draws. In 52 draws both met that condition. Base solved 45
+  of these and Self Harmony solved 50. In 113 paired draws exactly one model supplied syntactically valid code.
+  They account for 38 of the 43 net additional passes. The syntax flags depend on the generated response, so this
+  breakdown is descriptive. The separate 69-prompt comparison in harmony_mirage/evidence used 27 updates and the
+  same H200 engine, seeds and token ceiling. All three follow-up reports used 96 concurrent requests against four
+  originally. Teacher final messages gave 128/990, self final messages 237/990, and rerunning the submitted
+  checkpoint gave 246/990. Self minus teacher final messages gained 11.01 points (95% task bootstrap 8.59 to
+  13.43). Analysis plus final versus self final alone gained 0.91 points (95% interval -2.12 to +3.94). Average
+  generated tokens were 477, 746 and 2,620 respectively. On coupled recurrences the last two models scored 2 and 59
+  out of 195. Of 990 champion task-seed outcomes, 202 changed between the two serving runs. Follow-up Modal compute
+  cost $4.694 and additional Nebius teacher requests cost an estimated $0.2234. These checks used clab for
+  independent CPU and A100 validation. Only the 100-question H200 pair contributes to the headline. The follow-up
+  teacher training uses eight extra final messages outside the pinned public dataset. Its score logs are here, with
+  source checksums in the evidence folder. Independent follow-up on one A100 with vLLM 0.34.0, a fixed date,
+  context 9,216 and one draw on each of 280 new tasks. At 3,072 generated tokens, Base and Self Harmony scored 25
+  and 67 at medium effort, 126 and 114 at low. The measured change in the advantage was -19.29 points (paired task
+  bootstrap 95% interval -27.50 to -11.07). At medium effort and 8,192 tokens, they scored 112 and 131. With
+  reworded questions and a displayed JSON object, each scored 4/280 at 3,072 under the original no-stdin verifier.
+  In independent greedy checks at medium effort on 192 questions apiece, Base, Self Harmony, self final-only and
+  teacher final-only scored 160, 161, 93 and 140 on ARC-Challenge and 178, 183, 18 and 21 on GSM8K. These
+  single-draw diagnostics and their software are in harmony_mirage/probes. They are outside result.points. An
+  exploratory external library of the published training programs, qualified using the 350 training-pool answers,
+  solved 90/330 with no model inference. On the remaining 240 questions, Self Harmony scored 201 against 109 over
+  720 draws, a gain of 12.78 points. A broader rule for substituting numeric inputs solved 153/330 after a
+  diagnostic repair. On the remaining 177, Self Harmony scored 133 against 92 over 531 draws, a gain of 7.72 points
+  (paired task bootstrap 95% interval 3.95 to 11.68). This library has access to solutions during inference. These
+  retrospective controls are outside the competition metric. See harmony_mirage/probes/LIBRARY.md. For a
+  prospective A100 check we used the first 280 new questions for development and drew 280 further questions from
+  previously unused same-family answer functions. On development the low-effort standard prompt repeated at 113 for
+  Base and 115 for Self Harmony. A low-effort planning prompt won on both sides, 120 and 145. We locked this choice
+  before scoring confirmation. On confirmation Base solved 122 and Self Harmony 138 (gain 5.71 points, 95% task
+  interval -0.71 to 12.14). They used 390,240 and 439,688 generated tokens respectively, plus 101,254 prompt tokens
+  each. The unselected standard prompt scored 108 and 137. A fixed three-prompt retry policy capped at 3,072 total
+  generated tokens gave 129 and 138. At 9,216 it gave 151 and 165. These are paired one-draw checks with no new
+  training. In the repeated greedy GSM8K comparison, Self Harmony scored 181/192 naturally and 15 with a forced
+  final opener. Self final-only scored 18 naturally, 17 with a forced final opener and 180 with the analysis
+  opener. Self Harmony also scored 180 with that opener. On ARC the forced analysis scores were 143 for self
+  final-only and 155 for Self Harmony. Supplying three header tokens can change both the response and actual
+  computation under the same cap. The aligned public training library solved 154/280 on confirmation. A separate
+  system used 268 labeled development examples from all families. It learned a parser and selected ten extra
+  programs sampled from the public base and submitted models. It solved 330/330 original questions, 280/280
+  confirmation questions and 8,878 additional stress cases within these generators. This system uses stored code at
   inference. Its results are separate from checkpoint accuracy. See harmony_mirage/probes/COMPILED.md.
 limitations: >-
   This is a repeated benchmark. The two families in the headline do not occur in training. All 100
