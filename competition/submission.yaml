@@ -1,11 +1,12 @@
 # White Circle Halo Competition
 schema: 1
 track: "ft-gemma"
-partner_tracks: []
-title: "What makes Gemma’s arithmetic checkable?"
+partner_tracks: ["modal"]
+title: "Teaching Gemma to show arithmetic a program can check"
 description: >-
-  Can a reader check Gemma's arithmetic? Offline GRPO on the model's own replies made more correct solutions machine-readable. Final-answer accuracy fell.
-  An equality check barely changed the training signal. A clearer instruction closed most of the gap and exposed more calculations that pass but disagree with the reference.
+  I trained Gemma to show calculations a program can check. On 150 word problems with three replies each, correct
+  answers with checkable work rose from 170 to 227. Correct final answers fell from 427 to 419. The original model
+  already had the right number in all 60 new passes. Clearer instructions closed much of the gap on a second test.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 run:
@@ -328,8 +329,10 @@ finetune:
   post: ""
 
 partner:
-  used: ""
-  url: ""
+  used: >-
+    Modal supplied one H200 per job to generate the Gemma rollouts, run Halo offline GRPO and compare the reward
+    variants. The named jobs used about $17.85 in credits including the format control. Shared storage is separate.
+  url: "https://huggingface.co/spaces/queelius/gemma4-prepend-witness-arena"
   video: ""
 
 final_review: false
