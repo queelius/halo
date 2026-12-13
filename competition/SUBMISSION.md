@@ -26,7 +26,7 @@ See the [writeup](../harmony_mirage/WRITEUP.md) for training, controls, credits 
 
 We also used Modal and Nebius.
 
-[Public writeup](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-gptoss) · [Checkpoint](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage) · [Data](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo)
+[X post](https://x.com/queelius/status/2132191990360186923) · [Public writeup](https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-gptoss) · [Checkpoint](https://huggingface.co/queelius/gpt-oss-20b-self-harmony-mirage) · [Data](https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo)
 
 ## Acknowledgment
 

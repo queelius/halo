@@ -215,7 +215,7 @@ finetune:
     - "Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 (shortened the teacher reasoning for Arm 3b only)"
   eval_command: "HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DOWNLOAD_TIMEOUT=180 VLLM_NO_USAGE_STATS=1 python3 -B -m harmony_mirage.eval --backend vllm --model queelius/gpt-oss-20b-self-harmony-mirage --split eval_ood_family --workers 96 --seeds 42,137,2026 --output /tmp/gptoss_eval.json"
   eval_data: "https://huggingface.co/datasets/queelius/harmony-mirage-gptoss-halo/blob/89492053bfde65f18b16f32dbc2214c5856253f6/eval_tasks.jsonl"
-  post: ""
+  post: "https://x.com/queelius/status/2132191990360186923"
 
 partner:
   used: >-
@@ -225,7 +225,7 @@ partner:
   url: "https://huggingface.co/spaces/queelius/gptoss-harmony-mirage-arena"
   video: ""
 
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "Towell, Fujinoki and Gultepe, The Asymmetric Reasoning-Extraction Mirage (unpublished manuscript, source of the puzzle generator and exact solvers)"
