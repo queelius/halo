@@ -1,23 +1,22 @@
-# Last Call
+# Which fields did the customer ask to change?
 
-@queelius · ft-hf · Qwen/Qwen3-0.6B · intended public branch `queelius/halo:work-lastcall`
+Team lead: @queelius · ft-hf · Qwen/Qwen3-0.6B · public branch `queelius/halo:work-lastcall`
 
-A customer corrects a booking. Before looking at the proposed patch, which fields should change?
-I taught a small model to answer Yes or No for each field. One extra or missed field fails the request.
+I trained Qwen3-0.6B to flag changes a customer never asked for. It reads the old record and the reply before it sees a proposed edit. An extra or missing field fails the whole request.
 
-## Result
+On 297 corrections in their original order the trained model got **253 lists right**. The original model got 203 with four examples. I used the correct number of changes to select its top choices.
 
-On 297 corrections from 14 held-out services, the adapter recovered **762 of 891** complete sets, up from **2 of 891**.
-The three field orders (42, 137, 2026) reuse 286 dialogues in the same RTX 6000 PRO job. BF16, SDPA, batch 96. One training seed, 31793.
-I added a stricter overlap screen after seeing the original 464 requests. On those, the scores were 1,247 and 4 out of 1,392.
+## What Halo can repeat
 
-The base often changes too many fields. In the original order, four examples and the correct change count bring it to 203 of 297. The adapter gets 253 without the count.
-Changing only the old value exposes a failure. The adapter passes both sides of just 2 of 472 pairs.
-It cannot check a replacement value or authorize a transaction.
+The 297 requests span 286 dialogues from 14 services absent from training. I tested three field orders in one RTX 6000 PRO job. The model got **762 of 891** lists right. The original model got two with the same question. I used BF16, SDPA, batches of 96 and seeds 42, 137 and 2026. The single training run used seed 31793.
+
+I tightened the overlap check after seeing the first 464 requests. Before that change the models scored 4 and 1,247 out of 1,392 attempts.
+
+In a separate test I changed an old value and kept the words fixed. The trained model got both versions right in just 2 of 472 pairs. A separate rule raised that to 419. The competition score excludes the rule. The model cannot verify replacement values or approve transactions.
 
 ## Reproduce
 
-On stock Halo the manifest selects the base. I checked both loaders offline with recorded GPU scores. Public downloads and a new GPU run remain unverified. Score the candidate here with
+On stock Halo the manifest selects the base. I checked both loaders offline with the original GPU scores. Run the adapter from the submission branch.
 
 ```sh
 python -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo
@@ -25,7 +24,9 @@ python -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo
 
 Use `--model Qwen/Qwen3-0.6B` for the base. Run `python -m lastcall.audit` to check the saved decisions.
 The experiment uses Halo SFT, Qwen3, Schema-Guided Dialogue and SGD-X, our earlier chat template, and MultiWOZ for transfer.
-[Writeup and limitations](../lastcall/WRITEUP.md). Private draft. Release steps pending.
+[Writeup and limitations](../lastcall/WRITEUP.md).
+
+[Public writeup](https://huggingface.co/spaces/queelius/lastcall-halo-review) · [Submission branch](https://github.com/queelius/halo/tree/work-lastcall) · [Checkpoint](https://huggingface.co/queelius/lastcall-qwen3-06b-halo) · [Data](https://huggingface.co/datasets/queelius/lastcall-halo)
 
 ## Acknowledgment
 

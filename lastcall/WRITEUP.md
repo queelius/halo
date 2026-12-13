@@ -1,25 +1,28 @@
-# Last Call
-
-**Which fields did the customer ask to change?**
+# Which fields did the customer ask to change?
 
 Team lead: @queelius
-Alexander Richard Towell · White Circle Halo Competition · ft-hf
 
-A booking says Monday for three. The customer asks for Friday. A proposed patch moves the booking to Friday *and changes the party size*. A second reader can flag the extra edit without seeing the patch while it decides what the customer asked for.
+Alexander Richard Towell · White Circle Halo Competition · `ft-hf`
 
-I trained Qwen3-0.6B to make that decision. On 297 corrections from services missing from training, the adapter recovered the entire set of fields in **762 of 891** attempts across three orders. The base model did it twice. A much stronger comparison gives the base four demonstrations and the correct number of changes. In the original field order it gets 203 of 297 right. The adapter gets 253 without that hint.
+A customer moves a booking for three from Monday to Friday. The booking system also changes the party size. I want a second check that catches the extra edit.
 
-The most revealing failure was asking for Friday when the booking already said Friday.
+I trained Qwen3-0.6B to read the old record and the customer’s reply. It picks the fields that should change before it sees the proposed edit. It has to get the whole list right.
+
+On 297 requests, the trained model got **253 right** in the original field order. The original model got **203** with extra help. I gave it four examples. Then I used the answer key to decide how many of its top choices to keep. The trained model got no such help.
+
+For Halo, I changed the order of the fields. I tried three orders for each request. The trained model got 762 of 891 lists right. The original model got two without help. The 297 requests come from 14 services absent from training. I screened for similar wording after seeing the first results.
+
+I’d use this as a second check. It can flag an extra field. It can’t tell whether Friday is the right replacement date.
 
 ## What counts as a change?
 
-I used [Schema-Guided Dialogue](https://arxiv.org/abs/1909.05855), or SGD. In a correction, the user rejects a confirmation, gives new details and accepts a later confirmation. I required agreement among the fields explicitly supplied, the changes in the recorded state and the differences in the next confirmation. Each correction changes at least one field and leaves at least one alone. A separate set covers approvals. The inputs stop at the reply. The next confirmation and final acceptance only check the label.
+I used [Schema-Guided Dialogue](https://arxiv.org/abs/1909.05855), or SGD. In a correction, the user rejects a confirmation, gives new details and accepts a later confirmation. I checked which fields changed in the record and in the next confirmation. I kept cases where both matched the fields the customer named. Each correction changes at least one field and leaves at least one alone. A separate set covers approvals. The inputs stop at the reply. The next confirmation and final acceptance only check the label.
 
-I expanded 2,452 training turns into 8,960 questions. Each gives the prior record, reply and one field with its description. The model picks Yes or No by the higher first-token logit. A request fails if even one field is wrong. The model never sees the proposed replacement or the desired number of edits. `scope.review` compares the prediction with a patch afterwards. Even a perfect field match would miss a wrong replacement date.
+I expanded 2,452 training turns into 8,960 questions. Each gives the prior record, reply and one field with its description. I take the higher of the model’s two scores, Yes or No. A request fails if even one field is wrong. The model never sees the proposed replacement or the desired number of edits. `scope.review` compares the prediction with a patch afterwards. Even a perfect field match would miss a wrong replacement date.
 
-## How much does the base already know?
+## How much help did the original model need?
 
-The two columns take different views of the same test. I fixed 464 held-out-service corrections before scoring. After seeing results I added a stricter overlap check. It removes 167 requests with a close match to training in any of three text views, leaving 297. The model, probabilities and decision rule stay fixed. Both columns use the original order here.
+Here “base” means the original Qwen. Both columns use the same test. Before scoring, I chose 464 corrections from services left out of training. After seeing results I added a stricter overlap check. It removes 167 requests with a close match to training in any of three text views, leaving 297. The model, probabilities and decision rule stay fixed. Both columns use the original order here.
 
 | Exact requests | Original /464 | Stricter /297 |
 |---|---:|---:|
@@ -38,7 +41,9 @@ In the full native test, Last Call gets 524 of 577 corrections and 569 of 577 ap
 
 ## Change the record and keep the reply
 
-I made 472 pairs from the full test. In one half I replaced one old value with the value explicitly requested. All other fields and the entire reply stayed fixed. The model should now leave that field alone. Both complete answers must be right. This constructed test deliberately makes literal matching useful.
+A customer asks for French subtitles. When the record says English, Last Call correctly flags the language. When it already says French, the model still wants to change it.
+
+I made 472 pairs from the full test. In one half I replaced one old value with the value explicitly requested. All other fields and the entire reply stayed fixed. The model should now leave that field alone. Both complete answers must be right. This is a separate test from the 297 requests above. We ran it on the two trained models. We have no paired score for the original Qwen. This constructed test deliberately makes literal matching useful.
 
 | Method | Original /472 | Modified /472 | Both /472 |
 |---|---:|---:|---:|
@@ -68,7 +73,7 @@ The rule fixed 25 fresh requests and broke one. The second adapter fixed 27 and 
 
 Ordering matters little. On the stricter cohort the three scores are 250, 257 and 255. Grouping by dialogue, the paired improvement over zero-shot is 85.29 percentage points with a 95% bootstrap interval of 81.33 to 89.12. The orders reuse the same 286 dialogues. The interval describes this set and these fixed weights. It omits retraining and new-service variation.
 
-Prompt wording matters a great deal. Reversing the record leaves 417 of 464 right. The [SGD-X](https://arxiv.org/abs/2110.06800) v5 names and descriptions leave 370. Four alternative questions give 225, 84, 56 and 6. The last loses to the base model's 76. Of 39 stricter requests missed in every order, 12 asked to change the messaging recipient and the model also flagged the location.
+Prompt wording matters a great deal. Reversing the record leaves 417 of 464 right. The [SGD-X](https://arxiv.org/abs/2110.06800) v5 names and descriptions leave 370. Four alternative questions give 225, 84, 56 and 6. The last loses to the base model's 76. On the stricter test the model missed 39 requests in every order. In 12, the user wanted a different recipient. The model also flagged the location.
 
 A small forced-choice control fell from 60 to 57 correct out of 216. On 432 short generations, strict successes rose from 0 to 99 as the adapter learned to obey the output format. A looser reading gives 88 to 119. I would use the adapter for one fixed review question and require a person to check every proposed change.
 
@@ -76,14 +81,20 @@ A small forced-choice control fell from 60 to 57 correct out of 216. On 432 shor
 
 [SOM-DST](https://aclanthology.org/2020.acl-main.53/) already separates deciding which fields to update from generating values. [Dual Slot Selector](https://aclanthology.org/2021.acl-long.12/) studies slot selection. [CoCo](https://arxiv.org/abs/2010.12850) tests trackers with counterfactuals, and [Correctable-DST](https://aclanthology.org/2022.emnlp-main.56/) trains on altered prior states. [DeRef](https://arxiv.org/abs/2610.18497) studies verification of tool arguments.
 
-My contribution here is the measured gap between detecting mentions and checking net changes in this narrow setting. Holding the words fixed, changing one prior value and comparing with a cheap rule exposed a failure that high accuracy on ordinary corrections concealed. I make no priority claim.
+Our test keeps the words fixed and changes one old value. It separates spotting a mention from deciding whether the record needs an edit. The ordinary test hid much of that difference.
 
 ## Reproduce
 
-From this branch in the Halo image, run `python -m lastcall.eval --model Qwen/Qwen3-0.6B` for the base and `python -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo` for the [adapter](https://huggingface.co/queelius/lastcall-qwen3-06b-halo). Run `python -m lastcall.train` to train on the [dataset](https://huggingface.co/datasets/queelius/lastcall-halo). The offline audit is `python -m lastcall.audit --out /tmp/results.json`. See [the protocol](README.md) for source pins, thresholds, controls and error counts.
+Use the Halo image on this branch. Run `python -m lastcall.eval --model Qwen/Qwen3-0.6B` for the original model. For the [adapter](https://huggingface.co/queelius/lastcall-qwen3-06b-halo), run `python -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo`. Run `python -m lastcall.train` to train on the [dataset](https://huggingface.co/datasets/queelius/lastcall-halo). The offline audit is `python -m lastcall.audit --out /tmp/results.json`. See [the protocol](README.md) for source pins, thresholds, controls and error counts.
+
+## Files and code
+
+[Base `c1899de289`](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca) · [Checkpoint `34c1750bfd`](https://huggingface.co/queelius/lastcall-qwen3-06b-halo/tree/34c1750bfd13fe9e6eb643d6bf7a0bbb81849e4b) · [Dataset `1b997d2f72`](https://huggingface.co/datasets/queelius/lastcall-halo/tree/1b997d2f72eaab43af547af6c7f13e84a29132fd)
+
+The [submission branch](https://github.com/queelius/halo/tree/work-lastcall) contains the [manifest](../competition/submission.yaml), [training configuration](https://github.com/queelius/halo/blob/work-lastcall/lastcall/sft.yaml) and [data preparation code](https://github.com/queelius/halo/blob/work-lastcall/lastcall/corpus.py). We used [Halo 1.3.0](https://github.com/whitecircle/halo/tree/d18283633f241412d888c2d9a3c3858698be38bd). Use `run.command` on each checkout to score both models. Use `finetune.command` to train from the saved data.
 
 ## Platforms used
 
-Hugging Face Jobs ran two Halo Blackwell 1.3.0 jobs on one RTX PRO 6000 apiece. Each included one training run and evaluation. The second job measured base, candidate and second adapter in the same process. Both ran the stock Halo SFT script with BF16, SDPA, rank 16, one epoch, 280 steps, batch 32, learning rate 0.00015 and seed 31793. Evaluation used batches of 96 field queries.
+Hugging Face Jobs ran two Halo Blackwell 1.3.0 jobs on one RTX PRO 6000 apiece. Each included one training run and evaluation. The second job measured base, candidate and second adapter in the same process. Both ran the stock Halo SFT script with BF16, SDPA and rank 16. One epoch took 280 steps with batches of 32. We used a learning rate of 0.00015 and seed 31793. Evaluation used batches of 96 field queries. Together the two jobs used $0.45833 in prepaid credits. The Hub hosts the adapter, dataset and static writeup.
 
-I used [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca), [SGD and SGD-X at e852981](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue/tree/e852981ae34990f4358979625854259302feaa78), and [MultiWOZ 2.2 at fe0c8e6](https://github.com/budzianowski/multiwoz/tree/fe0c8e65cfcd8462bd33c86e35f21addc84ca82b/data/MultiWOZ_2.2). The non-thinking template and general controls adapt our earlier Halo work. Shannon (OpenAI Codex, GPT-6) helped design, implement, run and analyze the experiments and draft this report.
+I used [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca), [SGD and SGD-X at e852981](https://github.com/google-research-datasets/dstc8-schema-guided-dialogue/tree/e852981ae34990f4358979625854259302feaa78), and [MultiWOZ 2.2 at fe0c8e6](https://github.com/budzianowski/multiwoz/tree/fe0c8e65cfcd8462bd33c86e35f21addc84ca82b/data/MultiWOZ_2.2). The non-thinking template and general controls adapt our earlier Halo work. Shannon (OpenAI Codex, GPT-6) helped design, implement, run and analyze the experiments and draft this report. Claude Fable 5.2 reviewed the report and post.

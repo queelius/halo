@@ -4,7 +4,7 @@ Read the [short report](WRITEUP.md) for the claim and the controlled failure. Th
 
 ## Score or train
 
-Run from the repository root in `public.ecr.aws/whitecircle/halo:blackwell-1.3.0` with one GPU. Scripts install nothing. Outputs go under `/tmp`. The two Hub repositories require access while the entry is private. After release no token is necessary.
+Run from the repository root in `public.ecr.aws/whitecircle/halo:blackwell-1.3.0` with one GPU. Scripts install nothing. Outputs go under `/tmp`. The public adapter and dataset need no token.
 
 ```sh
 python -m lastcall.eval --model Qwen/Qwen3-0.6B --out /tmp/base.json

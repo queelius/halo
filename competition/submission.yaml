@@ -31,11 +31,14 @@ track: "ft-hf"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Last Call. Which fields did the customer ask to change?"
+title: "Which fields did the customer ask to change?"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Before reading a proposed edit, a Qwen3 adapter predicts which fields the customer asked to change.
-  A request only passes the metric when the entire set matches. A controlled test separates mentions from changes."
+description: >-
+  I trained Qwen3-0.6B to find the fields a customer wants changed. It reads the request before it sees the
+  proposed edit. On 297 requests in three orders it got 762 of 891 lists right, up from two. In the original order
+  it got 253 right. The original got 203 with four examples and the right number of changes. It struggles when the
+  record already contains the requested value.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -243,8 +246,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "https://huggingface.co/queelius/lastcall-qwen3-06b-halo" # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
+  checkpoint: "https://huggingface.co/queelius/lastcall-qwen3-06b-halo"
   recipe: "lastcall/sft.yaml" # path of the Halo config you trained with
   command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -B -m lastcall.train" # the training command you ran. Its seed goes in result.seed.
   dataset: "https://huggingface.co/datasets/queelius/lastcall-halo" # where your FULL training dataset is, on HuggingFace
@@ -296,7 +298,7 @@ builds_on:          # anyone else's published work you reused. You only get cred
 - https://huggingface.co/Qwen/Qwen3-0.6B
 - https://github.com/google-research-datasets/dstc8-schema-guided-dialogue
 - https://github.com/budzianowski/multiwoz
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/queelius/lastcall-halo-review"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
@@ -306,9 +308,12 @@ artifacts:          # paths with logs, traces or profiles
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
 - name: "OpenAI Codex"
   model: "GPT-6"
-notes: "Private candidate. The public links and final review remain pending. Replace --model with Qwen/Qwen3-0.6B
-  for the base. Training used a local byte-checked snapshot. Job durations were under five minutes including
-  training. The run budget is an estimate for warm public caches. Clean-checkout testing replayed recorded GPU probabilities offline. Live public fetches and GPU rerun pending. Details in lastcall/WRITEUP.md." # free form: anything else the judges should know
+- name: "Claude Code (editorial review)"
+  model: "claude-fable-5-2"
+notes: >-
+  The base run selects Qwen/Qwen3-0.6B. Each job took under five minutes including training. The run time estimate
+  assumes warm caches. We tested the loaders in clean checkouts by replaying stored probabilities. The GPU results
+  come from the original jobs using byte-checked files. See lastcall/WRITEUP.md.
 limitations: "A specialist for a fixed question. The base model often changes too many fields. Giving it examples
   and the exact count recovers 203/297 versus 253/297 for the adapter without the count, in original order.
   The adapter gets both sides of just 2/472 controlled prior-value pairs. It flags fields only. It cannot validate
