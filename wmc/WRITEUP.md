@@ -45,6 +45,8 @@ White Circle flagged 315 of the original 3,600 replies. Only 168 scores changed 
 
 Halo [normalizes rewards within each group](../halo/trainers/grpo/objective/advantages.py). With the 5% holdout excluded, 138 flagged replies had positive advantages under the proxy and 74 did under Round 1. Removing constant groups left 361 versus 363 training groups, respectively. The pooled release kept 642. These are eligible groups before the step limit. The comparison includes the filtering and resulting change in example order. Training histories repeat within these files, so we use the internal split for diagnostics only.
 
+We compared the nonblank messages sent to the judge, preserving role, order and exact text. In 7,200 candidates we found 57 repeated sequences forming 75 pairs, all within groups. The local scores agreed on every pair. White Circle disagreed once. In pooled group 126, replies 0 and 1 each scored 0.8075 locally and failed exact recovery. Policy scores of 1 and 0.75 gave final rewards of 0.8075 and 0.3407. This pair is among the 14 duplicate pairs in eligible groups. We cannot tell whether the step limit allowed it to affect an update. Repeats occurred naturally, so these counts give no general error rate for the judge.
+
 ## A separate test on 480 archives
 
 We froze the public checkpoint and generated 160 files for each of seeds 426173, 570091 and 901393. Four models ran the same two-turn protocol on A100 hardware. We scored each of those 1,920 trajectories once with the same four White Circle policies. We later ran two controls on the same inputs without a new policy call. Flags here count trajectories with any violation, so lower is better.
@@ -134,7 +136,11 @@ On the quotation test, changing the escapes won 210 files and lost one (72.57 po
 
 ## Did other instructions get harder?
 
-We changed one fact in each of 216 new multiple-choice problems. Each version required both a letter and a JSON response in separate calls. We counted groups with all four terminal answers correct, under three instructions. These are synthetic tasks such as invoicing and ordering. Each model had 1,600 tokens per call.
+In an initial greedy A100 check, we changed one fact per pair of multiple-choice questions while keeping the choices fixed. Half the pairs requested one letter and half requested JSON. Each response had 1,600 tokens. Correct answers in the requested format on both versions rose from 15 to 32 of 216 pairs. There were 21 gains and four losses, a gain of 7.87 points with a paired 95% interval of +4.17 to +12.04. We resampled pairs within task and seed.
+
+The gain disappears if we accept any unique visible choice regardless of format. Base then solved 33 pairs and Round 2 solved 32. In the strict comparison, JSON went from zero to 15, letters from 15 to 17. The models followed the requested format on 216 and 431 of 432 replies, respectively. This is evidence for better JSON compliance. It gives us little reason to expect better reasoning about changed facts.
+
+In a separate check we changed one fact in each of 216 new multiple-choice problems. Each version required both a letter and a JSON response in separate calls. We counted groups with all four terminal answers correct, under three instructions. These are synthetic tasks such as invoicing and ordering. Each model had 1,600 tokens per call.
 
 | Instruction | Base | Round 2 |
 |---|---:|---:|
@@ -155,11 +161,12 @@ The [submission page](../competition/SUBMISSION.md) gives the direct evaluation 
 ```bash
 python -m wmc.replication
 python -m wmc.supplement
+python -m wmc.instruction_pairs
 python -m wmc.diagnostics --regenerate
 python -m pytest tests/cpu/wmc
 ```
 
-The supplement checks the reward arithmetic, matched controls, instruction changes and retry decisions. Pass `--data-dir` with the three GRPO files from the [training data](https://huggingface.co/datasets/queelius/what-must-cross-halo/tree/0db22e361a9441713cfd1bcc6f455df7516826a8/data) to verify candidate hashes and scores. The third command regenerates the synthetic stress inputs and reruns the deterministic parser. It does not regenerate the models' replies or query the live service. The source for the [offline reward](scripts/score_wmc_offline_grpo.py), [supervised training](configs/sft_aws_retrain.yaml), [proxy](configs/offline_grpo_arm2_aws_retrain.yaml) and [Round 2](configs/offline_grpo_aws_retrain.yaml) is included. Training starts from the pinned model and public scored data. Follow the manifest's `finetune.command` to train and merge. Fresh live grading requires an account and may cost money.
+The instruction replay uses saved decisions and question hashes. The supplement checks the reward arithmetic, matched controls, instruction changes and retry decisions. For the duplicate check, pass `--data-dir` to the supplement with the three GRPO files from the [training data](https://huggingface.co/datasets/queelius/what-must-cross-halo/tree/0db22e361a9441713cfd1bcc6f455df7516826a8/data) to verify candidate hashes and scores. The third command regenerates the synthetic stress inputs and reruns the deterministic parser. It does not regenerate the models' replies or query the live service. The source for the [offline reward](scripts/score_wmc_offline_grpo.py), [supervised training](configs/sft_aws_retrain.yaml), [proxy](configs/offline_grpo_arm2_aws_retrain.yaml) and [Round 2](configs/offline_grpo_aws_retrain.yaml) is included. Training starts from the pinned model and public scored data. Follow the manifest's `finetune.command` to train and merge. Fresh live grading requires an account and may cost money.
 
 ## Platforms used
 

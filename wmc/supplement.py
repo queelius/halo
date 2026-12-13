@@ -14,6 +14,7 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 from fractions import Fraction
 from hashlib import sha256
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -73,12 +74,48 @@ def positive(rows: list[Row]) -> Row:
     return dict(total)
 
 
+def repeated_messages(raw: list[bytes], ordered: list[Row], eligible: set[str]) -> Row:
+    """Match nonblank roles and text exactly as in score_wmc_offline_grpo."""
+    groups: dict[str, list[tuple[int, int, bool, float, float, float]]] = defaultdict(list)
+    for index, (line, row) in enumerate(zip(raw, ordered, strict=True)):
+        item = json.loads(line)
+        for j, completion in enumerate(item["completions"]):
+            events = []
+            for msg in item["prompt"] + completion:
+                text = str(msg.get("content") or "")
+                if text.strip():
+                    events.append((msg["role"], text))
+            key = sha256(json.dumps(events, ensure_ascii=False).encode()).hexdigest()
+            groups[key].append(
+                (index, j, row["hash"] in eligible, row["proxy"][j], row["policy"][j], item["rewards"][j])
+            )
+    result: Row = {}
+    for subset in ("all", "eligible"):
+        counts: Counter[str] = Counter()
+        conflicts = []
+        for items in groups.values():
+            rows = [r for r in items if subset == "all" or r[2]]
+            counts["repeated_sequences"] += len(rows) > 1
+            counts["candidates"] += len(rows)
+            for left, right in combinations(rows, 2):
+                counts["pairs"] += 1
+                counts["within_group"] += left[0] == right[0]
+                counts["local_differences"] += left[3] != right[3]
+                counts["policy_differences"] += left[4] != right[4]
+                counts["reward_differences"] += left[5] != right[5]
+                if left[3:] != right[3:]:
+                    conflicts.append([r[:2] + r[3:] for r in (left, right)])
+        result[subset] = {"counts": counts, "conflicts": conflicts}
+    return result
+
+
 def reward_report(data: Row, files: Path | None = None) -> Row:
     """Recompute the mixed penalty and distinguish a changed tie from a replaced leader."""
     groups = data["groups"]
     require(len(groups) == len({r["hash"] for r in groups}) == 900, "Repeated or missing candidate groups")
     training: dict[str, set[str]] = {}
     stats: dict[str, Counter[str]] = {}
+    duplicates = {}
     for name in REWARDS:
         ordered = sorted((r for r in groups if name in r["index"]), key=lambda r: r["index"][name])
         n = len(ordered)
@@ -113,6 +150,8 @@ def reward_report(data: Row, files: Path | None = None) -> Row:
                 training[name].add(row["hash"])
         stats[name] = counts
         counts["kept"] = len(training[name])
+        if raw and name == "round2":
+            duplicates = repeated_messages(raw, ordered, training[name])
     for rnd in (1, 2):
         c = stats[f"round{rnd}_source"] = Counter()
         for row in groups:
@@ -158,6 +197,7 @@ def reward_report(data: Row, files: Path | None = None) -> Row:
                 c[f"{bit}_worse"] += d < 0
     return {
         "counts": stats,
+        "repeated_messages": duplicates,
         "flagged_positive": positive(groups),
         "gained_training_groups": len(training["round1"] - training["proxy"]),
         "lost_training_groups": len(training["proxy"] - training["round1"]),

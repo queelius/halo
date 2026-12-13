@@ -254,6 +254,8 @@ artifacts:
   - "wmc/artifacts/controls_audit.json.gz"
   - "wmc/artifacts/retry_audit.json.gz"
   - "wmc/artifacts/delivery_audit.json.gz"
+  - "wmc/artifacts/instruction_pairs.json.gz"
+  - "wmc/instruction_pairs.py"
 agents:
   - {name: "Codex", model: "gpt-6.2-astra"}
   - {name: "Claude", model: "claude-fable-5-2"}
@@ -271,6 +273,16 @@ notes: >-
   model. Round 2 had 12 gains and 29 losses against Round 1. Rows labeled both require exact recovery on both representations
   under hard validation. Historical rows predate the feedback fix. Counts take precedence over rounded percentages. Saved
   evaluation traces are predictions. No coding sessions are included.
+  Comparing role and text for all 7,200 replies gives 57 repeated sequences and 75 identical pairs,
+  all within groups. One pair had different White Circle scores, with no change to local scores.
+  Of the 642 eligible groups, 11 contained 12 repeated sequences. The same discrepancy occurs once in those 14 pairs.
+  In pooled group 126 (zero-based), replies 0 and 1 had local score 0.8075, policy scores 1 and 0.75 and
+  rewards 0.8075 and 0.3407. Neither passed exact recovery. See wmc.supplement with --data-dir.
+  Separate greedy A100 diagnostic. Change one fact per pair, request one format per pair and require both
+  answers. Strict pairs went from 15 to 32 of 216 (21 gains, 4 losses, 95% paired interval +4.17 to
+  +12.04 points). Ignoring the requested format gave 33 to 32. JSON contributed 0 to 15, letters 15 to 17.
+  Across 432 responses, format compliance was 216 to 431. The limit was 1,600 tokens each.
+  See wmc.instruction_pairs for score replay. These are separate from the all-four tests.
 limitations: >-
   A local check rejected perfect records on 120 of the 480 new archives. Its failures affect retries and clean pass. All
   boilerplate files failed that check even with correct records. The policy service often missed edits that still dropped

@@ -160,5 +160,32 @@ def test_content_identifier_matches_public_pool() -> None:
     assert before != supplement.group_id(dict(data, prompt=["wrong"]))
 
 
+def test_repeated_messages() -> None:
+    prompt = [{"role": "user", "content": "test"}]
+    answer = [{"role": "assistant", "content": "answer"}]
+    blank = [{"role": "assistant", "content": "   "}]
+    extra_space = [{"role": "assistant", "content": " answer"}]
+    scores = [0.8, 0.3375, 0.8]
+    row = {"hash": "a", "proxy": [0.8] * 3, "policy": [1.0, 0.75, 1.0]}
+    lines = [
+        json.dumps(
+            {"prompt": prompt, "completions": [answer, blank + answer, extra_space], "rewards": scores}
+        ).encode()
+    ]
+    counts = supplement.repeated_messages(lines, [row], set())
+    assert counts["all"]["counts"] == {
+        "repeated_sequences": 1,
+        "candidates": 3,
+        "pairs": 1,
+        "within_group": 1,
+        "local_differences": 0,
+        "policy_differences": 1,
+        "reward_differences": 1,
+    }
+    assert len(counts["all"]["conflicts"]) == 1
+    assert counts["eligible"]["counts"]["pairs"] == 0
+    assert supplement.repeated_messages(lines, [row], {"a"})["eligible"] == counts["all"]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
