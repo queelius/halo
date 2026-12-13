@@ -55,8 +55,33 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 python -B -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo
-    --out /tmp/lastcall-eval.json" # ONE command that reproduces your result
+  command: |-
+    python3 -B -c '
+    import hashlib, os, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+    from pathlib import Path
+    os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1", HF_HUB_DISABLE_TELEMETRY="1", HF_HUB_DOWNLOAD_TIMEOUT="180")
+    rev = "4aa62c9dbd5dc7d00961aed4c0602722f8a9980e"
+    paths = [Path(p) for p in ["lastcall/__init__.py", "lastcall/eval.py", "lastcall/score.py", "lastcall/task.py", "lastcall/metrics.py", "lastcall/probes.py", "lastcall/protocol.py"]]
+    local = Path("lastcall/eval.py").is_file()
+    with tempfile.TemporaryDirectory(prefix="lastcall-") as tmp:
+        if local:
+            files = [p.read_bytes() for p in paths]
+        elif shutil.which("git") and subprocess.run(["git","cat-file","-e",rev+":lastcall/eval.py"],stderr=subprocess.DEVNULL).returncode == 0:
+            files = [subprocess.check_output(["git","show",f"{rev}:{p}"]) for p in paths]
+        else:
+            src, _ = urllib.request.urlretrieve("https://codeload.github.com/queelius/halo/zip/"+rev, tmp+"/source.zip")
+            with zipfile.ZipFile(src) as archive:
+                files = [archive.read(f"halo-{rev}/{p}") for p in paths]
+        if hashlib.sha256(b"\0".join(files)).hexdigest() != "b7b5ecb09b23c323f901197dbccd0d370ea131161ed0d8e0e11af78f406f4f7b":
+            raise SystemExit("Last Call evaluator checksum mismatch")
+        (Path(tmp)/"lastcall").mkdir()
+        for path, data in zip(paths,files,strict=True):
+            (Path(tmp)/path).write_bytes(data)
+        sys.path.insert(0,tmp)
+        from lastcall.eval import ADAPTER, BASE, main
+        name = ADAPTER if local else BASE
+        main(["--model",name,"--out","/tmp/lastcall-eval.json",*sys.argv[1:]])
+    '
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "RTX 6000 PRO" # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
@@ -281,10 +306,9 @@ artifacts:          # paths with logs, traces or profiles
 agents:             # coding agents used: - {name: "Claude Code", model: "..."}
 - name: "OpenAI Codex"
   model: "GPT-6"
-notes: "Draft evaluator. Clean base bootstrap pending. Private candidate. The public links and final review
-  remain pending. Replace --model with Qwen/Qwen3-0.6B for the base. Training used a local byte-checked snapshot.
-  Job durations were under five minutes including training. The run budget is an estimate for warm public caches.
-  Detailed baselines, v2 and failures in lastcall/WRITEUP.md."             # free form: anything else the judges should know
+notes: "Private candidate. The public links and final review remain pending. Replace --model with Qwen/Qwen3-0.6B
+  for the base. Training used a local byte-checked snapshot. Job durations were under five minutes including
+  training. The run budget is an estimate for warm public caches. Clean-checkout testing replayed recorded GPU probabilities offline. Live public fetches and GPU rerun pending. Details in lastcall/WRITEUP.md." # free form: anything else the judges should know
 limitations: "A specialist for a fixed question. The base model often changes too many fields. Giving it examples
   and the exact count recovers 203/297 versus 253/297 for the adapter without the count, in original order.
   The adapter gets both sides of just 2/472 controlled prior-value pairs. It flags fields only. It cannot validate

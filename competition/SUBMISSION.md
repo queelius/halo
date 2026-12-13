@@ -17,7 +17,7 @@ It cannot check a replacement value or authorize a transaction.
 
 ## Reproduce
 
-The local candidate command is below. The clean base launcher is pending.
+On stock Halo the manifest selects the base. I checked both loaders offline with recorded GPU scores. Public downloads and a new GPU run remain unverified. Score the candidate here with
 
 ```sh
 python -m lastcall.eval --model queelius/lastcall-qwen3-06b-halo
