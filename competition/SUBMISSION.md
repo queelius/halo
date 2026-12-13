@@ -29,7 +29,7 @@ The manifest selects the model by checkout. The [writeup](../wmc/WRITEUP.md) giv
 
 We used Halo, Mistral AI, White Circle, the author's What-Must-Cross work, UltraChat and [Loghub research samples](../wmc/data/ATTRIBUTION.md).
 
-[Public writeup](https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-wmc) · [Checkpoint](https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc) · [Data](https://huggingface.co/datasets/queelius/what-must-cross-halo)
+[X post](https://x.com/queelius/status/2132191833799221459) · [Public writeup](https://huggingface.co/spaces/queelius/what-must-cross-whitecircle-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-wmc) · [Checkpoint](https://huggingface.co/queelius/ministral-3-8b-what-must-cross-wc) · [Data](https://huggingface.co/datasets/queelius/what-must-cross-halo)
 
 ## Acknowledgment
 

@@ -204,7 +204,7 @@ finetune:
     64 --model queelius/ministral-3-8b-what-must-cross-wc --model-revision a52a0cca05a766f5fcb30f64a7692e27ab55e45c --output
     /tmp/wmc_wc.json --save-predictions /tmp/wmc_wc.jsonl"
   eval_data: "https://huggingface.co/datasets/queelius/what-must-cross-halo"
-  post: ""
+  post: "https://x.com/queelius/status/2132191833799221459"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -226,7 +226,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
