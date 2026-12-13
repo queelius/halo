@@ -4,9 +4,11 @@ Team lead: @queelius
 
 Alexander Richard Towell · Southern Illinois University Edwardsville · White Circle Halo Competition · `ft-gemma`
 
-I trained Gemma to write its calculations in a form a program can check. I tried 150 word problems three times each. The number of correct answers with checkable work rose from **170 to 227 out of 450**.
+I trained Gemma to show arithmetic a program could check. I tried 150 word problems three times each. Correct answers with checkable work rose from **170 to 227 out of 450**.
 
-Gemma already had the right number in all 60 cases that gained a pass. Three other replies lost a pass. Counting only final answers, the score fell from 427 to 419. What improved was how often I could check the work.
+Gemma already had the right number in all 60 new passes. Three replies lost a pass. Counting only final answers, the score fell from 427 to 419.
+
+How much could I get just by asking? On 1,169 other problems, I gave both models explicit rules for showing their work. The training advantage shrank from 505 to 72 passes in 3,507 tries.
 
 ## A $360 shoe bill
 
@@ -97,7 +99,7 @@ An answer-only control sees the final answer. A format control keeps the number 
 | Correct number / 450 | 429 | 429 | 423 | 423 |
 | Operation match / 393 | 112 | 101 | 136 | 140 |
 
-The effect of checking equality remains unresolved. The interval for the difference between full and format spans roughly −2.4 to +2.9 points. Each arm has one training seed. We cannot establish equivalence. The two-epoch run also changed learning rate and KL weight.
+The effect of checking equality remains unresolved. The interval for the difference between full and format spans roughly −2.4 to +2.9 points. Each arm has one training seed. We cannot establish equivalence.
 
 ## Can instructions do the same job?
 
@@ -123,7 +125,9 @@ The base model with rules beat the trained model on the original instruction by 
 
 On row 454, two people each eat four apples per day for 30 days. The reference adds four and one and returns 150. The model's 240 makes sense. I kept 150 as the key.
 
-After seeing some examples, I reviewed all 158 questions where either model gave a different number with checked equations. Codex recorded alternative readings from the questions, having already seen several examples, and compared them with the key. A single AI-assisted review targeted those disagreements. It cannot estimate the error rate of GSM8K. The six clearest conflicts were rows 454, 749, 814, 823, 952 and 1309. One reference confuses the number of groups with the number of students in each group. Another reads 11 PM as 11 AM. Dropping all 45 items where I noted an issue or read a different number leaves 1,124 questions. The gain still shrinks by 12.84 points.
+After seeing some examples, I reviewed all 158 questions where either model gave a different number with checked equations. Codex recorded alternative readings from the questions, having already seen several examples, and compared them with the key. A single AI-assisted review targeted those disagreements. It cannot estimate the error rate of GSM8K.
+
+The six clearest conflicts were rows 454, 749, 814, 823, 952 and 1309. One reference confuses the number of groups with the number of students in each group. Another reads 11 PM as 11 AM. Dropping all 45 items where I noted an issue or read a different number leaves 1,124 questions. The gain still shrinks by 12.84 points.
 
 There is also a test that needs no opinion on those labels. Each question contributes a signed count to the difference in gains. Keep every generated reply fixed and give a question one common answer key across models, prompts and seeds. Try the official number and every distinct number either checkpoint returned on that question. Even choosing the key that most favors the larger gain under Rules leaves a difference of **−303 hits**.
 
