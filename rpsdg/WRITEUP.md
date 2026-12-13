@@ -4,11 +4,11 @@ Team lead: @queelius
 
 Alexander Richard Towell · White Circle Halo Competition · ft-meta
 
-I make an integration problem by taking the derivative of a function. I give Muse Glimmer the derivative and ask it to work backwards. To check the answer, I differentiate it.
+I made integration problems by starting with the answer. I gave Muse Glimmer the derivative of a function and asked it to work backwards. I checked each solution by taking its derivative.
 
-I trained Muse on its own checked solutions. On **480 new integrals**, the original model solved **354**. The trained model solved **390**. It solved 56 problems the original missed. It missed 20 the original solved. Almost all the net gain came on problems both models finished. The hardest group saw no gain.
+I trained Muse on its own checked solutions. On **480 new integrals**, the original model solved **354** and the trained model solved **390**. On problems both models finished, the trained model solved 34 more. The hardest group saw no gain.
 
-This was a follow-up test. The same model also trained on circuit problems. The main Halo test covers both tasks. On the calculus part, accepted answers rose from 278 to 326 in 420 attempts. We chose the model using earlier results with one of the same three seeds.
+That was an A100 follow-up. The **main Halo test** on an H200 allowed 1,600 tokens per attempt. Passes rose from **282 to 528 out of 870**. Calculus accounted for 48 extra passes and circuit proofs for 198. The original model hit the limit on 437 of 450 circuit attempts.
 
 ## One of the new integrals
 
@@ -54,11 +54,13 @@ We resampled each source with its repeats and edits, pooling two known proportio
 
 ## How we trained Muse
 
-We generated both integration and circuit problems from known solutions. Muse Glimmer wrote the proposed solutions. In the circuit task it has to explain which faults fit the observations. A previous draft of the circuit data put answer hints in the reasoning channel. We removed these hints before training the released supervised adapter. The training data include 1,000 circuit, 705 calculus and 180 formatting examples plus 499 general replay turns from UltraChat.
+We generated both integration and circuit problems from known solutions. Muse Glimmer wrote the proposed solutions. In the circuit task it has to explain which faults fit the observations. A previous draft of the circuit data put answer hints in the reasoning channel. We removed these hints before training the released supervised adapter. The first stage used 1,000 circuit problems, 705 calculus problems, 180 formatting examples and 499 UltraChat conversations.
 
-The first stage trains a rank-64 LoRA adapter on the language layers for two epochs. The learning rate is 0.00005. We merged checkpoint 142. That model generated 6,400 rollouts with up to 3,072 tokens each. The [reward script](scripts/score_arm3c_lex.py) distinguishes a correct list from one supported by valid elimination steps and a complete certificate. Filtering left 373 distinct groups. Resampling yielded 616 training rows containing 4,862 completions. Repeated groups do not supply independent evidence.
+The second stage included 308 calculus examples. Some functions appeared more than once. Across both stages we counted [748 distinct functions to integrate](artifacts/holdout.json).
 
-The second stage uses Halo offline GRPO with another rank-64 adapter, learning rate 0.00002, KL coefficient 0.04 and a 60-step schedule. We chose checkpoint 30 using earlier seed 42 results. The [SFT](configs/sft_aws_retrain.yaml) and [GRPO](configs/offline_grpo_aws_retrain.yaml) configurations and the training command in the [manifest](../competition/submission.yaml) record the recipe. Both training stages use seed 42. The tests measure how results vary across questions. The models stay fixed.
+We first trained a rank-64 LoRA adapter on the language layers for two epochs. The learning rate is 0.00005. We merged checkpoint 142. That model generated 6,400 rollouts with up to 3,072 tokens each. The [reward script](scripts/score_arm3c_lex.py) distinguishes a correct list from one supported by valid elimination steps and a complete certificate. Filtering left 373 distinct groups. Resampling yielded 616 training rows containing 4,862 completions. Repeated groups do not supply independent evidence.
+
+We then used Halo offline GRPO with another rank-64 adapter, learning rate 0.00002, KL coefficient 0.04 and a 60-step schedule. We chose checkpoint 30 using earlier seed 42 results. The [SFT](configs/sft_aws_retrain.yaml) and [GRPO](configs/offline_grpo_aws_retrain.yaml) configurations and the training command in the [manifest](../competition/submission.yaml) record the recipe. Both training stages use seed 42. The tests measure how results vary across questions. The models stay fixed.
 
 ## How we checked the answers
 
@@ -125,7 +127,11 @@ We did not run a corresponding test with step-by-step hints for calculus. The tw
 
 The [training audit](artifacts/holdout.json) checked both datasets against the evaluation prompts. It found no literal matches or shared labeled circuit topologies. Comparing all 748 distinct training integrands against the original 142 integrals found two proportional matches, `ood_0106` and `ood_0116`. We excluded them before the H200 run. The earlier seed-999 calculus panel had 15 matches among 60 integrals. Its historical results should not be used as evidence of generalization. The new `fresh` generator checks against a training registry and screens all requested seeds together.
 
-Three accepted answers to `ood_0076` conflicted with the numerical check, two for base and one after training. Counting them as failures gives 280 versus 527 of 870. Two pairs of the remaining test integrals are equivalent up to scale within the test. Removing the later member of each pair gives 279 versus 525 of 864 under the primary checker. Ignoring gate operations reveals 16 training-like circuit shapes. On the other shapes, complete proofs rise from 4 to 174 of 402. Combining all these exclusions and independent checks gives **277 versus 496 of 816**. This sensitivity analysis follows inspection of the data. It cannot rule out shared solution strategies or overlap with pretraining.
+Three accepted answers to `ood_0076` conflicted with the numerical check, two for base and one after training. Counting them as failures gives 280 versus 527 of 870. Two pairs of the remaining test integrals are equivalent up to scale within the test. Removing the later member of each pair gives 279 versus 525 of 864 under the primary checker.
+
+Ignoring gate operations reveals 16 training-like circuit shapes. On the other shapes, complete proofs rise from 4 to 174 of 402.
+
+Combining all these exclusions and independent checks gives **277 versus 496 of 816**. This sensitivity analysis follows inspection of the data. It cannot rule out shared solution strategies or overlap with pretraining.
 
 ## Reproduction
 
@@ -179,7 +185,7 @@ The [submission branch](https://github.com/queelius/halo/tree/work) contains the
 
 ## Platforms used
 
-The author's [earlier work](https://doi.org/10.5281/zenodo.24990069) supplied the reverse-generation framework and task design. We used White Circle Halo, Meta Muse Glimmer, SymPy and general replay from HuggingFaceH4/ultrachat_200k. The manifest lists the coding assistants and prior sources. Shannon (OpenAI Codex) conducted the new evaluation audit with Alex Towell's research materials.
+The author's [earlier work](https://doi.org/10.5281/zenodo.24990069) supplied the reverse-generation framework and task design. We used White Circle Halo, Meta Muse Glimmer, SymPy and general replay from HuggingFaceH4/ultrachat_200k. The release includes the UltraChat examples we used. We have no upstream revision for them. We used Antigravity CLI, Codex and Claude. Shannon (OpenAI Codex) conducted the new evaluation audit with Alex Towell's research materials.
 
 We ran the extra circuit and calculus tests on clab. Each used one A100 80GB with 48 request workers. We used Torch 2.13.0, Transformers 5.19.0, vLLM 0.32.0 and SymPy 1.14.0. Hugging Face hosted the checkpoints and training data. GitHub hosted the code. We recomputed the paired comparisons on CPU.
 
