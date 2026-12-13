@@ -4,15 +4,13 @@ Team lead: @queelius
 
 Alexander Richard Towell · White Circle Halo Competition · `ft-hf`
 
-A customer moves a booking for three from Monday to Friday. The booking system also changes the party size. I want a second check that catches the extra edit.
+A customer moves a booking for three to Friday. The system changes the party size too. Can a second model catch that?
 
-I trained Qwen3-0.6B to read the old record and the customer’s reply. It picks the fields that should change before it sees the proposed edit. It has to get the whole list right.
+I trained Qwen3-0.6B to list the fields that should change. I tested 297 requests from 14 services left out of training. I screened for similar wording after seeing the first results.
 
-On 297 requests, the trained model got **253 right** in the original field order. The original model got **203** with extra help. I gave it four examples. Then I used the answer key to decide how many of its top choices to keep. The trained model got no such help.
+Across three field orders, the trained model got **762 of 891 lists right**. The original got two. In the original order, the trained model got 253 of 297. The original got 203 with four examples and the correct list length from the answer key.
 
-For Halo, I changed the order of the fields. I tried three orders for each request. The trained model got 762 of 891 lists right. The original model got two without help. The 297 requests come from 14 services absent from training. I screened for similar wording after seeing the first results.
-
-I’d use this as a second check. It can flag an extra field. It can’t tell whether Friday is the right replacement date.
+What if the booking already says Friday? The model got both versions right in just two of 472 test pairs. Checking for repeated values raised that to 419.
 
 ## What counts as a change?
 
