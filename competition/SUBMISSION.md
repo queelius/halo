@@ -26,7 +26,7 @@ Use `--model Qwen/Qwen3-0.6B` for the base. Run `python -m lastcall.audit` to ch
 The experiment uses Halo SFT, Qwen3, Schema-Guided Dialogue and SGD-X, our earlier chat template, and MultiWOZ for transfer.
 [Writeup and limitations](../lastcall/WRITEUP.md).
 
-[Public writeup](https://huggingface.co/spaces/queelius/lastcall-halo-review) · [Submission branch](https://github.com/queelius/halo/tree/work-lastcall) · [Checkpoint](https://huggingface.co/queelius/lastcall-qwen3-06b-halo) · [Data](https://huggingface.co/datasets/queelius/lastcall-halo)
+[X post](https://x.com/queelius/status/2132191864120127527) · [Public writeup](https://huggingface.co/spaces/queelius/lastcall-halo-review) · [Submission branch](https://github.com/queelius/halo/tree/work-lastcall) · [Checkpoint](https://huggingface.co/queelius/lastcall-qwen3-06b-halo) · [Data](https://huggingface.co/datasets/queelius/lastcall-halo)
 
 ## Acknowledgment
 
