@@ -1,12 +1,14 @@
-# Can a reader check the quotation?
+# Training Nemotron to quote the source word for word
 
-Team lead: @queelius · `ft-nemotron` · `firecrawl` and `nebius` · Public fork branch `work-nemotron`
+Team lead: @queelius · `ft-nemotron` · `firecrawl`, `nebius` and `modal` · Public fork branch `work-nemotron`
 
-We trained `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` to check technical claims and supply exact quotations. Firecrawl provided the documentation. Nebius served the teacher and two independent readers. We ran supervised fine-tuning and offline GRPO in Halo.
+I trained `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` to check claims and quote the evidence. In one run, 131 of 360 original replies quoted text missing from the cited source. After training, only 29 did.
+
+Firecrawl collected the documents. Nebius served the model that wrote training examples and two independent readers. We used supervised training and offline GRPO in Halo.
 
 ## Result
 
-On 360 claims from 21 held-out hosts, **strict passes rose from 504 to 769 of 1,080 replies**. Both checkpoints ran on the same H200 at seeds 42, 137 and 2026 with thinking disabled. These are three greedy runs on the same questions.
+On 360 claims from 21 held-out hosts, **strict passes rose from 504 to 769 of 1,080 replies**. Both checkpoints ran on the same H200 at seeds 42, 137 and 2026 with thinking disabled. We ran the same questions three times. Each time we took the most likely next token.
 
 | Across three runs | Base | Trained |
 |---|---:|---:|
@@ -32,5 +34,9 @@ Use the NVIDIA ID above for Base. The [manifest](submission.yaml) handles either
 ## Limits and reuse
 
 Synthetic labels, repeated topics and missing evidence limit the result. The general score fell from 120 to 107 of 150. A controlled test of changing release information improved, but a parser for the templates solved every case. We used Halo, NVIDIA Nemotron, UltraChat, GSM8K, ARC, two DeBERTa classifiers and pinned Python source distributions.
+
+[Public writeup](https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-nemotron) · [Checkpoint](https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo) · [Data](https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026)
+
+## Acknowledgment
 
 Rules read and accepted by: @queelius, 2026-12-10

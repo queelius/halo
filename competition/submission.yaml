@@ -6,16 +6,13 @@ schema: 1
 # ------------------------------------------------------------------------------------------------------------
 track: "ft-nemotron"
 partner_tracks:
-  - "firecrawl"
-  - "nebius"
-title: "GroundCheck improves quotation accuracy on technical documentation with Nemotron 3.5 Lightning"
+  ["firecrawl", "nebius", "modal"]
+title: "Training Nemotron to quote the source word for word"
 description: >-
-  Can a model justify its verdict with evidence a reader can check? We trained Nemotron 3.5 Lightning with Halo on
-  Firecrawl excerpts and Nebius teacher traces. On 360 claims from 21 held-out hosts the strict pass rate rose from
-  46.67% to 71.20% across three paired greedy runs. The largest gain came from citing the right text while both verdicts
-  were already correct. A second call for passage IDs, triggered only by bad citations, improved both models in an
-  exploratory replay. The fine-tuned model needed that call about one third as often. Both models still mistake a
-  missing property for a contradiction.
+  We trained Nemotron to check claims against technical documents and quote the evidence. Across three runs on 360
+  claims, full passes rose from 504 to 769 of 1,080 replies. On one run, replies with a quote missing from its
+  source fell from 131 to 29. In replay the trained model needed 145 extra calls to repair citations. The original
+  needed 458. Training cost some correct judgments on contradictions.
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
