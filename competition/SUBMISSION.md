@@ -35,7 +35,7 @@ Use the NVIDIA ID above for Base. The [manifest](submission.yaml) handles either
 
 Synthetic labels, repeated topics and missing evidence limit the result. The general score fell from 120 to 107 of 150. A controlled test of changing release information improved, but a parser for the templates solved every case. We used Halo, NVIDIA Nemotron, UltraChat, GSM8K, ARC, two DeBERTa classifiers and pinned Python source distributions.
 
-[Public writeup](https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-nemotron) · [Checkpoint](https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo) · [Data](https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026)
+[X post](https://x.com/queelius/status/2132191746398544217) · [Public writeup](https://huggingface.co/spaces/queelius/nemotron-groundcheck-arena) · [Submission branch](https://github.com/queelius/halo/tree/work-nemotron) · [Checkpoint](https://huggingface.co/queelius/nemotron-3.5-lightning-groundcheck-grpo) · [Data](https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026)
 
 ## Acknowledgment
 

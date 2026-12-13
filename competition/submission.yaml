@@ -526,7 +526,7 @@ finetune:
   eval_command: "HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1 VLLM_NO_USAGE_STATS=1 HF_HUB_DOWNLOAD_TIMEOUT=180 python -m groundcheck.eval --backend vllm --model queelius/nemotron-3.5-lightning-groundcheck-grpo --split all
     --mode nothink --seeds 42,137,2026 --output /tmp/groundcheck_eval_3seed.json"
   eval_data: "https://huggingface.co/datasets/queelius/groundcheck-firecrawl-2026"
-  post: ""
+  post: "https://x.com/queelius/status/2132191746398544217"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -547,7 +547,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
   - "https://github.com/whitecircle/halo"
